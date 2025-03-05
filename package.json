@@ -1,0 +1,14 @@
+{
+  "name": "robot_admin",
+  "version": "1.0.0",
+  "workspaces": [
+    "packages/*"
+  ],
+  
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "antd": "^5.24.2"
+  }
+}
