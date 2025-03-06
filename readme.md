@@ -13,5 +13,10 @@
     - 심지어 javascript 에 injection 관여할수있음 결과 밖으로 리턴가능
 
 - packages ( 패키지 관리 폴더 )
+
   - canvas ( 드로잉툴에 대한 공통 컴포넌트 )
   - core ( 그밖에 컴포넌트 )
+
+- pnpm 으로 실행
+
+  `pnpm i`
