@@ -6,7 +6,7 @@
   ],
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "bir": "pnpm --filter bir dev"
+    "bir": "pnpm --filter bir"
   },
   "keywords": [],
   "author": "",
