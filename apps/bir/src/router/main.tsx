@@ -3,15 +3,22 @@ import App from "../page/App";
 import { YamlConfig } from "../page/yaml/config";
 import { YamlEditor } from "../page/yaml/editor";
 import { DotMap } from "../page/dotmap";
+import Topic from "../page/topic";
 
 export const routes = createBrowserRouter([
   {
     path: "/",
-    element: <App />,
     children: [
-      { path: "/dot", element: <DotMap /> },
-      { path: "/yaml", element: <YamlConfig /> },
-      { path: "/editor", element: <YamlEditor /> },
+      {
+        path: "topic",
+        element: <Topic />,
+        children: [{ path: "yaml", element: <YamlConfig /> }],
+      },
+      {
+        path: "/map",
+        element: <App />,
+        children: [{ path: "editor", element: <YamlEditor /> }],
+      },
     ],
   },
 ]);

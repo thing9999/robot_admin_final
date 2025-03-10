@@ -12,6 +12,7 @@
   "dependencies": {
     "@common/canvas": "workspace:^",
     "@types/fabric": "^5.3.10",
+    "@xyflow/react": "^12.4.4",
     "fabric": "^6.6.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

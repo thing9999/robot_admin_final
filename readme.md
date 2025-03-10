@@ -19,4 +19,8 @@
 
 - pnpm 으로 실행
 
-  `pnpm i`
+  - pnpm 명령어 글로벌 설치 ( 초기 1회 )
+    `npm i -g pnpm`
+
+  - 초기설치
+    `pnpm i`
