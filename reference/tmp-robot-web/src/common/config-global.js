@@ -1,0 +1,169 @@
+export const PORT = {
+    HOMEPAGE_PORT_WS: 8444,
+    HOMEPAGE_PORT_WSS: 8445,
+    SIGNALING_SERVER_PORT_WS: 8400,
+    SIGNALING_SERVER_PORT_WSS: 8401,
+    FCM_SERVER_PORT_WS: 8402,
+    FCM_SERVER_PORT_WSS: 8403,
+    AEDES_MQTT_PORT_WS: 8889,
+    AEDES_MQTT_PORT_WSS: 8883,
+
+    FACE_APP_PORT_WS: 8877,
+    FACE_APP_PORT_WSS: 8876,
+    NODEJS_ROBOT_APP_PORT_WS: 9090,
+    NODEJS_ROBOT_APP_PORT_WSS: 9091,
+    MODBUS_APP_PORT_WS: 8875,
+    MODBUS_APP_PORT_WSS: 8874,
+
+    LOCAL_SPEECH_PORT_WS: 9404,
+    LOCAL_SPEECH_PORT_WSS: 9405,
+    LOCAL_LANGCHAIN_PORT_WS: 9406,
+    LOCAL_LANGCHAIN_PORT_WSS: 9407,
+    CLOUD_SPEECH_PORT_WS: 8404,
+    CLOUD_SPEECH_PORT_WSS: 8405,
+    CLOUD_LANGCHAIN_PORT_WS: 8406,
+    CLOUD_LANGCHAIN_PORT_WSS: 8407,
+    VISION_PORT_WS: 8408,
+    VISION_PORT_WSS: 8409,
+}
+
+export const DESTINATION = {
+    APP: "APP",
+    ROBOT: "ROBOT",
+    BRAIN: "BRAIN",
+}
+
+//----------------------------- SUPERVISION -----------------------------//
+
+export const SUPERVISOR = {
+    VDA_INSTANT_ACTIONS: "VDA_INSTANT_ACTIONS",
+    VDA_ORDER: "VDA_ORDER",
+
+    HMI_COMMAND: "HMI_COMMAND",
+
+    CONFIGURATION: "CONFIGURATION",
+
+    SET_MISSION: "SET_MISSION",
+    SINGLE_ACTION: "SINGLE_ACTION",
+
+    PAUSE: "pause",
+    RESUME: "resume",
+    CANCEL_MISSION: "cancel_mission",
+    CANCEL_MISSION_BACK_HOME: "cancel_mission_back_home",
+    SET_BRAIN: "set_brain",
+
+    SET_VDA5050: "SET_VDA5050",
+    SET_ACS: "SET_ACS",
+}
+
+export const CONFIGURATION = {
+    SET_URL: "SET_URL",
+    ENABLE_ROBOT_CAM: "ENABLE_ROBOT_CAM",
+    CHANGE_ROBOT_CAM: "CHANGE_ROBOT_CAM",
+    ENABLE_ROBOT_JOINT: "ENABLE_ROBOT_JOINT",
+    SET_ACS: "SET_ACS",
+
+    ROS_NODE_SUBSCRIBE: "ROS_NODE_SUBSCRIBE",
+}
+
+/* 
+ * Behaviors consist of set of Tasks and Tasks consist of set of Actions
+ */
+//----------------------------- ACTION -----------------------------//
+
+export const ACTION = {
+
+    // control
+    SUBSCRIBE: "SUBSCRIBE",
+    UNSUBSCRIBE: "UNSUBSCRIBE",
+
+    //---------- TASK related
+
+    SPEECH_TTS: "SPEECH_TTS",
+    BEEP: "BEEP",
+    EXPRESSION_FACE: "EXPRESSION_FACE",
+    EXPRESSION_DISPLAY: "EXPRESSION_DISPLAY",
+    EXPRESSION_MUSIC: "EXPRESSION_MUSIC",
+
+    NAV_INITIAL_POSE: "NAV_INITIAL_POSE",
+    NAV_TO_POSE: "NAV_TO_POSE",
+    NAV_THROUGH_POSES: "NAV_THROUGH_POSES",
+
+    DEV_CAMERA_LOGGING: "DEV_CAMERA_LOGGING",
+
+    MANIPULATE: "MANIPULATE",
+
+    //---------- TASK unrelated
+
+    FOLLOW_TARGET_POSE: "FOLLOW_TARGET_POSE",
+    CMD_JOINT: "CMD_JOINT",
+    CMD_VEL: "CMD_VEL",
+
+    BRAIN_GCP_VISION: 'BRAIN_GCP_VISION',
+
+    INSTRUCT_VLA: "INSTRUCT_VLA",
+    OBJECT_DETECTION: "OBJECT_DETECTION",
+    GELLO: "GELLO",
+    MAPPING: "MAPPING",
+
+    //---------- Cloud service required action
+
+    CLOUD_SET_SPEECH: "CLOUD_SET_SPEECH",
+    CLOUD_LANGCHAIN: "CLOUD_LANGCHAIN",
+    CLOUD_SPEECH_TTS: "CLOUD_SPEECH_TTS",
+    CLOUD_SPEECH_STT: "CLOUD_SPEECH_STT",
+
+    //---------- WILL BE DEPRECATED SOON
+
+    LEARNING_CALIBRATION: "LEARNING_CALIBRATION",
+    LEARNING_INIT_POSE: "LEARNING_INIT_POSE",
+    LEARNING_REQUEST_TRAJECTORY: "LEARNING_REQUEST_TRAJECTORY",
+    LEARNING_GENERATE_RLDS: "LEARNING_GENERATE_RLDS",
+    LEARNING_REQUEST_PLAY_RLDS: "LEARNING_REQUEST_PLAY_RLDS",
+}
+
+//----------------------------- RESPONSE -----------------------------//
+
+export const TYPE_TO_APP = {
+    INITIALIZE: "initialize",
+    RESPONSE: "response",
+    STATUS: "status",
+    NOTIFICATION: "notification",
+    WEBRTC: "webrtc",
+}
+
+export const STATUS = {
+    CAMERA_VIEWER_IMAGE: "CAMERA_VIEWER_IMAGE",
+
+    JOINT_STATES: "JOINT_STATES",
+    FOLLOW_TARGET_STATES: "FOLLOW_TARGET_STATES",
+    JOY: "JOY",
+
+    PROXY: "proxy",
+
+    ROBOT_STATE: "ROBOT_STATE",
+
+    NAV_FEEDBACK: "navi_feedback",
+    NAV_PATH: "navi_path",
+}
+
+export const NOTIFICATION = {
+    ERROR: "ERROR",
+
+    VDA_ORDER: "VDA_ORDER",
+    DB_UPDATE: "DB_UPDATE",
+
+    WEB3_P2E_NOTI: "web3_p2e_noti",
+    OBJECT_FOUND: "noti_object_found",
+    WELCOME_NOTI: "welcome_noti",
+}
+
+export const WEBRTC = {
+    HANGUP: "hangup",
+    MEASURE: "measure",
+    ACK: "ack"
+}
+
+
+
+export const ROBOT_TOKEN = 'robot-token';

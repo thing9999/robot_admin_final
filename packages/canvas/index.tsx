@@ -1,5 +1,6 @@
 import * as fabric from "fabric";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import scan from "./scan.json";
 import styled from "styled-components";
 // @ts-nocheck
 
@@ -24,6 +25,13 @@ const rainbowEnd = rainbow.length - 1;
 export const Canvas = (options: IuseCanvas) => {
   const canvasRef = useRef<any>(null);
   const outterRef = useRef<any>(null);
+  console.log(scan.ranges[0]);
+  const [crit, setCrit] = useState({
+    x: 50,
+    y: 150,
+  });
+
+  useEffect(() => {}, []);
 
   const handleResize = () => {
     canvasRef.current.setHeight(outterRef.current?.clientHeight);
@@ -44,17 +52,18 @@ export const Canvas = (options: IuseCanvas) => {
     });
 
     canvasRef.current = new fabric.Canvas(options.canvasId);
-    canvasRef.current.add(rect);
+
     for (let i = 0; i < 1000; i++) {
       const dot = new fabric.Circle({
-        left: getRandomInt(270, 1000),
-        top: getRandomInt(0, 350),
+        left: getRandomInt(270, 1000) + crit.x,
+        top: getRandomInt(0, 350) + crit.y,
         radius: 3,
         fill: rainbow[getRandomInt(0, rainbowEnd)],
         objectCaching: false,
       });
       canvasRef.current.add(dot);
     }
+
     canvasRef.current.on("mouse:wheel", function (opt: any) {
       var delta = opt.e.deltaY;
       var zoom = canvasRef.current.getZoom();
@@ -68,7 +77,7 @@ export const Canvas = (options: IuseCanvas) => {
 
     canvasRef.current.on("mouse:down", function (opt: any) {
       var evt = opt.e;
-      console.log(evt.altKey);
+
       // if (evt.altKey === true) {
       canvasRef.current.isDragging = true;
       canvasRef.current.selection = false;

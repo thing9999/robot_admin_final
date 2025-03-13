@@ -17,7 +17,7 @@ export const routes = createBrowserRouter([
       {
         path: "/map",
         element: <App />,
-        children: [{ path: "editor", element: <YamlEditor /> }],
+        children: [{ path: "editor", element: <DotMap /> }],
       },
     ],
   },
