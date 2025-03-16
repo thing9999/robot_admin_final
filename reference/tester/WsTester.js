@@ -9,7 +9,7 @@ const SCAN = `{"header":{"stamp":{"sec":1686754962,"nanosec":511091102},"frame_i
 
 export default class Tester {
   constructor() {
-    const portHttp = 9090;
+    const portHttp = 9099;
 
     const app = express();
     app.use(express.json());
@@ -40,21 +40,26 @@ export default class Tester {
       }
     });
     websocket.on("error", (e) => {
-      fileLogger.log(`[APP] websocket error`);
+      console.log(`[APP] websocket error`);
       console.error(e);
     });
 
     websocket.on("close", (e) => {
-      fileLogger.log(`[APP] websocket closed`);
+      console.log(`[APP] websocket closed`);
       console.log(`close error: `, e);
       this.websocket = undefined;
+      clearInterval(this.timer);
     });
 
     this.websocket = websocket;
 
     this.timer = setInterval(() => {
+      try{
       console.log(`senging TF...`);
-      this.websocket.send(TF);
+      this.websocket?.send(TF);
+      }catch(err){
+        console.error(err);
+      }
     }, 1000);
   };
 }
