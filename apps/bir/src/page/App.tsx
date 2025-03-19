@@ -15,6 +15,7 @@ const ToolBox = styled.div`
   position: relative;
   border-radius: 5px;
   box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
+  background-color: #ffffff;
 `;
 
 const ToolWrap = styled.div`
@@ -33,7 +34,8 @@ const LeftPannel = styled.div`
   border-right: 1px solid #dbdbdb;
   background-color: #fbfbfb;
   opacity: 1;
-  z-index: 20;
+  z-index: 1;
+  box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
 `;
 const RightPannel = styled.div`
   display: flex;
@@ -45,37 +47,65 @@ const RightPannel = styled.div`
   background-color: #fbfbfb;
   opacity: 1;
   z-index: 20;
+  box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
 `;
 
-const App: React.FC = () => {
+/**
+ * Todo를 반환하는 메소드
+ * @param {object} children symbol()
+ * @returns {object} TodoTemplate 객체
+ */
+
+const App: React.FC = (): React.ReactNode => {
   const {
     token: { colorBgContainer, borderRadiusLG },
   } = theme.useToken();
 
   return (
     <Layout style={{ height: "100%" }}>
+      <Header
+        style={{
+          position: "sticky",
+          top: 0,
+          zIndex: 2,
+          width: "100%",
+          display: "flex",
+          alignItems: "center",
+        }}
+      >
+        <div className="demo-logo" />
+        <Menu
+          theme="dark"
+          mode="horizontal"
+          defaultSelectedKeys={["2"]}
+          items={items}
+          style={{ flex: 1, minWidth: 0 }}
+        />
+      </Header>
       <LeftPannel>여기는 레이어의정보 점의 포지션등</LeftPannel>
       <Content style={{ height: "100%" }}>
+        {/* <div style={{ width: "240px" }}></div> */}
         <div
           style={{
             background: colorBgContainer,
             height: "100%",
             width: "100%",
-            padding: 24,
+            // padding: 24,
+            marginLeft: "250px",
             borderRadius: borderRadiusLG,
           }}
         >
           <Outlet />
         </div>
         <ToolWrap>
-          <ToolBox>
+          {/* <ToolBox>
             여기는 툴바 아이콘 들어갈곳 입니다.( 누가 svg 주면 좋겠다... )
-          </ToolBox>
+          </ToolBox> */}
         </ToolWrap>
       </Content>
-      <RightPannel>
+      {/* <RightPannel>
         여기는 각 씬에대한정보 ( 워얼드 , 서브맵 , 서브맵의좌표 등등... )
-      </RightPannel>
+      </RightPannel> */}
     </Layout>
   );
 };

@@ -47,12 +47,10 @@ const RightPannel = styled.div`
   z-index: 20;
 `;
 
-const Topic: React.FC = () => {
+export const Topic: React.FC = () => {
   return (
     <Layout style={{ height: "100%" }}>
       <Outlet />
     </Layout>
   );
 };
-
-export default Topic;

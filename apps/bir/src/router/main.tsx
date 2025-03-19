@@ -3,7 +3,7 @@ import App from "../page/App";
 import { YamlConfig } from "../page/yaml/config";
 import { YamlEditor } from "../page/yaml/editor";
 import { DotMap } from "../page/dotmap";
-import Topic from "../page/topic";
+import { Topic } from "../page/topic";
 
 export const routes = createBrowserRouter([
   {
