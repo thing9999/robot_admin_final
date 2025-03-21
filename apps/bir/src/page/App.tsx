@@ -1,54 +1,101 @@
-import React from "react";
-import { Breadcrumb, Layout, Menu, theme } from "antd";
-import { Outlet } from "react-router";
-import styled from "styled-components";
-const { Header, Content, Footer } = Layout;
+import React, { useEffect, useState } from "react";
+import { Breadcrumb, Layout, Menu, theme, MenuProps, Button } from "antd";
+import {
+  AppstoreOutlined,
+  BarChartOutlined,
+  CloudOutlined,
+  ShopOutlined,
+  TeamOutlined,
+  UploadOutlined,
+  UserOutlined,
+  VideoCameraOutlined,
+  DashboardOutlined,
+  SettingOutlined,
+  MenuFoldOutlined,
+  MenuUnfoldOutlined,
+} from "@ant-design/icons";
+import { Outlet, Link, useLocation } from "react-router";
+import styled, { createGlobalStyle } from "styled-components";
+import lglogo from "../assets/lglogo.png";
 
-const items = Array.from({ length: 15 }).map((_, index) => ({
-  key: index + 1,
-  label: `nav ${index + 1}`,
-}));
+const { Header, Content, Footer, Sider } = Layout;
 
-const ToolBox = styled.div`
-  height: 50px;
-  width: 500px;
-  position: relative;
-  border-radius: 5px;
-  box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
-  background-color: #ffffff;
+// 전역 스타일로 기본 마진 초기화 및 전체 스크롤 제거
+const GlobalStyle = createGlobalStyle`
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow: hidden; /* 전체 스크롤 제거 */
+  }
+  #root {
+    height: 100%;
+  }
 `;
 
-const ToolWrap = styled.div`
+const leftItems = [
+  {
+    key: "1",
+    label: <Link to="/map/editor?key=1">DASHBOARD</Link>,
+    icon: <DashboardOutlined />,
+  },
+  {
+    key: "2",
+    label: <Link to="/conf/configulation?key=2">CONFIGULATION</Link>,
+    icon: <SettingOutlined />,
+  },
+  {
+    key: "3",
+    label: "MAPS",
+    icon: <UploadOutlined />,
+  },
+  {
+    key: "4",
+    label: "DIAGNOSIS",
+    icon: <BarChartOutlined />,
+  },
+  {
+    key: "5",
+    label: "ACTIVATION",
+    icon: <CloudOutlined />,
+  },
+];
+
+const TitleDiv = styled.div`
   display: flex;
-  position: fixed;
-  bottom: 50px;
-  left: calc(50% - 250px);
-  z-index: 10;
+  align-items: flex-end; /* 텍스트를 아래로 정렬 */
+  height: 100px; /* div 높이 설정 (필요에 따라 조정) */
+  color: #ffffff;
+  padding-left: 20px;
+  font-weight: bold;
+  font-size: 20px;
 `;
 
-const LeftPannel = styled.div`
-  display: flex;
-  position: fixed;
-  width: 240px;
-  height: 100vh;
-  border-right: 1px solid #dbdbdb;
-  background-color: #fbfbfb;
-  opacity: 1;
-  z-index: 1;
-  box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
-`;
-const RightPannel = styled.div`
-  display: flex;
-  position: fixed;
-  right: 0px;
-  width: 240px;
-  height: 100vh;
-  border-left: 1px solid #dbdbdb;
-  background-color: #fbfbfb;
-  opacity: 1;
-  z-index: 20;
-  box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
-`;
+const headerStyle: React.CSSProperties = {
+  display: "flex",
+  alignItems: "center",
+  paddingLeft: "10px",
+};
+
+const footerStyle: React.CSSProperties = {
+  textAlign: "center",
+  color: "#fff",
+  backgroundColor: "#4096ff",
+};
+
+const sliderStyle: React.CSSProperties = {
+  paddingTop: "20px",
+  height: "100%",
+  position: "fixed",
+  top: 64,
+  bottom: 64,
+  width: 200,
+};
+
+const menuStyle: React.CSSProperties = {
+  fontWeight: "bold",
+  height: "100%",
+};
 
 /**
  * Todo를 반환하는 메소드
@@ -61,55 +108,77 @@ const App: React.FC = (): React.ReactNode => {
     token: { colorBgContainer, borderRadiusLG },
   } = theme.useToken();
 
+  const [collapsed, setCollapsed] = useState(false);
+
+  const contentStyle: React.CSSProperties = {
+    paddingLeft: 24,
+    paddingRight: 24,
+    minHeight: "calc(100vh - 128px)",
+    background: "#fff",
+    marginLeft: collapsed ? 80 : 200, // Sider 접힌 상태: 80px, 펼친 상태: 200px
+    transition: "margin-left 0.2s", // 부드러운 전환 효과 추가
+  };
+
+  const toggleCollapsed = () => {
+    setCollapsed(!collapsed);
+  };
+
+  const [queryKey, setQueryKey] = useState<string>("1");
+
+  useEffect(() => {
+    const queryParams = new URLSearchParams(window.location.search);
+    const key = String(queryParams.get("key"));
+    setQueryKey(key);
+  }, []);
+
   return (
-    <Layout style={{ height: "100%" }}>
-      <Header
-        style={{
-          position: "sticky",
-          top: 0,
-          zIndex: 2,
-          width: "100%",
-          display: "flex",
-          alignItems: "center",
-        }}
-      >
-        <div className="demo-logo" />
-        <Menu
-          theme="dark"
-          mode="horizontal"
-          defaultSelectedKeys={["2"]}
-          items={items}
-          style={{ flex: 1, minWidth: 0 }}
-        />
-      </Header>
-      <LeftPannel>여기는 레이어의정보 점의 포지션등</LeftPannel>
-      <Content style={{ height: "100%" }}>
-        {/* <div style={{ width: "240px" }}></div> */}
-        <div
+    <>
+      <GlobalStyle />
+      <Layout style={{ minHeight: "100vh" }}>
+        <Header style={headerStyle}>
+          <div style={{ paddingTop: "22px" }}>
+            <img src={lglogo} alt="logo image" height="220" />
+          </div>
+          <TitleDiv>LGE LiDAR-LOC</TitleDiv>
+        </Header>
+        <Layout
           style={{
+            padding: "0",
             background: colorBgContainer,
-            height: "100%",
-            width: "100%",
-            // padding: 24,
-            // marginLeft: "250px",
             borderRadius: borderRadiusLG,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
           }}
         >
-          <Outlet />
-        </div>
-        <ToolWrap>
-          {/* <ToolBox>
-            여기는 툴바 아이콘 들어갈곳 입니다.( 누가 svg 주면 좋겠다... )
-          </ToolBox> */}
-        </ToolWrap>
-      </Content>
-      {/* <RightPannel>
-        여기는 각 씬에대한정보 ( 워얼드 , 서브맵 , 서브맵의좌표 등등... )
-      </RightPannel> */}
-    </Layout>
+          <Sider
+            breakpoint="lg"
+            style={sliderStyle}
+            collapsible
+            collapsed={collapsed}
+            onCollapse={setCollapsed}
+          >
+            <div className="demo-logo-vertical" />
+            <Button
+              type="primary"
+              onClick={toggleCollapsed}
+              style={{ margin: 16 }}
+            >
+              {collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+            </Button>
+            <Menu
+              theme="dark"
+              mode="inline"
+              style={menuStyle}
+              defaultSelectedKeys={[queryKey]}
+              items={leftItems}
+              inlineCollapsed={collapsed}
+            />
+          </Sider>
+          <Content style={contentStyle}>
+            <Outlet />
+          </Content>
+        </Layout>
+        {/* <Footer style={footerStyle}>LGE Lidar-LOC</Footer> */}
+      </Layout>
+    </>
   );
 };
 
