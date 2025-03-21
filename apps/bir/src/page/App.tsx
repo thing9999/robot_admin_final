@@ -91,8 +91,11 @@ const App: React.FC = (): React.ReactNode => {
             height: "100%",
             width: "100%",
             // padding: 24,
-            marginLeft: "250px",
+            // marginLeft: "250px",
             borderRadius: borderRadiusLG,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
           }}
         >
           <Outlet />

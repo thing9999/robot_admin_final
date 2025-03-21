@@ -25,20 +25,36 @@ export const Canvas = (options: IuseCanvas) => {
     y: 350,
   });
 
-  // useEffect(() => {
-  //   const ws = new WebSocket("ws://10.231.181.187:9090");
-  //   ws.onmessage = (e: any) => {
-  //     console.log(e);
-  //     if (e.topic === "MAPPING") {
-  //       console.log(Object.keys(e));
-  //       // if(e.data.keys().includes('scan'))
-  //       // e.data.tf.transforms[0].transform
-  //     }
-  //     // const position = JSON.parse(e.data);
-  //     // console.log(position);
-  //     // console.log(position.transforms[0].transform.translation);
-  //   };
-  // }, []);
+  useEffect(() => {
+    const ws = new WebSocket("ws://10.231.181.187:9090");
+    ws.onmessage = (e: any) => {
+      console.log(e);
+      if (e.data.includes("MAPPING")) {
+        const originData = JSON.parse(e.data);
+        const sc = originData.data.scan;
+        // console.log(Object.keys(sc.ranges).length);
+
+        for (let i = 0; i < Object.keys(sc.ranges).length; i++) {
+          if (sc.ranges[i]) {
+            const gp = getPosition({
+              ranges: sc.ranges[i],
+              rangesIdx: i,
+              angleMin: sc.angel_min,
+              angleIncrement: sc.angle_increment,
+            });
+          }
+
+          // console.log(gp);
+        }
+
+        // if(e.data.keys().includes('scan'))
+        // e.data.tf.transforms[0].transform
+      }
+      // const position = JSON.parse(e.data);
+      // console.log(position);
+      // console.log(position.transforms[0].transform.translation);
+    };
+  }, []);
 
   const keyDownEvent = (e: any) => {
     if (e.code === "Space") {
@@ -76,8 +92,6 @@ export const Canvas = (options: IuseCanvas) => {
 
   const mouseMoveEvent = (e: any) => {
     setMousePosition({ left: e.pageX, top: e.pageY });
-    // curRef.current.style.left = e.pageX + 10;
-    // curRef.current.style.top = e.pageY + 10;
   };
 
   useLayoutEffect(() => {
@@ -89,13 +103,15 @@ export const Canvas = (options: IuseCanvas) => {
   useLayoutEffect(() => {
     canvasRef.current = new fabric.Canvas("live", {
       imageSmoothingEnabled: false,
+      width: 1800,
+      height: 900,
     });
 
     canvasRef.current.setWidth(window.innerWidth);
     canvasRef.current.setHeight(window.innerHeight);
 
     const ZOOM_MIN = 1;
-    const ZOOM_MAX = 20;
+    const ZOOM_MAX = 5;
 
     const options = {
       lineCount: 25,
@@ -110,8 +126,8 @@ export const Canvas = (options: IuseCanvas) => {
     };
 
     const gridCenter = new fabric.Circle({
-      // left: canvasRef.current.width / 15 / 2,
-      top: canvasRef.current.height / 2,
+      left: 0,
+      top: 0,
       fill: "#000000",
       objectCaching: false,
       selectable: false,
@@ -120,33 +136,16 @@ export const Canvas = (options: IuseCanvas) => {
 
     canvasRef.current.add(gridCenter);
 
-    // const createRuler = () => {
-
-    //   staticCanvas.setHeight(options.distance * options.lineCount);
-    //   staticCanvas.setWidth(options.distance * options.lineCount);
-
-    //   for (let i = 0; i < 500; i++) {
-    //     const distance = i * options.distance;
-    //     const gridNumber = new fabric.Textbox(String(i * 100), {
-    //       left: (15 * 5 - 5) * i,
-    //       top: 20,
-    //       selectable: false,
-    //       fontSize: 20,
-    //       fixedWidth: 10,
-    //     });
-    //     canvasRef.current.add(gridNumber);
-    //   }
-    // };
-
     const createGrid = (options: any, canvas: any) => {
       const lines: any = [];
-      const gridNumber: any = [];
+      const gridNumberX: any = []; // X축 숫자
+      const gridNumberY: any = []; // Y축 숫자
 
       const staticCanvas = new fabric.StaticCanvas();
-
       staticCanvas.setHeight(options.distance * options.lineCount);
       staticCanvas.setWidth(options.distance * options.lineCount);
 
+      // 그리드 선 생성
       for (let i = 0; i < options.lineCount; i++) {
         const distance = i * options.distance;
         const horizontal = new fabric.Line(
@@ -158,47 +157,67 @@ export const Canvas = (options: IuseCanvas) => {
           options.param
         );
 
-        // for (let i = 0; i < gridWidth / options.distance; i++) {
-
-        // }
         lines.push([vertical, horizontal]);
 
         if (i % 5 === 0) {
           horizontal.set({ stroke: "#cccccc" });
           vertical.set({ stroke: "#cccccc" });
         }
-        staticCanvas.add(horizontal);
-        staticCanvas.add(vertical);
+        staticCanvas.add(horizontal, vertical);
       }
 
-      for (let y = 1; y < options.lineCount; y++) {
-        const zoom = canvasRef.current.getZoom();
-        const gridNo = new fabric.IText(String(y), {
-          left: (y * options.distance) / zoom,
-          top: 50,
+      // X축 숫자 생성 (0을 중앙에, 상단 고정)
+      const centerX = canvas.width / 2 - 18; // 캔버스 중앙 X 좌표
+      // const fixedScreenX =  // 0이 중앙에
+      console.log(canvas.width);
+      console.log(centerX);
+      // const zoom = canvas.getZoom();
+      for (let i = -100; i <= 100; i++) {
+        // if (i % 10 === 0) {
+        const fixedScreenX = centerX + i * 15 * 5;
+        const fixedScreenY = 20; // 상단에 고정
+        const gridNoX = new fabric.IText(String(i), {
+          left: fixedScreenX,
+          top: 20,
           selectable: false,
           fontSize: 20,
           originX: "center",
           originY: "center",
-          scaleX: 1,
-          scaleY: 1,
-          // absolutePositioned: true,
-          // lockMovementX: false,
-          // lockMovementY: false,
-          // lockScalingX: false,
-          // lockScalingY: false,
-          // lockScalingFlip: false,
+          // axis: "x",
         });
+        gridNoX.set("fixedScreenX", fixedScreenX);
+        gridNoX.set("fixedScreenY", fixedScreenY);
+        canvas.add(gridNoX);
+        gridNumberX.push(gridNoX);
+        // }
+      }
 
-        canvasRef.current.add(gridNo);
-        gridNumber.push(gridNo);
+      // Y축 숫자 생성 (0을 중앙에, 왼쪽 고정)
+      const centerY = canvas.height / 2; // 캔버스 중앙 Y 좌표
+      for (let i = -12; i <= 12; i++) {
+        if (i % 5 === 0) {
+          const fixedScreenX = 20; // 왼쪽에 고정
+          const fixedScreenY = centerY + i * options.distance; // 0이 중앙에
+          const gridNoY = new fabric.IText(String(i * 10), {
+            left: 20,
+            top: fixedScreenY,
+            selectable: false,
+            fontSize: 20,
+            originX: "center",
+            originY: "center",
+            axis: "y",
+          });
+          gridNoY.set("fixedScreenX", fixedScreenX);
+          gridNoY.set("fixedScreenY", fixedScreenY);
+          canvas.add(gridNoY);
+          gridNumberY.push(gridNoY);
+        }
       }
 
       const getCoefficient = (zoom: any) => {
         let coefficient = options.distance;
-
         let min = ZOOM_MIN;
-        const max = ZOOM_MAX;
+        let max = ZOOM_MAX;
 
         while (min < max) {
           if (min <= zoom) {
@@ -206,8 +225,43 @@ export const Canvas = (options: IuseCanvas) => {
           }
           min *= 5;
         }
-
         return coefficient;
+      };
+
+      // 텍스트 위치 업데이트 함수
+      const updateTextPosition = (zoom: number) => {
+        const vpt = canvas.viewportTransform;
+        // X축 숫자: 상단 고정, X축 패닝 반영
+        gridNumberX.forEach((no: any, idx: number) => {
+          const newFontSize = 20 / zoom;
+          const newLeft = no.fixedScreenX; // X축 이동 반영
+          const newTop = (no.fixedScreenY - vpt[5]) / zoom; // 상단 고정
+
+          no.set({
+            left: newLeft,
+            top: newTop,
+            fontSize: newFontSize,
+          });
+        });
+
+        // Y축 숫자: 왼쪽 고정, Y축 중앙 기준
+        gridNumberY.forEach((no: any) => {
+          const newFontSize = 20 / zoom;
+          const newLeft = no.fixedScreenX / zoom; // 왼쪽 고정
+          const newTop = no.fixedScreenY / zoom; // Y축 위치 고정
+          no.set({
+            left: Math.max(newLeft, 10 / zoom), // 왼쪽 최소값
+            top: Math.max(newTop, 10 / zoom), // 상단 최소값
+            fontSize: newFontSize,
+          });
+          // bringToFront 안전하게 호출
+          if (typeof no.bringToFront === "function") {
+            no.bringToFront();
+          } else {
+            // console.warn("bringToFront is not available on:", no);
+            // canvas.moveTo(no, canvas.getObjects().length - 1); // 대체 방법
+          }
+        });
       };
 
       return {
@@ -215,6 +269,7 @@ export const Canvas = (options: IuseCanvas) => {
           const coefficient = getCoefficient(zoom);
           const distance = coefficient * zoom;
 
+          // 그리드 선 업데이트
           staticCanvas.setHeight(distance * options.lineCount);
           staticCanvas.setWidth(distance * options.lineCount);
 
@@ -232,22 +287,11 @@ export const Canvas = (options: IuseCanvas) => {
             source: staticCanvas.toCanvasElement(),
             repeat: "repeat",
           });
-          const vpt = canvas.viewportTransform;
-          gridNumber.forEach((no: any, idx: number) => {
-            // no.textTransform = [1 / zoom, 0, 0, 1 / zoom, 0, 0];
-            const newFontSize = 20 / zoom;
-            no.set({
-              top: (50 - vpt[5]) / zoom,
-              left: (15 * 5 * idx - vpt[4]) / zoom,
-            });
-            // no.patternTransform = [1 / zoom, 0, 0, 1 / zoom, 0, 0];
-            no.set("fontSize", newFontSize);
-          });
-
           pattern.patternTransform = [1 / zoom, 0, 0, 1 / zoom, 0, 0];
+          canvas.set("backgroundColor", pattern);
 
-          // canvas.fill = pattern;
-          canvas.set("backgroundColor", pattern, () => {});
+          // 텍스트 위치 업데이트
+          updateTextPosition(zoom);
 
           canvas.renderAll();
         },
@@ -255,59 +299,31 @@ export const Canvas = (options: IuseCanvas) => {
     };
 
     const grid = createGrid(options, canvasRef.current);
-
     grid.updateOfZoom(1);
 
+    // 휠 이벤트: 마우스 위치 기준 줌
     canvasRef.current.on("mouse:wheel", (opt: any) => {
       const { deltaY, offsetX, offsetY } = opt.e;
       let zoom = canvasRef.current.getZoom();
-      // if (opt.e.ctrlKey) {
-      zoom *= 1.01 ** deltaY;
-      if (zoom > ZOOM_MAX) zoom = ZOOM_MAX;
-      if (zoom < ZOOM_MIN) zoom = ZOOM_MIN;
 
+      zoom *= 1.01 ** deltaY; // 줌 배율
+      if (zoom > ZOOM_MAX) {
+        zoom = ZOOM_MAX;
+      }
+      if (zoom < ZOOM_MIN) {
+        zoom = ZOOM_MIN;
+      }
+
+      // 마우스 위치를 기준으로 줌
       canvasRef.current.zoomToPoint({ x: offsetX, y: offsetY }, zoom);
-      console.log(zoom);
       grid.updateOfZoom(zoom);
 
-      canvasRef.current.relativePan({ x: -opt.e.deltaX, y: -opt.e.deltaY });
+      // 패닝 (휠로 이동)
+      // canvasRef.current.relativePan({ x: -opt.e.deltaX, y: -opt.e.deltaY });
     });
-
-    // for (let i: any = 0; i < 1000; i++) {
-    //   if (scan.ranges[`${i}`]) {
-    //     const { x, y } = getPosition({
-    //       ranges: scan.ranges[`${i}`],
-    //       rangesIdx: i,
-    //       angleMin: scan.angle_min,
-    //       angleIncrement: scan.angle_increment,
-    //     });
-
-    //     const dot = new fabric.Circle({
-    //       left: x * 10 + crit.x,
-    //       top: y * 10 + crit.y,
-    //       radius: 3,
-    //       fill: "#000000",
-    //       objectCaching: false,
-    //     });
-    //     canvasRef.current.add(dot);
-    //   }
-    // }
-
-    // canvasRef.current.on("mouse:wheel", function (opt: any) {
-    //   var delta = opt.e.deltaY;
-    //   var zoom = canvasRef.current.getZoom();
-    //   zoom *= 0.999 ** delta;
-    //   if (zoom > 20) zoom = 20;
-    //   if (zoom < 0.01) zoom = 0.01;
-    //   canvasRef.current.setZoom(zoom);
-    //   opt.e.preventDefault();
-    //   opt.e.stopPropagation();
-    // });
 
     canvasRef.current.on("mouse:down", (opt: any) => {
       var evt = opt.e;
-
-      console.log();
       if (canvasRef.current.space === true) {
         canvasRef.current.isDragging = true;
         canvasRef.current.selection = false;
@@ -315,12 +331,13 @@ export const Canvas = (options: IuseCanvas) => {
         canvasRef.current.lastPosY = evt.clientY;
       }
     });
+
     canvasRef.current.on("mouse:move", function (opt: any) {
       if (canvasRef.current.isDragging) {
         var e = opt.e;
         var vpt = canvasRef.current.viewportTransform;
-        vpt[4] += e.clientX - canvasRef.current.lastPosX;
-        vpt[5] += e.clientY - canvasRef.current.lastPosY;
+        vpt[4] += e.clientX - canvasRef.current.lastPosX; // X축 이동
+        vpt[5] += e.clientY - canvasRef.current.lastPosY; // Y축 이동
         canvasRef.current.requestRenderAll();
         canvasRef.current.lastPosX = e.clientX;
         canvasRef.current.lastPosY = e.clientY;
@@ -328,9 +345,8 @@ export const Canvas = (options: IuseCanvas) => {
         grid.updateOfZoom(canvasRef.current.getZoom());
       }
     });
+
     canvasRef.current.on("mouse:up", function (opt: any) {
-      // on mouse up we want to recalculate new interaction
-      // for all objects, so we call setViewportTransform
       canvasRef.current.setViewportTransform(
         canvasRef.current.viewportTransform
       );
@@ -341,7 +357,6 @@ export const Canvas = (options: IuseCanvas) => {
     return () => canvasRef.current.dispose();
   }, []);
 
-  //  init
   useLayoutEffect(() => {
     handleResize();
   }, []);
@@ -356,14 +371,8 @@ export const Canvas = (options: IuseCanvas) => {
     );
     return () => window.removeEventListener("resize", handleResize);
   }, []);
-
-  return (
-    <div
-      id="outter"
-      ref={outterRef}
-      style={{ width: "100%", height: "100%", overflow: "hidden" }}
-    >
-      <div
+  {
+    /* <div
         id={"cur"}
         style={{
           // border: "1px solid #000000",
@@ -376,7 +385,21 @@ export const Canvas = (options: IuseCanvas) => {
         }}
       >
         x : {mousePosition.left} <br /> y : {mousePosition.top}
-      </div>
+      </div> */
+  }
+  return (
+    <div
+      id="outter"
+      ref={outterRef}
+      style={{
+        height: "95%",
+        width: "95%",
+        // width: "1800px",
+        // height: "850px",
+
+        boxShadow: "rgba(100, 100, 111, 0.2) 0px 7px 29px 0px",
+      }}
+    >
       <canvas
         id={"live"}
         ref={canvasRef}
