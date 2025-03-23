@@ -12,6 +12,7 @@
   "dependencies": {
     "@types/fabric": "^5.3.10",
     "@types/styled-components": "^5.1.34",
+    "@common/calc": "workspace:^",
     "fabric": "^6.6.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

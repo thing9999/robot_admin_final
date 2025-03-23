@@ -138,6 +138,9 @@ importers:
 
   packages/canvas:
     dependencies:
+      '@common/calc':
+        specifier: workspace:^
+        version: link:../calc
       '@types/fabric':
         specifier: ^5.3.10
         version: 5.3.10

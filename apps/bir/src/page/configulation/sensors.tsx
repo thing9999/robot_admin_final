@@ -36,6 +36,7 @@ export default function Sensors() {
           autoComplete="off"
           initialValues={{ items: [{}] }}
         >
+          {/* Lidar 폼 제목 시작 */}
           <div
             style={{
               padding: "5px 10px 5px 10px",
@@ -56,14 +57,22 @@ export default function Sensors() {
               />
             </Tooltip>
             <span style={{ float: "right" }}>
-              <PlusCircleTwoTone
-                style={{ fontSize: "20px" }}
-                onClick={success}
-              />
+              <Form.List name="lidarItems">
+                {(_, { add }) => (
+                  <PlusCircleTwoTone
+                    style={{ fontSize: "20px" }}
+                    onClick={() => {
+                      add(); // Form.List의 add 함수 호출
+                    }}
+                  />
+                )}
+              </Form.List>
             </span>
           </div>
+          {/* Lidar 폼 제목 종료 */}
+          {/* Lidar 폼 리스트 시작 */}
           <div>
-            <Form.List name="items">
+            <Form.List name="lidarItems">
               {(fields, { add, remove }) => (
                 <div
                   style={{
@@ -142,6 +151,7 @@ export default function Sensors() {
               )}
             </Form.List>
           </div>
+          {/* Lidar 폼 리스트 종료 */}
         </Form>
       </Space>
     </>

@@ -26,7 +26,7 @@ const GlobalStyle = createGlobalStyle`
     margin: 0;
     padding: 0;
     height: 100%;
-    overflow: hidden; /* 전체 스크롤 제거 */
+    overflow: auto; /* 전체 스크롤 제거 */
   }
   #root {
     height: 100%;
@@ -75,6 +75,10 @@ const headerStyle: React.CSSProperties = {
   display: "flex",
   alignItems: "center",
   paddingLeft: "10px",
+  position: "fixed",
+  width: "100%",
+  height: "64px",
+  zIndex: 1,
 };
 
 const footerStyle: React.CSSProperties = {
@@ -90,6 +94,7 @@ const sliderStyle: React.CSSProperties = {
   top: 64,
   bottom: 64,
   width: 200,
+  zIndex: 1,
 };
 
 const menuStyle: React.CSSProperties = {
@@ -113,7 +118,9 @@ const App: React.FC = (): React.ReactNode => {
   const contentStyle: React.CSSProperties = {
     paddingLeft: 24,
     paddingRight: 24,
-    minHeight: "calc(100vh - 128px)",
+    paddingBottom: 24,
+    minHeight: "calc(100vh - 64px)",
+    marginTop: 64,
     background: "#fff",
     marginLeft: collapsed ? 80 : 200, // Sider 접힌 상태: 80px, 펼친 상태: 200px
     transition: "margin-left 0.2s", // 부드러운 전환 효과 추가
@@ -143,7 +150,6 @@ const App: React.FC = (): React.ReactNode => {
         </Header>
         <Layout
           style={{
-            padding: "0",
             background: colorBgContainer,
             borderRadius: borderRadiusLG,
           }}
