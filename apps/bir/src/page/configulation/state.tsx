@@ -35,7 +35,11 @@ export default function State() {
   return (
     <>
       <Divider
-        style={{ borderColor: "#082e5d", fontWeight: "bold" }}
+        style={{
+          borderColor: "#082e5d",
+          fontWeight: "bold",
+          marginTop: "0px",
+        }}
         orientation="left"
       >
         STATE

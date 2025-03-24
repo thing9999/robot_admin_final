@@ -119,6 +119,7 @@ const App: React.FC = (): React.ReactNode => {
     paddingLeft: 24,
     paddingRight: 24,
     paddingBottom: 24,
+    paddingTop: 24,
     minHeight: "calc(100vh - 64px)",
     marginTop: 64,
     background: "#fff",
