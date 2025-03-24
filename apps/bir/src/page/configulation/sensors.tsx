@@ -28,7 +28,7 @@ import styled from "styled-components";
 
 const layout = {
   labelCol: { span: 5 },
-  wrapperCol: { span: 12 },
+  wrapperCol: { span: 20 },
 };
 
 const onFinish = (values: any) => {
@@ -40,6 +40,7 @@ const HorizonDiv = styled.div`
   align-items: center;
   gap: 8px;
   width: 100%; /* 부모 너비를 모두 사용 */
+  justify-content: space-between;
 `;
 
 // const { Text, Link } = Typography;
@@ -132,7 +133,7 @@ export default function Sensors() {
                     >
                       <Form.Item label="Name" name={[field.name, "name"]}>
                         <HorizonDiv>
-                          <Input />
+                          <Input style={{ width: "300px" }} />
                           <Tooltip title="Lidar identifier, e.g. FRONT, BACK.">
                             <MdHelp
                               style={{
@@ -143,7 +144,9 @@ export default function Sensors() {
                               }}
                             />
                           </Tooltip>
-                          <Button size="small">초기화</Button>
+                          <Button size="small" style={{ marginLeft: "auto" }}>
+                            초기화
+                          </Button>
                         </HorizonDiv>
                       </Form.Item>
 
@@ -160,7 +163,9 @@ export default function Sensors() {
                               }}
                             />
                           </Tooltip>
-                          <Button size="small">초기화</Button>
+                          <Button size="small" style={{ marginLeft: "auto" }}>
+                            초기화
+                          </Button>
                         </HorizonDiv>
                       </Form.Item>
 
@@ -180,7 +185,9 @@ export default function Sensors() {
                               }}
                             />
                           </Tooltip>
-                          <Button size="small">초기화</Button>
+                          <Button size="small" style={{ marginLeft: "auto" }}>
+                            초기화
+                          </Button>
                         </HorizonDiv>
                       </Form.Item>
 
@@ -198,7 +205,7 @@ export default function Sensors() {
                       </div>
                       <Form.Item label="IP Adress" name={[field.name, "ip"]}>
                         <HorizonDiv>
-                          <Input />
+                          <Input style={{ width: "300px" }} />
                           <Tooltip title="IPv4 address of the target Lidar, e.g. 192.168.0.32. Make sure that the subnet of the Lidar can be reached with the network configuration.">
                             <MdHelp
                               style={{
@@ -209,7 +216,9 @@ export default function Sensors() {
                               }}
                             />
                           </Tooltip>
-                          <Button size="small">초기화</Button>
+                          <Button size="small" style={{ marginLeft: "auto" }}>
+                            초기화
+                          </Button>
                         </HorizonDiv>
                       </Form.Item>
 
@@ -226,13 +235,15 @@ export default function Sensors() {
                               }}
                             />
                           </Tooltip>
-                          <Button size="small">초기화</Button>
+                          <Button size="small" style={{ marginLeft: "auto" }}>
+                            초기화
+                          </Button>
                         </HorizonDiv>
                       </Form.Item>
 
                       <Form.Item label="Receiver Ip" name={[field.name, "rip"]}>
                         <HorizonDiv>
-                          <Input />
+                          <Input style={{ width: "300px" }} />
                           <Tooltip title="IP address of the computer on which lidarloc is running. Only needed if the receiver IP for mS3, nS3 or picoScan150 cannot be determined from the subnet settings. Particularly relevant in routed network setups, where the LiDAR and the device running LLS are in different subnets.">
                             <MdHelp
                               style={{
@@ -247,7 +258,7 @@ export default function Sensors() {
                             checkedChildren="automatic"
                             unCheckedChildren="manual"
                             defaultChecked
-                            style={{ width: "120px" }}
+                            style={{ width: "86px", marginLeft: "auto" }}
                           />
                         </HorizonDiv>
                       </Form.Item>
@@ -272,7 +283,7 @@ export default function Sensors() {
                             checkedChildren="automatic"
                             unCheckedChildren="manual"
                             defaultChecked
-                            style={{ width: "86px" }}
+                            style={{ width: "86px", marginLeft: "auto" }}
                           />
                         </HorizonDiv>
                       </Form.Item>
@@ -297,7 +308,9 @@ export default function Sensors() {
                               }}
                             />
                           </Tooltip>
-                          <Button size="small">초기화</Button>
+                          <Button size="small" style={{ marginLeft: "auto" }}>
+                            초기화
+                          </Button>
                         </HorizonDiv>
                       </Form.Item>
                       <Form.Item label="Y" name={[field.name, "poseY"]}>
@@ -313,7 +326,9 @@ export default function Sensors() {
                               }}
                             />
                           </Tooltip>
-                          <Button size="small">초기화</Button>
+                          <Button size="small" style={{ marginLeft: "auto" }}>
+                            초기화
+                          </Button>
                         </HorizonDiv>
                       </Form.Item>
                       <Form.Item label="Yaw" name={[field.name, "poseYaw"]}>
@@ -329,7 +344,9 @@ export default function Sensors() {
                               }}
                             />
                           </Tooltip>
-                          <Button size="small">초기화</Button>
+                          <Button size="small" style={{ marginLeft: "auto" }}>
+                            초기화
+                          </Button>
                         </HorizonDiv>
                       </Form.Item>
                     </Card>
@@ -354,7 +371,7 @@ export default function Sensors() {
             }}
           >
             <span style={{ color: "#FFF" }}>CAMERAs </span>
-            <Tooltip title="List of lidar sensors on the vehicle.">
+            <Tooltip title="List of camera sensors on the vehicle.">
               <MdHelp
                 style={{
                   fontSize: "20px",
@@ -405,7 +422,7 @@ export default function Sensors() {
                     >
                       <Form.Item label="Name" name={[field.name, "name"]}>
                         <HorizonDiv>
-                          <Input />
+                          <Input style={{ width: "300px" }} />
                           <Tooltip title="Lidar identifier, e.g. FRONT, BACK.">
                             <MdHelp
                               style={{
@@ -416,7 +433,9 @@ export default function Sensors() {
                               }}
                             />
                           </Tooltip>
-                          <Button size="small">초기화</Button>
+                          <Button size="small" style={{ marginLeft: "auto" }}>
+                            초기화
+                          </Button>
                         </HorizonDiv>
                       </Form.Item>
 
@@ -433,7 +452,9 @@ export default function Sensors() {
                               }}
                             />
                           </Tooltip>
-                          <Button size="small">초기화</Button>
+                          <Button size="small" style={{ marginLeft: "auto" }}>
+                            초기화
+                          </Button>
                         </HorizonDiv>
                       </Form.Item>
 
@@ -453,7 +474,9 @@ export default function Sensors() {
                               }}
                             />
                           </Tooltip>
-                          <Button size="small">초기화</Button>
+                          <Button size="small" style={{ marginLeft: "auto" }}>
+                            초기화
+                          </Button>
                         </HorizonDiv>
                       </Form.Item>
 
@@ -471,7 +494,7 @@ export default function Sensors() {
                       </div>
                       <Form.Item label="IP Adress" name={[field.name, "ip"]}>
                         <HorizonDiv>
-                          <Input />
+                          <Input style={{ width: "300px" }} />
                           <Tooltip title="IPv4 address of the target Lidar, e.g. 192.168.0.32. Make sure that the subnet of the Lidar can be reached with the network configuration.">
                             <MdHelp
                               style={{
@@ -482,7 +505,9 @@ export default function Sensors() {
                               }}
                             />
                           </Tooltip>
-                          <Button size="small">초기화</Button>
+                          <Button size="small" style={{ marginLeft: "auto" }}>
+                            초기화
+                          </Button>
                         </HorizonDiv>
                       </Form.Item>
 
@@ -499,13 +524,15 @@ export default function Sensors() {
                               }}
                             />
                           </Tooltip>
-                          <Button size="small">초기화</Button>
+                          <Button size="small" style={{ marginLeft: "auto" }}>
+                            초기화
+                          </Button>
                         </HorizonDiv>
                       </Form.Item>
 
                       <Form.Item label="Receiver Ip" name={[field.name, "rip"]}>
                         <HorizonDiv>
-                          <Input />
+                          <Input style={{ width: "300px" }} />
                           <Tooltip title="IP address of the computer on which lidarloc is running. Only needed if the receiver IP for mS3, nS3 or picoScan150 cannot be determined from the subnet settings. Particularly relevant in routed network setups, where the LiDAR and the device running LLS are in different subnets.">
                             <MdHelp
                               style={{
@@ -520,7 +547,7 @@ export default function Sensors() {
                             checkedChildren="automatic"
                             unCheckedChildren="manual"
                             defaultChecked
-                            style={{ width: "120px" }}
+                            style={{ width: "86px", marginLeft: "auto" }}
                           />
                         </HorizonDiv>
                       </Form.Item>
@@ -545,7 +572,7 @@ export default function Sensors() {
                             checkedChildren="automatic"
                             unCheckedChildren="manual"
                             defaultChecked
-                            style={{ width: "86px" }}
+                            style={{ width: "86px", marginLeft: "auto" }}
                           />
                         </HorizonDiv>
                       </Form.Item>
@@ -570,7 +597,9 @@ export default function Sensors() {
                               }}
                             />
                           </Tooltip>
-                          <Button size="small">초기화</Button>
+                          <Button size="small" style={{ marginLeft: "auto" }}>
+                            초기화
+                          </Button>
                         </HorizonDiv>
                       </Form.Item>
                       <Form.Item label="Y" name={[field.name, "poseY"]}>
@@ -586,7 +615,9 @@ export default function Sensors() {
                               }}
                             />
                           </Tooltip>
-                          <Button size="small">초기화</Button>
+                          <Button size="small" style={{ marginLeft: "auto" }}>
+                            초기화
+                          </Button>
                         </HorizonDiv>
                       </Form.Item>
                       <Form.Item label="Yaw" name={[field.name, "poseYaw"]}>
@@ -602,7 +633,9 @@ export default function Sensors() {
                               }}
                             />
                           </Tooltip>
-                          <Button size="small">초기화</Button>
+                          <Button size="small" style={{ marginLeft: "auto" }}>
+                            초기화
+                          </Button>
                         </HorizonDiv>
                       </Form.Item>
                     </Card>
