@@ -9,6 +9,7 @@ import {
 } from "@ant-design/icons";
 import Sensors from "./sensors";
 import Vehicle from "./vehicle";
+import robotImg from "../../assets/robot.png";
 
 export default function Setup() {
   const subItems = [
@@ -44,7 +45,12 @@ export default function Setup() {
             Download Draft
           </Button>
         </Space>
-        <Space style={{ width: "100%" }}>
+        <Space
+          style={{
+            width: "100%",
+            alignItems: "flex-start",
+          }}
+        >
           <Space
             direction="vertical"
             size="middle"
@@ -57,7 +63,9 @@ export default function Setup() {
           >
             <Tabs items={subItems}></Tabs>
           </Space>
-          <Space direction="vertical">로봇이미지 삽입(우측)</Space>
+          <Space style={{ paddingLeft: "40px" }}>
+            <img src={robotImg} alt="robot" style={{ width: "500px" }} />
+          </Space>
         </Space>
       </Space>
     </>
