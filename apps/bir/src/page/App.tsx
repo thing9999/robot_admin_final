@@ -56,7 +56,7 @@ const leftItems = [
   },
   {
     key: "5",
-    label: "ACTIVATION",
+    label: "UPDATE SW",
     icon: <CloudOutlined />,
   },
 ];
