@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef, useState } from "react";
 import {
   Space,
   Card,
@@ -21,7 +21,9 @@ import {
   CloseOutlined,
   CaretRightOutlined,
   MinusCircleOutlined,
+  PlusOutlined,
 } from "@ant-design/icons";
+import type { InputRef } from "antd";
 
 import { MdHelp } from "react-icons/md";
 import styled from "styled-components";
@@ -45,9 +47,30 @@ const HorizonDiv = styled.div`
 
 // const { Text, Link } = Typography;
 
+let index = 0;
+
 export default function Sensors() {
   const [messageApi, contextHolder] = message.useMessage();
   const [form] = Form.useForm();
+
+  const [items, setItems] = useState(["nanoScan3", "tim771s", "etc ..."]);
+  const [name, setName] = useState("");
+  const inputRef = useRef<InputRef>(null);
+
+  const onNameChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setName(event.target.value);
+  };
+
+  const addItem = (
+    e: React.MouseEvent<HTMLButtonElement | HTMLAnchorElement>
+  ) => {
+    e.preventDefault();
+    setItems([...items, name || `New item ${index++}`]);
+    setName("");
+    setTimeout(() => {
+      inputRef.current?.focus();
+    }, 0);
+  };
 
   const success = () => {
     messageApi.open({
@@ -131,29 +154,40 @@ export default function Sensors() {
                         />
                       }
                     >
-                      <Form.Item label="Name" name={[field.name, "name"]}>
+                      <Form.Item label="Type" name={[field.name, "type"]}>
                         <HorizonDiv>
-                          <Input style={{ width: "300px" }} />
-                          <Tooltip title="Lidar identifier, e.g. FRONT, BACK.">
-                            <MdHelp
-                              style={{
-                                fontSize: "20px",
-                                color: "#000",
-                                verticalAlign: "middle",
-                                paddingBottom: "2px",
-                              }}
-                            />
-                          </Tooltip>
-                          <Button size="small" style={{ marginLeft: "auto" }}>
-                            초기화
-                          </Button>
-                        </HorizonDiv>
-                      </Form.Item>
-
-                      <Form.Item label="Active" valuePropName="checked">
-                        <HorizonDiv>
-                          <Switch />
-                          <Tooltip title="Only active sensors will be used by the system.">
+                          <Select
+                            style={{ width: 300 }}
+                            placeholder="LiDAR Type"
+                            defaultValue="nanoScan3"
+                            dropdownRender={(menu) => (
+                              <>
+                                {menu}
+                                <Divider style={{ margin: "8px 0" }} />
+                                <Space style={{ padding: "0 8px 4px" }}>
+                                  <Input
+                                    placeholder="Please enter item"
+                                    ref={inputRef}
+                                    value={name}
+                                    onChange={onNameChange}
+                                    onKeyDown={(e) => e.stopPropagation()}
+                                  />
+                                  <Button
+                                    type="text"
+                                    icon={<PlusOutlined />}
+                                    onClick={addItem}
+                                  >
+                                    Add LiDAR Type
+                                  </Button>
+                                </Space>
+                              </>
+                            )}
+                            options={items.map((item) => ({
+                              label: item,
+                              value: item,
+                            }))}
+                          />
+                          <Tooltip title="LiDAR Type">
                             <MdHelp
                               style={{
                                 fontSize: "20px",
@@ -170,106 +204,15 @@ export default function Sensors() {
                       </Form.Item>
 
                       <Form.Item
-                        label="Mounted Upside Down"
-                        valuePropName="checked"
+                        label="Topic Name"
+                        name={[field.name, "tname"]}
                       >
                         <HorizonDiv>
-                          <Switch />
-                          <Tooltip title="Is the sensor mounted upside down, meaning the head is pointing downwards?">
-                            <MdHelp
-                              style={{
-                                fontSize: "20px",
-                                color: "#000",
-                                verticalAlign: "middle",
-                                paddingBottom: "2px",
-                              }}
-                            />
-                          </Tooltip>
-                          <Button size="small" style={{ marginLeft: "auto" }}>
-                            초기화
-                          </Button>
-                        </HorizonDiv>
-                      </Form.Item>
-
-                      <div style={{ paddingBottom: "10px" }}>
-                        {/* <Text keyboard>
-                          <CaretRightOutlined />
-                          Interface (Interface configuration for the sensor.)
-                        </Text> */}
-                        {/* <Tag color="#108ee9">
-                          Interface : Interface configuration for the sensor.
-                        </Tag> */}
-                        <Tag icon={<MinusCircleOutlined />} color="default">
-                          Interface : Interface configuration for the sensor.
-                        </Tag>
-                      </div>
-                      <Form.Item label="IP Adress" name={[field.name, "ip"]}>
-                        <HorizonDiv>
-                          <Input style={{ width: "300px" }} />
-                          <Tooltip title="IPv4 address of the target Lidar, e.g. 192.168.0.32. Make sure that the subnet of the Lidar can be reached with the network configuration.">
-                            <MdHelp
-                              style={{
-                                fontSize: "20px",
-                                color: "#000",
-                                verticalAlign: "middle",
-                                paddingBottom: "2px",
-                              }}
-                            />
-                          </Tooltip>
-                          <Button size="small" style={{ marginLeft: "auto" }}>
-                            초기화
-                          </Button>
-                        </HorizonDiv>
-                      </Form.Item>
-
-                      <Form.Item label="Port">
-                        <HorizonDiv>
-                          <InputNumber />
-                          <Tooltip title="Port to connect to the Lidar with COLA. Typically 2122 for mS3, nS3, oS3 and 2111 for all other scanners.">
-                            <MdHelp
-                              style={{
-                                fontSize: "20px",
-                                color: "#000",
-                                verticalAlign: "middle",
-                                paddingBottom: "2px",
-                              }}
-                            />
-                          </Tooltip>
-                          <Button size="small" style={{ marginLeft: "auto" }}>
-                            초기화
-                          </Button>
-                        </HorizonDiv>
-                      </Form.Item>
-
-                      <Form.Item label="Receiver Ip" name={[field.name, "rip"]}>
-                        <HorizonDiv>
-                          <Input style={{ width: "300px" }} />
-                          <Tooltip title="IP address of the computer on which lidarloc is running. Only needed if the receiver IP for mS3, nS3 or picoScan150 cannot be determined from the subnet settings. Particularly relevant in routed network setups, where the LiDAR and the device running LLS are in different subnets.">
-                            <MdHelp
-                              style={{
-                                fontSize: "20px",
-                                color: "#000",
-                                verticalAlign: "middle",
-                                paddingBottom: "2px",
-                              }}
-                            />
-                          </Tooltip>
-                          <Switch
-                            checkedChildren="automatic"
-                            unCheckedChildren="manual"
-                            defaultChecked
-                            style={{ width: "86px", marginLeft: "auto" }}
+                          <Input
+                            style={{ width: "300px" }}
+                            value="front_scan"
                           />
-                        </HorizonDiv>
-                      </Form.Item>
-
-                      <Form.Item
-                        label="Receiver Port"
-                        name={[field.name, "rport"]}
-                      >
-                        <HorizonDiv>
-                          <InputNumber />
-                          <Tooltip title="For the MICS3, NANS3 and picoScan150 devices, an additional UDP receiver port is required. By default, a random port is selected. Specify a specific port if you wish to maintain the communication on a designated port.">
+                          <Tooltip title="LiDAR Topic Name">
                             <MdHelp
                               style={{
                                 fontSize: "20px",
@@ -279,12 +222,53 @@ export default function Sensors() {
                               }}
                             />
                           </Tooltip>
-                          <Switch
-                            checkedChildren="automatic"
-                            unCheckedChildren="manual"
-                            defaultChecked
-                            style={{ width: "86px", marginLeft: "auto" }}
+                          <Button size="small" style={{ marginLeft: "auto" }}>
+                            초기화
+                          </Button>
+                        </HorizonDiv>
+                      </Form.Item>
+
+                      <Form.Item label="Frame ID" name={[field.name, "fid"]}>
+                        <HorizonDiv>
+                          <Input
+                            style={{ width: "300px" }}
+                            value="front_scan"
                           />
+                          <Tooltip title="LiDAR Frame ID">
+                            <MdHelp
+                              style={{
+                                fontSize: "20px",
+                                color: "#000",
+                                verticalAlign: "middle",
+                                paddingBottom: "2px",
+                              }}
+                            />
+                          </Tooltip>
+                          <Button size="small" style={{ marginLeft: "auto" }}>
+                            초기화
+                          </Button>
+                        </HorizonDiv>
+                      </Form.Item>
+
+                      <Form.Item label="IP Address" name={[field.name, "rip"]}>
+                        <HorizonDiv>
+                          <Input
+                            style={{ width: "300px" }}
+                            value="192.168.0.102"
+                          />
+                          <Tooltip title="LiDAR IP Address">
+                            <MdHelp
+                              style={{
+                                fontSize: "20px",
+                                color: "#000",
+                                verticalAlign: "middle",
+                                paddingBottom: "2px",
+                              }}
+                            />
+                          </Tooltip>
+                          <Button size="small" style={{ marginLeft: "auto" }}>
+                            초기화
+                          </Button>
                         </HorizonDiv>
                       </Form.Item>
 
@@ -297,7 +281,7 @@ export default function Sensors() {
 
                       <Form.Item label="X" name={[field.name, "poseX"]}>
                         <HorizonDiv>
-                          <InputNumber />
+                          <InputNumber value="0.56" />
                           <Tooltip title="X-coordinate in meters">
                             <MdHelp
                               style={{
@@ -315,8 +299,26 @@ export default function Sensors() {
                       </Form.Item>
                       <Form.Item label="Y" name={[field.name, "poseY"]}>
                         <HorizonDiv>
-                          <InputNumber />
+                          <InputNumber value="0.0" />
                           <Tooltip title="Y-coordinate in meters">
+                            <MdHelp
+                              style={{
+                                fontSize: "20px",
+                                color: "#000",
+                                verticalAlign: "middle",
+                                paddingBottom: "2px",
+                              }}
+                            />
+                          </Tooltip>
+                          <Button size="small" style={{ marginLeft: "auto" }}>
+                            초기화
+                          </Button>
+                        </HorizonDiv>
+                      </Form.Item>
+                      <Form.Item label="Z" name={[field.name, "poseZ"]}>
+                        <HorizonDiv>
+                          <InputNumber value="0.24" />
+                          <Tooltip title="Z-coordinate in meters">
                             <MdHelp
                               style={{
                                 fontSize: "20px",
@@ -333,8 +335,44 @@ export default function Sensors() {
                       </Form.Item>
                       <Form.Item label="Yaw" name={[field.name, "poseYaw"]}>
                         <HorizonDiv>
-                          <InputNumber />
+                          <InputNumber value="0.0" />
                           <Tooltip title="Yaw angle in degrees">
+                            <MdHelp
+                              style={{
+                                fontSize: "20px",
+                                color: "#000",
+                                verticalAlign: "middle",
+                                paddingBottom: "2px",
+                              }}
+                            />
+                          </Tooltip>
+                          <Button size="small" style={{ marginLeft: "auto" }}>
+                            초기화
+                          </Button>
+                        </HorizonDiv>
+                      </Form.Item>
+                      <Form.Item label="Pitch" name={[field.name, "posePitch"]}>
+                        <HorizonDiv>
+                          <InputNumber value="0.0" />
+                          <Tooltip title="Pitch angle in degrees">
+                            <MdHelp
+                              style={{
+                                fontSize: "20px",
+                                color: "#000",
+                                verticalAlign: "middle",
+                                paddingBottom: "2px",
+                              }}
+                            />
+                          </Tooltip>
+                          <Button size="small" style={{ marginLeft: "auto" }}>
+                            초기화
+                          </Button>
+                        </HorizonDiv>
+                      </Form.Item>
+                      <Form.Item label="Roll" name={[field.name, "poseRoll"]}>
+                        <HorizonDiv>
+                          <InputNumber value="0.0" />
+                          <Tooltip title="Roll angle in degrees">
                             <MdHelp
                               style={{
                                 fontSize: "20px",
@@ -351,10 +389,6 @@ export default function Sensors() {
                       </Form.Item>
                     </Card>
                   ))}
-
-                  {/* <Button type="dashed" onClick={() => add()} block>
-                    + Add Item
-                  </Button> */}
                 </div>
               )}
             </Form.List>
@@ -420,145 +454,16 @@ export default function Sensors() {
                         />
                       }
                     >
-                      <Form.Item label="Name" name={[field.name, "name"]}>
-                        <HorizonDiv>
-                          <Input style={{ width: "300px" }} />
-                          <Tooltip title="Lidar identifier, e.g. FRONT, BACK.">
-                            <MdHelp
-                              style={{
-                                fontSize: "20px",
-                                color: "#000",
-                                verticalAlign: "middle",
-                                paddingBottom: "2px",
-                              }}
-                            />
-                          </Tooltip>
-                          <Button size="small" style={{ marginLeft: "auto" }}>
-                            초기화
-                          </Button>
-                        </HorizonDiv>
-                      </Form.Item>
-
-                      <Form.Item label="Active" valuePropName="checked">
-                        <HorizonDiv>
-                          <Switch />
-                          <Tooltip title="Only active sensors will be used by the system.">
-                            <MdHelp
-                              style={{
-                                fontSize: "20px",
-                                color: "#000",
-                                verticalAlign: "middle",
-                                paddingBottom: "2px",
-                              }}
-                            />
-                          </Tooltip>
-                          <Button size="small" style={{ marginLeft: "auto" }}>
-                            초기화
-                          </Button>
-                        </HorizonDiv>
-                      </Form.Item>
-
                       <Form.Item
-                        label="Mounted Upside Down"
-                        valuePropName="checked"
+                        label="Camera Name"
+                        name={[field.name, "cname"]}
                       >
                         <HorizonDiv>
-                          <Switch />
-                          <Tooltip title="Is the sensor mounted upside down, meaning the head is pointing downwards?">
-                            <MdHelp
-                              style={{
-                                fontSize: "20px",
-                                color: "#000",
-                                verticalAlign: "middle",
-                                paddingBottom: "2px",
-                              }}
-                            />
-                          </Tooltip>
-                          <Button size="small" style={{ marginLeft: "auto" }}>
-                            초기화
-                          </Button>
-                        </HorizonDiv>
-                      </Form.Item>
-
-                      <div style={{ paddingBottom: "10px" }}>
-                        {/* <Text keyboard>
-                          <CaretRightOutlined />
-                          Interface (Interface configuration for the sensor.)
-                        </Text> */}
-                        {/* <Tag color="#108ee9">
-                          Interface : Interface configuration for the sensor.
-                        </Tag> */}
-                        <Tag icon={<MinusCircleOutlined />} color="default">
-                          Interface : Interface configuration for the sensor.
-                        </Tag>
-                      </div>
-                      <Form.Item label="IP Adress" name={[field.name, "ip"]}>
-                        <HorizonDiv>
-                          <Input style={{ width: "300px" }} />
-                          <Tooltip title="IPv4 address of the target Lidar, e.g. 192.168.0.32. Make sure that the subnet of the Lidar can be reached with the network configuration.">
-                            <MdHelp
-                              style={{
-                                fontSize: "20px",
-                                color: "#000",
-                                verticalAlign: "middle",
-                                paddingBottom: "2px",
-                              }}
-                            />
-                          </Tooltip>
-                          <Button size="small" style={{ marginLeft: "auto" }}>
-                            초기화
-                          </Button>
-                        </HorizonDiv>
-                      </Form.Item>
-
-                      <Form.Item label="Port">
-                        <HorizonDiv>
-                          <InputNumber />
-                          <Tooltip title="Port to connect to the Lidar with COLA. Typically 2122 for mS3, nS3, oS3 and 2111 for all other scanners.">
-                            <MdHelp
-                              style={{
-                                fontSize: "20px",
-                                color: "#000",
-                                verticalAlign: "middle",
-                                paddingBottom: "2px",
-                              }}
-                            />
-                          </Tooltip>
-                          <Button size="small" style={{ marginLeft: "auto" }}>
-                            초기화
-                          </Button>
-                        </HorizonDiv>
-                      </Form.Item>
-
-                      <Form.Item label="Receiver Ip" name={[field.name, "rip"]}>
-                        <HorizonDiv>
-                          <Input style={{ width: "300px" }} />
-                          <Tooltip title="IP address of the computer on which lidarloc is running. Only needed if the receiver IP for mS3, nS3 or picoScan150 cannot be determined from the subnet settings. Particularly relevant in routed network setups, where the LiDAR and the device running LLS are in different subnets.">
-                            <MdHelp
-                              style={{
-                                fontSize: "20px",
-                                color: "#000",
-                                verticalAlign: "middle",
-                                paddingBottom: "2px",
-                              }}
-                            />
-                          </Tooltip>
-                          <Switch
-                            checkedChildren="automatic"
-                            unCheckedChildren="manual"
-                            defaultChecked
-                            style={{ width: "86px", marginLeft: "auto" }}
+                          <Input
+                            style={{ width: "300px" }}
+                            value="head_camera"
                           />
-                        </HorizonDiv>
-                      </Form.Item>
-
-                      <Form.Item
-                        label="Receiver Port"
-                        name={[field.name, "rport"]}
-                      >
-                        <HorizonDiv>
-                          <InputNumber />
-                          <Tooltip title="For the MICS3, NANS3 and picoScan150 devices, an additional UDP receiver port is required. By default, a random port is selected. Specify a specific port if you wish to maintain the communication on a designated port.">
+                          <Tooltip title="Camera Name">
                             <MdHelp
                               style={{
                                 fontSize: "20px",
@@ -568,12 +473,53 @@ export default function Sensors() {
                               }}
                             />
                           </Tooltip>
-                          <Switch
-                            checkedChildren="automatic"
-                            unCheckedChildren="manual"
-                            defaultChecked
-                            style={{ width: "86px", marginLeft: "auto" }}
+                          <Button size="small" style={{ marginLeft: "auto" }}>
+                            초기화
+                          </Button>
+                        </HorizonDiv>
+                      </Form.Item>
+
+                      <Form.Item label="Frame ID" name={[field.name, "fid"]}>
+                        <HorizonDiv>
+                          <Input
+                            style={{ width: "300px" }}
+                            value="head_camera_link"
                           />
+                          <Tooltip title="Frame ID">
+                            <MdHelp
+                              style={{
+                                fontSize: "20px",
+                                color: "#000",
+                                verticalAlign: "middle",
+                                paddingBottom: "2px",
+                              }}
+                            />
+                          </Tooltip>
+                          <Button size="small" style={{ marginLeft: "auto" }}>
+                            초기화
+                          </Button>
+                        </HorizonDiv>
+                      </Form.Item>
+
+                      <Form.Item label="Serial No." name={[field.name, "sno"]}>
+                        <HorizonDiv>
+                          <Input
+                            style={{ width: "300px" }}
+                            value="317622074569"
+                          />
+                          <Tooltip title="Serial Number">
+                            <MdHelp
+                              style={{
+                                fontSize: "20px",
+                                color: "#000",
+                                verticalAlign: "middle",
+                                paddingBottom: "2px",
+                              }}
+                            />
+                          </Tooltip>
+                          <Button size="small" style={{ marginLeft: "auto" }}>
+                            초기화
+                          </Button>
                         </HorizonDiv>
                       </Form.Item>
 
@@ -586,7 +532,7 @@ export default function Sensors() {
 
                       <Form.Item label="X" name={[field.name, "poseX"]}>
                         <HorizonDiv>
-                          <InputNumber />
+                          <InputNumber value="0.56" />
                           <Tooltip title="X-coordinate in meters">
                             <MdHelp
                               style={{
@@ -604,8 +550,26 @@ export default function Sensors() {
                       </Form.Item>
                       <Form.Item label="Y" name={[field.name, "poseY"]}>
                         <HorizonDiv>
-                          <InputNumber />
+                          <InputNumber value="0.0" />
                           <Tooltip title="Y-coordinate in meters">
+                            <MdHelp
+                              style={{
+                                fontSize: "20px",
+                                color: "#000",
+                                verticalAlign: "middle",
+                                paddingBottom: "2px",
+                              }}
+                            />
+                          </Tooltip>
+                          <Button size="small" style={{ marginLeft: "auto" }}>
+                            초기화
+                          </Button>
+                        </HorizonDiv>
+                      </Form.Item>
+                      <Form.Item label="Z" name={[field.name, "poseZ"]}>
+                        <HorizonDiv>
+                          <InputNumber value="0.0" />
+                          <Tooltip title="Z-coordinate in meters">
                             <MdHelp
                               style={{
                                 fontSize: "20px",
@@ -622,8 +586,44 @@ export default function Sensors() {
                       </Form.Item>
                       <Form.Item label="Yaw" name={[field.name, "poseYaw"]}>
                         <HorizonDiv>
-                          <InputNumber />
+                          <InputNumber value="0.0" />
                           <Tooltip title="Yaw angle in degrees">
+                            <MdHelp
+                              style={{
+                                fontSize: "20px",
+                                color: "#000",
+                                verticalAlign: "middle",
+                                paddingBottom: "2px",
+                              }}
+                            />
+                          </Tooltip>
+                          <Button size="small" style={{ marginLeft: "auto" }}>
+                            초기화
+                          </Button>
+                        </HorizonDiv>
+                      </Form.Item>
+                      <Form.Item label="Pitch" name={[field.name, "posePitch"]}>
+                        <HorizonDiv>
+                          <InputNumber value="0.25" />
+                          <Tooltip title="Pitch angle in degrees">
+                            <MdHelp
+                              style={{
+                                fontSize: "20px",
+                                color: "#000",
+                                verticalAlign: "middle",
+                                paddingBottom: "2px",
+                              }}
+                            />
+                          </Tooltip>
+                          <Button size="small" style={{ marginLeft: "auto" }}>
+                            초기화
+                          </Button>
+                        </HorizonDiv>
+                      </Form.Item>
+                      <Form.Item label="Roll" name={[field.name, "poseRoll"]}>
+                        <HorizonDiv>
+                          <InputNumber value="0.0" />
+                          <Tooltip title="Roll angle in degrees">
                             <MdHelp
                               style={{
                                 fontSize: "20px",
