@@ -43,43 +43,59 @@ export default function Setup() {
 
   return (
     <>
-      <Space direction="vertical" size="middle" style={{ display: "flex" }}>
-        <Space>
-          <Popconfirm title="적용 하시겠습니까??" okText="Yes" cancelText="No">
+      <Space
+        style={{
+          width: "100%",
+          justifyContent: "space-between", // 좌우로 요소 분리
+          alignItems: "flex-start", // 상단 정렬
+        }}
+      >
+        <Space direction="vertical" size="middle" style={{ display: "flex" }}>
+          <Space>
+            <Popconfirm
+              title="적용 하시겠습니까??"
+              okText="Yes"
+              cancelText="No"
+            >
+              <Button
+                icon={<CheckOutlined />}
+                type="primary"
+                size="large"
+                style={{ width: "170px" }}
+              >
+                APPLY
+              </Button>
+            </Popconfirm>
             <Button
-              icon={<CheckOutlined />}
+              icon={<CloudDownloadOutlined />}
               type="primary"
               size="large"
-              style={{ width: "170px" }}
             >
-              APPLY
+              Download Draft
             </Button>
-          </Popconfirm>
-          <Button icon={<CloudDownloadOutlined />} type="primary" size="large">
-            Download Draft
-          </Button>
-        </Space>
-        <Space
-          style={{
-            width: "100%",
-            alignItems: "flex-start",
-          }}
-        >
+          </Space>
           <Space
-            direction="vertical"
-            size="middle"
             style={{
-              border: "dotted 1px #1677FF",
-              padding: "10px 20px 20px 20px",
-              borderRadius: "5px",
-              width: "90vh",
+              width: "100%",
+              alignItems: "flex-start",
             }}
           >
-            <Tabs items={subItems}></Tabs>
+            <Space
+              direction="vertical"
+              size="middle"
+              style={{
+                border: "dotted 1px #1677FF",
+                padding: "10px 20px 20px 20px",
+                borderRadius: "5px",
+                width: "90vh",
+              }}
+            >
+              <Tabs items={subItems}></Tabs>
+            </Space>
           </Space>
-          <Space style={{ paddingLeft: "40px" }}>
-            <img src={robotImg} alt="robot" style={{ width: "500px" }} />
-          </Space>
+        </Space>
+        <Space style={{ marginRight: "150px" }}>
+          <img src={robotImg} alt="robot" style={{ width: "500px" }} />
         </Space>
       </Space>
     </>
