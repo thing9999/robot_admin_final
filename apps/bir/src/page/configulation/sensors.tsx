@@ -281,7 +281,7 @@ export default function Sensors() {
 
                       <Form.Item label="X" name={[field.name, "poseX"]}>
                         <HorizonDiv>
-                          <InputNumber value="0.56" />
+                          <InputNumber defaultValue="0.56" />
                           <Tooltip title="X-coordinate in meters">
                             <MdHelp
                               style={{
@@ -299,7 +299,7 @@ export default function Sensors() {
                       </Form.Item>
                       <Form.Item label="Y" name={[field.name, "poseY"]}>
                         <HorizonDiv>
-                          <InputNumber value="0.0" />
+                          <InputNumber defaultValue="0.0" />
                           <Tooltip title="Y-coordinate in meters">
                             <MdHelp
                               style={{
@@ -317,7 +317,7 @@ export default function Sensors() {
                       </Form.Item>
                       <Form.Item label="Z" name={[field.name, "poseZ"]}>
                         <HorizonDiv>
-                          <InputNumber value="0.24" />
+                          <InputNumber defaultValue="0.24" />
                           <Tooltip title="Z-coordinate in meters">
                             <MdHelp
                               style={{
@@ -335,7 +335,7 @@ export default function Sensors() {
                       </Form.Item>
                       <Form.Item label="Yaw" name={[field.name, "poseYaw"]}>
                         <HorizonDiv>
-                          <InputNumber value="0.0" />
+                          <InputNumber defaultValue="0.0" />
                           <Tooltip title="Yaw angle in degrees">
                             <MdHelp
                               style={{
@@ -353,7 +353,7 @@ export default function Sensors() {
                       </Form.Item>
                       <Form.Item label="Pitch" name={[field.name, "posePitch"]}>
                         <HorizonDiv>
-                          <InputNumber value="0.0" />
+                          <InputNumber defaultValue="0.0" />
                           <Tooltip title="Pitch angle in degrees">
                             <MdHelp
                               style={{
@@ -371,7 +371,7 @@ export default function Sensors() {
                       </Form.Item>
                       <Form.Item label="Roll" name={[field.name, "poseRoll"]}>
                         <HorizonDiv>
-                          <InputNumber value="0.0" />
+                          <InputNumber defaultValue="0.0" />
                           <Tooltip title="Roll angle in degrees">
                             <MdHelp
                               style={{
@@ -532,7 +532,7 @@ export default function Sensors() {
 
                       <Form.Item label="X" name={[field.name, "poseX"]}>
                         <HorizonDiv>
-                          <InputNumber value="0.56" />
+                          <InputNumber defaultValue="0.56" />
                           <Tooltip title="X-coordinate in meters">
                             <MdHelp
                               style={{
@@ -550,7 +550,7 @@ export default function Sensors() {
                       </Form.Item>
                       <Form.Item label="Y" name={[field.name, "poseY"]}>
                         <HorizonDiv>
-                          <InputNumber value="0.0" />
+                          <InputNumber defaultValue="0.0" />
                           <Tooltip title="Y-coordinate in meters">
                             <MdHelp
                               style={{
@@ -568,7 +568,7 @@ export default function Sensors() {
                       </Form.Item>
                       <Form.Item label="Z" name={[field.name, "poseZ"]}>
                         <HorizonDiv>
-                          <InputNumber value="0.0" />
+                          <InputNumber defaultValue="0.0" />
                           <Tooltip title="Z-coordinate in meters">
                             <MdHelp
                               style={{
@@ -586,7 +586,7 @@ export default function Sensors() {
                       </Form.Item>
                       <Form.Item label="Yaw" name={[field.name, "poseYaw"]}>
                         <HorizonDiv>
-                          <InputNumber value="0.0" />
+                          <InputNumber defaultValue="0.0" />
                           <Tooltip title="Yaw angle in degrees">
                             <MdHelp
                               style={{
@@ -604,7 +604,7 @@ export default function Sensors() {
                       </Form.Item>
                       <Form.Item label="Pitch" name={[field.name, "posePitch"]}>
                         <HorizonDiv>
-                          <InputNumber value="0.25" />
+                          <InputNumber defaultValue="0.25" />
                           <Tooltip title="Pitch angle in degrees">
                             <MdHelp
                               style={{
@@ -622,7 +622,7 @@ export default function Sensors() {
                       </Form.Item>
                       <Form.Item label="Roll" name={[field.name, "poseRoll"]}>
                         <HorizonDiv>
-                          <InputNumber value="0.0" />
+                          <InputNumber defaultValue="0.0" />
                           <Tooltip title="Roll angle in degrees">
                             <MdHelp
                               style={{

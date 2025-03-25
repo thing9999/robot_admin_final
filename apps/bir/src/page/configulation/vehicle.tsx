@@ -399,7 +399,7 @@ export default function Vehicle() {
                       </Form.Item>
                       <Form.Item label="Center" name={[field.name, "center1"]}>
                         <HorizonDiv>
-                          <InputNumber value="0.1" />
+                          <InputNumber defaultValue="0.1" />
                           <Tooltip title="Cener1">
                             <MdHelp
                               style={{
@@ -417,7 +417,7 @@ export default function Vehicle() {
                       </Form.Item>
                       <Form.Item label=" " name={[field.name, "center2"]}>
                         <HorizonDiv>
-                          <InputNumber value="0.0" />
+                          <InputNumber defaultValue="0.0" />
                           <Tooltip title="Cener2">
                             <MdHelp
                               style={{
@@ -435,7 +435,7 @@ export default function Vehicle() {
                       </Form.Item>
                       <Form.Item label="Length" name={[field.name, "length"]}>
                         <HorizonDiv>
-                          <InputNumber value="0.54" />
+                          <InputNumber defaultValue="0.54" />
                           <Tooltip title="Length">
                             <MdHelp
                               style={{
@@ -453,7 +453,7 @@ export default function Vehicle() {
                       </Form.Item>
                       <Form.Item label="Width" name={[field.name, "width"]}>
                         <HorizonDiv>
-                          <InputNumber value="0.54" />
+                          <InputNumber defaultValue="0.54" />
                           <Tooltip title="Width">
                             <MdHelp
                               style={{
