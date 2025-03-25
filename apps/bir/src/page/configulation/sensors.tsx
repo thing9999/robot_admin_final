@@ -144,7 +144,7 @@ export default function Sensors() {
                     <Card
                       style={{ width: "100%" }}
                       size="small"
-                      title={`lidar_ ${field.name + 1}`}
+                      title={`lidar_${field.name + 1}`}
                       key={field.key}
                       extra={
                         <CloseOutlined
@@ -444,7 +444,7 @@ export default function Sensors() {
                     <Card
                       style={{ width: "100%" }}
                       size="small"
-                      title={`camera_ ${field.name + 1}`}
+                      title={`camera_${field.name + 1}`}
                       key={field.key}
                       extra={
                         <CloseOutlined

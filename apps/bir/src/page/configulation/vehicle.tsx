@@ -315,7 +315,7 @@ export default function Vehicle() {
                     <Card
                       style={{ width: "100%" }}
                       size="small"
-                      title={`geometry_ ${field.name + 1}`}
+                      title={`geometry_${field.name + 1}`}
                       key={field.key}
                       extra={
                         <CloseOutlined
