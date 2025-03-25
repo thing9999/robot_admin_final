@@ -10,6 +10,7 @@ import {
 import Sensors from "./sensors";
 import Vehicle from "./vehicle";
 import Odometry from "./odometry";
+import MycomManager from "./micomManager";
 import robotImg from "../../assets/robot.png";
 
 export default function Setup() {
@@ -30,6 +31,12 @@ export default function Setup() {
       key: "3",
       label: "Odometry",
       children: <Odometry />,
+      icon: <PlusSquareOutlined />,
+    },
+    {
+      key: "4",
+      label: "MycomManager",
+      children: <MycomManager />,
       icon: <PlusSquareOutlined />,
     },
   ];
