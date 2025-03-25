@@ -9,6 +9,7 @@ import {
 } from "@ant-design/icons";
 import Sensors from "./sensors";
 import Vehicle from "./vehicle";
+import Odometry from "./odometry";
 import robotImg from "../../assets/robot.png";
 
 export default function Setup() {
@@ -23,6 +24,12 @@ export default function Setup() {
       key: "2",
       label: "Vehicle",
       children: <Vehicle />,
+      icon: <PlusSquareOutlined />,
+    },
+    {
+      key: "3",
+      label: "Odometry",
+      children: <Odometry />,
       icon: <PlusSquareOutlined />,
     },
   ];

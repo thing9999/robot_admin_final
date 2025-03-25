@@ -5,16 +5,18 @@ import {
   CheckCircleTwoTone,
   SunFilled,
   ReloadOutlined,
+  StopTwoTone,
+  PlayCircleTwoTone,
 } from "@ant-design/icons";
 
 export default function State() {
   const statusText = (
     <div>
       <span>
-        <CheckCircleTwoTone style={{ marginRight: 8 }} />
+        <PlayCircleTwoTone style={{ marginRight: 8 }} />
         Loading user config successful
         <br />
-        <CheckCircleTwoTone style={{ marginRight: 8 }} />
+        <PlayCircleTwoTone style={{ marginRight: 8 }} />
         Configuration is saved permanently.
         <br />
         <WarningTwoTone style={{ marginRight: 8 }} twoToneColor="#f5cb42" />
@@ -23,10 +25,10 @@ export default function State() {
         <WarningTwoTone style={{ marginRight: 8 }} twoToneColor="#f5cb42" />
         Connected to scanner lidar_1
         <br />
-        <WarningTwoTone style={{ marginRight: 8 }} twoToneColor="#f70000" />
+        <StopTwoTone style={{ marginRight: 8 }} twoToneColor="#f70000" />
         Could not load map public/maps/none
         <br />
-        <WarningTwoTone style={{ marginRight: 8 }} twoToneColor="#f70000" />
+        <StopTwoTone style={{ marginRight: 8 }} twoToneColor="#f70000" />
         Configuration specifies sensors/codeReader but the required
         functionality is not active because no license was found.
       </span>
