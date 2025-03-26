@@ -13,6 +13,7 @@ import {
   SettingOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
+  GlobalOutlined,
 } from "@ant-design/icons";
 import { Outlet, Link, useLocation } from "react-router";
 import styled, { createGlobalStyle } from "styled-components";
@@ -47,7 +48,7 @@ const leftItems = [
   {
     key: "3",
     label: "MAPS",
-    icon: <UploadOutlined />,
+    icon: <GlobalOutlined />,
   },
   {
     key: "4",
