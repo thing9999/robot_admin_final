@@ -235,7 +235,7 @@ export default function Vehicle() {
                               icon={<PlusOutlined />}
                               onClick={addModelItem}
                             >
-                              Add Model
+                              Add Vehicle Model
                             </Button>
                           </Space>
                         </>
@@ -348,7 +348,7 @@ export default function Vehicle() {
                                     icon={<PlusOutlined />}
                                     onClick={addShapeItem}
                                   >
-                                    Add Shape
+                                    Add Vehicle Shape
                                   </Button>
                                 </Space>
                               </>
