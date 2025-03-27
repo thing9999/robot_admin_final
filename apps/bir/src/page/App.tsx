@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useLayoutEffect } from "react";
 import { Breadcrumb, Layout, Menu, theme, MenuProps, Button } from "antd";
 import {
   AppstoreOutlined,
@@ -132,13 +132,10 @@ const App: React.FC = (): React.ReactNode => {
     setCollapsed(!collapsed);
   };
 
-  const [queryKey, setQueryKey] = useState<string>("1");
+  const queryParams = new URLSearchParams(window.location.search);
+  const key = String(queryParams.get("key"));
 
-  useEffect(() => {
-    const queryParams = new URLSearchParams(window.location.search);
-    const key = String(queryParams.get("key"));
-    setQueryKey(key);
-  }, []);
+  useEffect(() => {}, []);
 
   return (
     <>
@@ -175,7 +172,7 @@ const App: React.FC = (): React.ReactNode => {
               theme="dark"
               mode="inline"
               style={menuStyle}
-              defaultSelectedKeys={[queryKey]}
+              defaultSelectedKeys={[key]}
               items={leftItems}
               inlineCollapsed={collapsed}
             />
