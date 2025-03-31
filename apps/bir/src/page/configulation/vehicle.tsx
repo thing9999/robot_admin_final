@@ -13,6 +13,7 @@ import {
   Divider,
   Select,
   Tag,
+  Popconfirm,
 } from "antd";
 import {
   InfoCircleTwoTone,
@@ -63,7 +64,7 @@ export default function Vehicle() {
   ]);
   const [typeName, setTypeName] = useState("");
   const [modelName, setModelName] = useState("");
-  const [modelShape, setModelShape] = useState("");
+  const [shapeName, setShapeName] = useState("");
   const inputTypeRef = useRef<InputRef>(null);
   const inputModelRef = useRef<InputRef>(null);
   const inputShapeRef = useRef<InputRef>(null);
@@ -80,7 +81,7 @@ export default function Vehicle() {
     setModelName(event.target.value);
   };
   const onModelShapeChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setModelShape(event.target.value);
+    setShapeName(event.target.value);
   };
 
   const addTypeItem = (
@@ -98,7 +99,7 @@ export default function Vehicle() {
     e: React.MouseEvent<HTMLButtonElement | HTMLAnchorElement>
   ) => {
     e.preventDefault();
-    setModelItems([...modelItems, typeName || `New item ${index++}`]);
+    setModelItems([...modelItems, modelName || `New item ${index++}`]);
     setModelName("");
     setTimeout(() => {
       inputModelRef.current?.focus();
@@ -109,8 +110,8 @@ export default function Vehicle() {
     e: React.MouseEvent<HTMLButtonElement | HTMLAnchorElement>
   ) => {
     e.preventDefault();
-    setShapeItems([...shapeItems, typeName || `New item ${index++}`]);
-    setModelShape("");
+    setShapeItems([...shapeItems, shapeName || `New item ${index++}`]);
+    setShapeName("");
     setTimeout(() => {
       inputShapeRef.current?.focus();
     }, 0);
@@ -352,11 +353,14 @@ export default function Vehicle() {
                       }
                       key={field.key}
                       extra={
-                        <CloseOutlined
-                          onClick={() => {
-                            remove(field.name);
-                          }}
-                        />
+                        <Popconfirm
+                          title="삭제 하시겠습니까?"
+                          okText="네"
+                          cancelText="아니요"
+                          onConfirm={() => remove(field.name)}
+                        >
+                          <CloseOutlined />
+                        </Popconfirm>
                       }
                     >
                       {!collapsedGeometry[field.name] && (
@@ -375,7 +379,7 @@ export default function Vehicle() {
                                       <Input
                                         placeholder="Please enter item"
                                         ref={inputShapeRef}
-                                        value={modelShape}
+                                        value={shapeName}
                                         onChange={onModelShapeChange}
                                         onKeyDown={(e) => e.stopPropagation()}
                                       />

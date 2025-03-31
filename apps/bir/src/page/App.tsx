@@ -32,6 +32,21 @@ const GlobalStyle = createGlobalStyle`
   #root {
     height: 100%;
   }
+  /* 스크롤바 전체 영역 */
+  ::-webkit-scrollbar {
+    width: 10px;  /* 세로축 스크롤바 폭 너비 */
+    height: 14px;  /* 가로축 스크롤바 폭 너비 */
+  }
+  /* 스크롤바 막대 */
+  ::-webkit-scrollbar-thumb {
+    background: #fff; /* 스크롤바 막대 색상 */
+    border: 2px solid#1f4263; /* 스크롤바 막대 테두리 설정  */
+    border-radius: 12px 12px 12px 12px;
+  }
+  /* 스크롤이 움직이는 뒷 배경 */
+  ::-webkit-scrollbar-track {
+    background: #fff; /* 스크롤바 뒷 배경 색상 1f4263 */
+  }
 `;
 
 const leftItems = [
