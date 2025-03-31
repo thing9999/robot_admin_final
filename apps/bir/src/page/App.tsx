@@ -1,27 +1,21 @@
-import React, { useEffect, useState, useLayoutEffect } from "react";
-import { Breadcrumb, Layout, Menu, theme, MenuProps, Button } from "antd";
+import React, { useEffect, useState } from "react";
+import { Layout, Menu, theme, Button } from "antd";
 import {
-  AppstoreOutlined,
   BarChartOutlined,
   CloudOutlined,
-  ShopOutlined,
-  TeamOutlined,
-  UploadOutlined,
-  UserOutlined,
-  VideoCameraOutlined,
   DashboardOutlined,
   SettingOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
   GlobalOutlined,
 } from "@ant-design/icons";
-import { Outlet, Link, useLocation } from "react-router";
+import { Outlet, Link } from "react-router";
 import styled, { createGlobalStyle } from "styled-components";
 import lglogo from "../assets/lglogo.png";
 
 const { Header, Content, Footer, Sider } = Layout;
 
-// 전역 스타일로 기본 마진 초기화 및 전체 스크롤 제거
+// 전역 스타일
 const GlobalStyle = createGlobalStyle`
   html, body {
     margin: 0;
@@ -40,7 +34,7 @@ const GlobalStyle = createGlobalStyle`
   /* 스크롤바 막대 */
   ::-webkit-scrollbar-thumb {
     background: #fff; /* 스크롤바 막대 색상 */
-    border: 2px solid#1f4263; /* 스크롤바 막대 테두리 설정  */
+    border: 2px solid #1f4263; /* 스크롤바 막대 테두리 설정  */
     border-radius: 12px 12px 12px 12px;
   }
   /* 스크롤이 움직이는 뒷 배경 */
@@ -117,12 +111,6 @@ const menuStyle: React.CSSProperties = {
   fontWeight: "bold",
   height: "100%",
 };
-
-/**
- * Todo를 반환하는 메소드
- * @param {object} children symbol()
- * @returns {object} TodoTemplate 객체
- */
 
 const App: React.FC = (): React.ReactNode => {
   const {
