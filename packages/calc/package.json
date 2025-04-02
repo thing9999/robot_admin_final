@@ -6,5 +6,8 @@
   "type": "module",
   "keywords": [],
   "author": "",
-  "license": "ISC"
+  "license": "ISC",
+  "dependencies": {
+    "mathjs": "^14.3.1"
+  }
 }

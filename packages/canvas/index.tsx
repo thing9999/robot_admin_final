@@ -1,7 +1,10 @@
 import * as fabric from "fabric";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { getPosition } from "@common/calc";
-import styled from "styled-components";
+import center from "./center.png";
+import target from "./target.png";
+import zin from "./zin.png";
+import zout from "./zout.png";
 
 interface IuseCanvas {
   canvasId: string;
@@ -11,13 +14,22 @@ interface IuseCanvas {
   };
 }
 
-const rainbow = ["#ffcc66", "#ccff66", "#66ccff", "#ff6fcf", "#ff6666"];
+const ZOOM_MIN = 0.5;
+const ZOOM_MAX = 5;
 
 export const Canvas = (options: IuseCanvas) => {
   const canvasRef = useRef<any>(null);
   const outterRef = useRef<any>(null);
-  const dotsRef = useRef<fabric.Circle[]>([]);
+  const centerRef = useRef<any>(null);
 
+  const lefttopLcd = useState();
+  const leftBottomLcd = useState();
+
+  const rightTopLcd = useState();
+  const rightBottomLcd = useState();
+
+  const dotsRef = useRef<fabric.Circle[]>([]);
+  const [zoom, setZoom] = useState();
   const handleResize = () => {
     canvasRef.current.setHeight(outterRef.current?.clientHeight);
     canvasRef.current.setWidth(outterRef.current?.clientWidth);
@@ -28,34 +40,13 @@ export const Canvas = (options: IuseCanvas) => {
     canvasRef.current.renderAll();
   };
 
-  // 유클리드 거리로 중복 점 제거 함수
-  const removeOverlappingDots = (
-    positions: { x: number; y: number }[],
-    threshold = 10
-  ) => {
-    const unique = [positions[0] || { x: 0, y: 0 }]; // 첫 번째 값이 없으면 기본값
-    for (let i = 1; i < positions.length; i++) {
-      const pos = positions[i];
-      // const isUnique = unique.every((u) => {
-      //   const dx = pos.x - u.x;
-      //   const dy = pos.y - u.y;
-      //   return Math.sqrt(dx * dx + dy * dy) > threshold; // 유클리드 거리 계산
-      // });
-      // if (isUnique) unique.push(pos);
-    }
-    return positions;
-  };
-
   useLayoutEffect(() => {
     canvasRef.current = new fabric.Canvas("live", {
       imageSmoothingEnabled: false,
-      renderOnAddRemove: false, // 자동 렌더링 비활성화
+      renderOnAddRemove: true, // 자동 렌더링 비활성화
     });
 
     handleResize();
-
-    const ZOOM_MIN = 1;
-    const ZOOM_MAX = 5;
 
     const gridOptions = {
       lineCount: 25,
@@ -66,19 +57,6 @@ export const Canvas = (options: IuseCanvas) => {
         selectable: false,
       },
     };
-
-    const gridCenter = new fabric.Circle({
-      left: 0,
-      top: 0,
-      fill: "#da1b1b",
-      radius: 5,
-      originX: "center",
-      originY: "center",
-      objectCaching: false,
-      selectable: false,
-      hasControls: false,
-    });
-    canvasRef.current.add(gridCenter);
 
     const createGrid = (options: any, canvas: any) => {
       const lines: any = [];
@@ -108,15 +86,16 @@ export const Canvas = (options: IuseCanvas) => {
       }
 
       // X축 숫자: 중앙을 0으로 설정
-      for (let i = -12; i <= 12; i++) {
+      for (let i = -50; i <= 50; i++) {
         // lineCount에 맞게 범위 조정
-        const fixedScreenX = i * options.distance * 5;
-        const gridNoX = new fabric.IText(String(i * 5), {
+        const fixedScreenX = i * options.distance * 10;
+        const gridNoX = new fabric.IText(String(i * 10), {
           // 숫자를 5 단위로 표시
           left: fixedScreenX,
           top: 20,
           selectable: false,
           fontSize: 20,
+          opacity: 0.2,
           originX: "center",
           originY: "center",
           objectCaching: false,
@@ -128,13 +107,14 @@ export const Canvas = (options: IuseCanvas) => {
       }
 
       // Y축 숫자: 중앙을 0으로 설정
-      for (let i = -12; i <= 12; i++) {
-        const fixedScreenY = i * options.distance * 5;
-        const gridNoY = new fabric.IText(String(i * 5), {
+      for (let i = -50; i <= 50; i++) {
+        const fixedScreenY = i * options.distance * 10;
+        const gridNoY = new fabric.IText(String(i * 10), {
           left: 20,
           top: fixedScreenY,
           selectable: false,
           fontSize: 20,
+          opacity: 0.2,
           originX: "center",
           originY: "center",
           objectCaching: false,
@@ -151,7 +131,7 @@ export const Canvas = (options: IuseCanvas) => {
         let max = ZOOM_MAX;
         while (min < max) {
           if (min <= zoom) coefficient = options.distance / min;
-          min *= 5;
+          min *= 3;
         }
         return coefficient;
       };
@@ -194,22 +174,23 @@ export const Canvas = (options: IuseCanvas) => {
           pattern.patternTransform = [1 / zoom, 0, 0, 1 / zoom, 0, 0];
           canvas.set("backgroundColor", pattern);
           updateTextPosition(zoom);
+          setZoom(zoom);
           canvas.requestRenderAll();
         },
       };
     };
 
-    const grid = createGrid(gridOptions, canvasRef.current);
-    grid.updateOfZoom(1);
+    canvasRef.current.grid = createGrid(gridOptions, canvasRef.current);
+    canvasRef.current.grid.updateOfZoom(1);
 
     canvasRef.current.on("mouse:wheel", (opt: any) => {
       const { deltaY, offsetX, offsetY } = opt.e;
       let zoom = canvasRef.current.getZoom();
-      zoom *= 1.01 ** deltaY;
+      zoom *= 1.005 ** deltaY;
       if (zoom > ZOOM_MAX) zoom = ZOOM_MAX;
       if (zoom < ZOOM_MIN) zoom = ZOOM_MIN;
       canvasRef.current.zoomToPoint({ x: offsetX, y: offsetY }, zoom);
-      grid.updateOfZoom(zoom);
+      canvasRef.current.grid.updateOfZoom(zoom);
     });
 
     canvasRef.current.on("mouse:down", (opt: any) => {
@@ -229,7 +210,7 @@ export const Canvas = (options: IuseCanvas) => {
         canvasRef.current.requestRenderAll();
         canvasRef.current.lastPosX = e.clientX;
         canvasRef.current.lastPosY = e.clientY;
-        grid.updateOfZoom(canvasRef.current.getZoom());
+        canvasRef.current.grid.updateOfZoom(canvasRef.current.getZoom());
       }
     });
 
@@ -245,51 +226,56 @@ export const Canvas = (options: IuseCanvas) => {
   }, []);
 
   useEffect(() => {
-    const ws = new WebSocket("ws://10.231.181.187:8080");
+    const ws = new WebSocket("ws://10.231.181.187:8181");
     ws.onmessage = (e: any) => {
-      const sc = JSON.parse(e.data);
+      const sc = JSON.parse(e.data).scan;
+      const originData = JSON.parse(e.data);
       const positions: { x: number; y: number }[] = [];
-
+      const tfsc = JSON.parse(e.data).transformed_scan;
+      console.log(originData);
       // 모든 점의 위치 계산 (샘플링 적용)
-      for (let i = 0; i < 1456; i++) {
-        if (sc.ranges[i]) {
-          const gp = getPosition({
-            ranges: sc.ranges[i],
-            rangesIdx: i,
-            angleMin: sc.angle_min,
-            angleIncrement: sc.angle_increment,
-          });
-          positions.push({ x: gp.x * 10, y: gp.y * 10 }); // 스케일 조정
-        }
+
+      for (let i = 0; i < tfsc.points.length; i++) {
+        // console.log(tfsc.points[i].x);
+        // const gp = getPosition({
+        //   ranges: sc.ranges[i],
+        //   rangesIdx: i,
+        //   angleMin: sc.angle_min,
+        //   angleIncrement: sc.angle_increment,
+        // });
+        positions.push({
+          x: tfsc.points[i].x * 5,
+          y: tfsc.points[i].y * 5,
+        }); // 스케일 조정
       }
 
       // 중복 점 제거
-      const uniquePositions = removeOverlappingDots(positions, 10); // 10px 임계값
-
       if (dotsRef.current.length === 0) {
         // 초기 점 생성
-        uniquePositions.forEach((pos) => {
+        positions.forEach((pos) => {
           const dot = new fabric.Circle({
             left: pos.x,
             top: pos.y,
-            radius: 1,
+            radius: 0.8,
             fill: "red",
             selectable: false,
             objectCaching: false,
+            scaleX: 1,
+            scaleY: 1,
           });
           dotsRef.current.push(dot);
           canvasRef.current.add(dot);
         });
       } else {
         // 기존 점 업데이트
-        uniquePositions.forEach((pos, idx) => {
+        positions.forEach((pos, idx) => {
           if (idx < dotsRef.current.length) {
             dotsRef.current[idx].set({ left: pos.x, top: pos.y });
           } else {
             const dot = new fabric.Circle({
               left: pos.x,
               top: pos.y,
-              radius: 1,
+              radius: 0.8,
               fill: "red",
               selectable: false,
               objectCaching: false,
@@ -298,12 +284,46 @@ export const Canvas = (options: IuseCanvas) => {
             canvasRef.current.add(dot);
           }
         });
+      }
 
-        // 남는 점 제거
-        // while (dotsRef.current.length > uniquePositions.length) {
-        //   const dot = dotsRef.current.pop();
-        //   canvasRef.current.remove(dot);
-        // }
+      const tf = JSON.parse(e.data).tf;
+
+      // if (center_point === false) {
+
+      const gridCenter = new fabric.Circle({
+        left: tf.transforms[0].translation.x * 5,
+        top: tf.transforms[0].translation.y * 5,
+        fill: "blue",
+        radius: 3,
+        originX: "center",
+        originY: "center",
+        objectCaching: false,
+        selectable: false,
+        hasControls: false,
+      });
+
+      canvasRef.current.add(gridCenter);
+      // }
+      // else {
+      //   gridCenter.set({
+      //     left: tf.transforms[0].translation.x * 5,
+      //     top: tf.transforms[0].translation.y * 5,
+      //   });
+      //   canvasRef.current.add(gridCenter);
+      // }
+
+      if (sc.type === "tf_static") {
+        // data.transforms.forEach((t) => {
+        //   tfStaticTransforms[`${t.frame_id}:${t.child_frame_id}`] = t;
+        //   if (t.child_frame_id === "laser_frame") {
+        //     const px = canvas.width / 2 + t.translation.x * scale;
+        //     const py = canvas.height / 2 - t.translation.y * scale;
+        //     ctx.fillStyle = "red";
+        //     ctx.beginPath();
+        //     ctx.arc(px, py, 5, 0, Math.PI * 2);
+        //     ctx.fill();
+        //   }
+        // });
       }
 
       canvasRef.current.requestRenderAll();
@@ -323,14 +343,208 @@ export const Canvas = (options: IuseCanvas) => {
       id="outter"
       ref={outterRef}
       style={{
+        background: "rgba(255, 255, 255, 0.2)",
+        borderRadius: "5px",
+        // boxShadow: "0 4px 30px rgba(0, 0, 0, 0.1)",
+        backdropFilter: "blur(1px)",
+        WebkitBackdropFilter: "blur(1px)",
+        border: "1px solid rgba(255, 255, 255, 0.3)",
         position: "relative",
         display: "flex",
-        height: "95%",
+        height: "100%",
         width: "100%",
         boxSizing: "content-box",
       }}
     >
+      <div
+        style={{
+          background: "rgba(255, 255, 255, 0.2)",
+          borderRadius: "5px",
+          boxShadow: "0 4px 30px rgba(0, 0, 0, 0.1)",
+          backdropFilter: "blur(1px)",
+          WebkitBackdropFilter: "blur(1px)",
+          border: "1px solid rgba(255, 255, 255, 0.3)",
+          width: "225px",
+          height: "450px",
+          display: "flex",
+          position: "absolute",
+          padding: "20px",
+          top: "10px",
+          left: "20px",
+          zIndex: "50",
+        }}
+      >
+        <h3>Pose initialization</h3>
+      </div>
+      <div
+        style={{
+          background: "rgba(255, 255, 255, 0.2)",
+          borderRadius: "5px",
+          boxShadow: "0 4px 30px rgba(0, 0, 0, 0.1)",
+          backdropFilter: "blur(1px)",
+          WebkitBackdropFilter: "blur(1px)",
+          border: "1px solid rgba(255, 255, 255, 0.3)",
+          width: "225px",
+          height: "200px",
+          display: "flex",
+          position: "absolute",
+          padding: "20px",
+          top: "480px",
+          left: "20px",
+          zIndex: "50",
+        }}
+      >
+        <h3>System inputs</h3>
+      </div>
+
+      <div
+        style={{
+          background: "rgba(255, 255, 255, 0.2)",
+          borderRadius: "5px",
+          boxShadow: "0 4px 30px rgba(0, 0, 0, 0.1)",
+          backdropFilter: "blur(1px)",
+          WebkitBackdropFilter: "blur(1px)",
+          border: "1px solid rgba(255, 255, 255, 0.3)",
+          width: "225px",
+          height: "150px",
+          display: "flex",
+          position: "absolute",
+          padding: "20px",
+          top: "10px",
+          right: "20px",
+          zIndex: "50",
+          flexDirection: "column",
+        }}
+      >
+        <h3>System</h3>
+        2.6.0.28R
+        <br />
+        state : Configuration
+        <br />
+        CPU: 8%
+        <br />
+      </div>
+      <div
+        style={{
+          background: "rgba(255, 255, 255, 0.2)",
+          // borderRadius: "5px",
+          boxShadow: "0 4px 30px rgba(0, 0, 0, 0.1)",
+          backdropFilter: "blur(1px)",
+          WebkitBackdropFilter: "blur(1px)",
+          border: "1px solid rgba(255, 255, 255, 0.3)",
+          width: "225px",
+          height: "200px",
+          display: "flex",
+          position: "absolute",
+          padding: "20px",
+          top: "170px",
+          right: "20px",
+          zIndex: "50",
+          flexDirection: "column",
+        }}
+      >
+        <h3>Localization Outputs Localization</h3>
+        <br /> - Map Matching: odom <br />- Pose: (-, -) m; - °
+      </div>
+      <div
+        style={{
+          background: "rgba(255, 255, 255, 0.2)",
+          // borderRadius: "5px",
+          boxShadow: "0 4px 30px rgba(0, 0, 0, 0.1)",
+          backdropFilter: "blur(1px)",
+          WebkitBackdropFilter: "blur(1px)",
+          border: "1px solid rgba(255, 255, 255, 0.3)",
+          width: "225px",
+          height: "200px",
+          display: "flex",
+          position: "absolute",
+          padding: "20px",
+          top: "370px",
+          right: "20px",
+          zIndex: "50",
+          flexDirection: "column",
+        }}
+      >
+        <h3>View</h3>
+        <br />
+        Localization Outputs error message: - Map Matching: - Pose: (-, -) m;
+        - °
+      </div>
+
       <canvas id="live" ref={canvasRef} style={{ boxSizing: "content-box" }} />
+      <div
+        style={{
+          boxShadow: "1px",
+          border: "1px solid #4b4b4b4b",
+          display: "flex",
+          position: "fixed",
+          bottom: "100px",
+          left: "50%",
+          padding: "10px",
+          borderRadius: "5px",
+          flexDirection: "row",
+          justifyContent: "space-between",
+          gap: "15px",
+          background: "#ffffff",
+          userSelect: "none",
+        }}
+      >
+        <div
+          style={{ cursor: "pointer" }}
+          onClick={() => {
+            let zoom = canvasRef.current.getZoom();
+            const vpt = canvasRef.current.viewportTransform;
+            vpt[4] = canvasRef.current.getWidth() / 2;
+            vpt[5] = canvasRef.current.getHeight() / 2;
+            canvasRef.current.setViewportTransform(vpt);
+            canvasRef.current.renderAll();
+            canvasRef.current.grid.updateOfZoom(zoom);
+          }}
+        >
+          <img src={center} height={20} width={20} />
+        </div>
+        <div style={{ cursor: "pointer" }}>
+          <img src={target} height={20} width={20} />
+        </div>
+        <div
+          style={{ cursor: "pointer" }}
+          onClick={() => {
+            let zoom = canvasRef.current.getZoom();
+            zoom *= 1.2 ** -1;
+            if (zoom > ZOOM_MAX) zoom = ZOOM_MAX;
+            if (zoom < ZOOM_MIN) zoom = ZOOM_MIN;
+            canvasRef.current.zoomToPoint(
+              {
+                x: canvasRef.current.width / 2,
+                y: canvasRef.current.height / 2,
+              },
+              zoom
+            );
+            canvasRef.current.grid.updateOfZoom(zoom);
+          }}
+        >
+          <img src={zout} height={20} width={20} />
+        </div>
+        <div
+          style={{ cursor: "pointer" }}
+          onClick={() => {
+            let zoom = canvasRef.current.getZoom();
+            zoom *= 1.2;
+            if (zoom > ZOOM_MAX) zoom = ZOOM_MAX;
+            if (zoom < ZOOM_MIN) zoom = ZOOM_MIN;
+            canvasRef.current.zoomToPoint(
+              {
+                x: canvasRef.current.width / 2,
+                y: canvasRef.current.height / 2,
+              },
+              zoom
+            );
+            canvasRef.current.grid.updateOfZoom(zoom);
+          }}
+        >
+          <img src={zin} height={20} width={20} />
+        </div>
+      </div>
     </div>
   );
 };

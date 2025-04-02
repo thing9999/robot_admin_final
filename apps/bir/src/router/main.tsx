@@ -5,6 +5,7 @@ import { Configulation } from "../page/configulation/";
 import { YamlEditor } from "../page/yaml/editor";
 import { DotMap } from "../page/dotmap";
 import { Topic } from "../page/topic";
+import { Playground } from "../page/playground";
 
 export const routes = createBrowserRouter([
   {
@@ -26,5 +27,9 @@ export const routes = createBrowserRouter([
         children: [{ path: "editor", element: <DotMap /> }],
       },
     ],
+  },
+  {
+    path: "/pg",
+    element: <Playground />,
   },
 ]);

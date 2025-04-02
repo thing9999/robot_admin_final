@@ -5,6 +5,7 @@ import puppeteer from "puppeteer"; // or import puppeteer from 'puppeteer-core';
   const browser = await puppeteer.launch({
     headless: false,
     defaultViewport: null,
+    args: ["--disable-web-security"],
   });
   const page = await browser.newPage();
 
