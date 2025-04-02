@@ -3,7 +3,6 @@ import { Layout, Menu, theme, Button } from "antd";
 import {
   BarChartOutlined,
   CloudOutlined,
-  UploadOutlined,
   DashboardOutlined,
   SettingOutlined,
   MenuFoldOutlined,
@@ -121,12 +120,6 @@ const App: React.FC = (): React.ReactNode => {
   const [collapsed, setCollapsed] = useState(false);
 
   const contentStyle: React.CSSProperties = {
-    // paddingLeft: 24,
-    // paddingRight: 24,
-    // paddingBottom: 24,
-    // paddingTop: 24,
-    overflow: "hidden",
-    // scroll
     minHeight: "calc(100vh - 64px)",
     marginTop: 64,
     background: "#fff",
