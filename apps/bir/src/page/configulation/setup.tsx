@@ -11,7 +11,7 @@ import Sensors from "./sensors";
 import Vehicle from "./vehicle";
 import Odometry from "./odometry";
 import MycomManager from "./micomManager";
-import robotImg from "../../assets/robot.png";
+import Robot from "./robot";
 
 export default function Setup() {
   const subItems = [
@@ -45,7 +45,6 @@ export default function Setup() {
     <>
       <Space
         style={{
-          width: "100%",
           justifyContent: "space-between", // 좌우로 요소 분리
           alignItems: "flex-start", // 상단 정렬
         }}
@@ -94,8 +93,8 @@ export default function Setup() {
             </Space>
           </Space>
         </Space>
-        <Space style={{ marginRight: "150px" }}>
-          <img src={robotImg} alt="robot" style={{ width: "500px" }} />
+        <Space>
+          <Robot />
         </Space>
       </Space>
     </>

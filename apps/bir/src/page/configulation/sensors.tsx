@@ -1,4 +1,5 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { useDispatch } from "react-redux";
 import {
   Space,
   Card,
@@ -7,8 +8,6 @@ import {
   Form,
   Button,
   Input,
-  Switch,
-  Typography,
   InputNumber,
   Divider,
   Select,
@@ -17,19 +16,21 @@ import {
 } from "antd";
 import {
   InfoCircleTwoTone,
-  QuestionCircleTwoTone,
   PlusCircleTwoTone,
   CloseOutlined,
-  CaretRightOutlined,
   MinusCircleOutlined,
   PlusOutlined,
   DownOutlined,
   UpOutlined,
 } from "@ant-design/icons";
 import type { InputRef } from "antd";
-
 import { MdHelp } from "react-icons/md";
 import styled from "styled-components";
+import robotData from "./data/robotData.json";
+import { Sensors as SensorData, Lidar, Camera } from "./model/robotData";
+import { to2Fix } from "../../util/common";
+import { CONFIG_INFO_SAVE } from "../../types/config";
+import configReducer, { saveConfInfo } from "../../reducer/configReducer";
 
 const layout = {
   labelCol: { span: 5 },
@@ -37,30 +38,27 @@ const layout = {
 };
 
 const onFinish = (values: any) => {
-  console.log(values);
+  console.log("Form values on finish:", values);
 };
 
 const HorizonDiv = styled.div`
   display: flex;
   align-items: center;
   gap: 8px;
-  width: 100%; /* 부모 너비를 모두 사용 */
+  width: 100%;
   justify-content: space-between;
 `;
-
-// const { Text, Link } = Typography;
 
 let index = 0;
 
 export default function Sensors() {
+  const dispatch = useDispatch();
   const [messageApi, contextHolder] = message.useMessage();
   const [form] = Form.useForm();
-
   const [items, setItems] = useState(["nanoScan3", "tim771s", "etc ..."]);
   const [name, setName] = useState("");
   const inputRef = useRef<InputRef>(null);
 
-  // 각 카드의 열림/닫힘 상태를 관리하는 상태 추가
   const [collapsedLidar, setCollapsedLidar] = useState<{
     [key: number]: boolean;
   }>({});
@@ -78,33 +76,133 @@ export default function Sensors() {
     e.preventDefault();
     setItems([...items, name || `New item ${index++}`]);
     setName("");
-    setTimeout(() => {
-      inputRef.current?.focus();
-    }, 0);
+    setTimeout(() => inputRef.current?.focus(), 0);
   };
 
-  const success = () => {
-    messageApi.open({
-      type: "success",
-      content: "요소가 추가 됩니다",
-    });
-  };
-
-  // LiDAR 카드 토글 함수
   const toggleLidarCollapse = (fieldName: number) => {
-    setCollapsedLidar((prev) => ({
-      ...prev,
-      [fieldName]: !prev[fieldName],
-    }));
+    setCollapsedLidar((prev) => ({ ...prev, [fieldName]: !prev[fieldName] }));
   };
 
-  // Camera 카드 토글 함수
   const toggleCameraCollapse = (fieldName: number) => {
-    setCollapsedCamera((prev) => ({
-      ...prev,
-      [fieldName]: !prev[fieldName],
-    }));
+    setCollapsedCamera((prev) => ({ ...prev, [fieldName]: !prev[fieldName] }));
   };
+
+  const [lidarList, setLidarList] = useState<Lidar[]>([]);
+  const [cameraList, setCameraList] = useState<Camera[]>([]);
+
+  const onFormChange = () => {
+    console.log("onFormChange ::: 실행");
+    console.log("Form values after setFieldsValue:", form.getFieldsValue());
+    const robotInfo = JSON.parse(JSON.stringify(robotData));
+    const robotForm = form.getFieldsValue();
+    robotInfo.sensors.cameras = robotForm.cameraItems;
+    robotInfo.sensors.lidars = robotForm.lidarItems;
+
+    console.log("onFormChange.robotInfo ::: ", robotInfo);
+    dispatch(saveConfInfo(robotInfo));
+  };
+
+  useEffect(() => {
+    const sensors = robotData.sensors as SensorData;
+    const lidarsArray: Lidar[] = sensors.lidars;
+    const camerasArray: Camera[] = sensors.cameras;
+    setLidarList(lidarsArray);
+    setCameraList(camerasArray);
+    // form.setFieldsValue({ lidarItems: lidarsArray, cameraItems: camerasArray });
+
+    // 초기값 설정
+    form.setFieldsValue({
+      lidarItems: lidarsArray.map((lidar) => ({
+        type: lidar.type,
+        topic_name: lidar.topic_name,
+        frame_id: lidar.frame_id,
+        ip_address: lidar.ip_address,
+        poseX: lidar.pose.x,
+        poseY: lidar.pose.y,
+        poseZ: lidar.pose.z,
+        poseYaw: lidar.pose.yaw,
+        posePitch: lidar.pose.pitch,
+        poseRoll: lidar.pose.roll,
+      })),
+      cameraItems: camerasArray.map((camera) => ({
+        camera_name: camera.camera_name,
+        frame_id: camera.frame_id,
+        serial_no: camera.serial_no,
+        poseX: camera.pose.x,
+        poseY: camera.pose.y,
+        poseZ: camera.pose.z,
+        poseYaw: camera.pose.yaw,
+        posePitch: camera.pose.pitch,
+        poseRoll: camera.pose.roll,
+      })),
+    });
+
+    // 최초 데이터를 store에 전달
+    onFormChange();
+
+    // const sensors = robotData.sensors as SensorData;
+    // const lidarsArray: Lidar[] = sensors.lidars;
+    // const camerasArray: Camera[] = sensors.cameras;
+
+    // const initializeForm = () => {
+    //   // 기존 필드 초기화
+    //   form.resetFields();
+
+    //   // LiDAR 필드 추가
+    //   lidarsArray.forEach(() => {
+    //     form.getFieldValue("lidarItems").length < lidarsArray.length &&
+    //       form.setFields([
+    //         {
+    //           name: "lidarItems",
+    //           value: [...form.getFieldValue("lidarItems"), {}],
+    //         },
+    //       ]);
+    //   });
+
+    //   // Camera 필드 추가
+    //   camerasArray.forEach(() => {
+    //     form.getFieldValue("cameraItems").length < camerasArray.length &&
+    //       form.setFields([
+    //         {
+    //           name: "cameraItems",
+    //           value: [...form.getFieldValue("cameraItems"), {}],
+    //         },
+    //       ]);
+    //   });
+
+    //   // 값 설정
+    //   form.setFieldsValue({
+    //     lidarItems: lidarsArray.map((lidar) => ({
+    //       type: lidar.type,
+    //       topic_name: lidar.topic_name,
+    //       frame_id: lidar.frame_id,
+    //       ip_address: lidar.ip_address,
+    //       poseX: lidar.pose.x,
+    //       poseY: lidar.pose.y,
+    //       poseZ: lidar.pose.z,
+    //       poseYaw: lidar.pose.yaw,
+    //       posePitch: lidar.pose.pitch,
+    //       poseRoll: lidar.pose.roll,
+    //     })),
+    //     cameraItems: camerasArray.map((camera) => ({
+    //       camera_name: camera.camera_name,
+    //       frame_id: camera.frame_id,
+    //       serial_no: camera.serial_no,
+    //       poseX: camera.pose.x,
+    //       poseY: camera.pose.y,
+    //       poseZ: camera.pose.z,
+    //       poseYaw: camera.pose.yaw,
+    //       posePitch: camera.pose.pitch,
+    //       poseRoll: camera.pose.roll,
+    //     })),
+    //   });
+
+    //   setLidarList(lidarsArray);
+    //   console.log("Form values after setFieldsValue:", form.getFieldsValue());
+    // };
+
+    // setTimeout(initializeForm, 0);
+  }, []);
 
   return (
     <>
@@ -120,9 +218,13 @@ export default function Sensors() {
           name="dynamic_form_complex"
           onFinish={onFinish}
           autoComplete="off"
-          initialValues={{ lidarItems: [{}], cameraItems: [{}] }} // 초기값에 cameraItems 추가
+          initialValues={{ lidarItems: [], cameraItems: [] }}
+          // onChange={onFormChange}
+          onValuesChange={(changedValues, allValues) => {
+            onFormChange();
+          }}
         >
-          {/* Lidar 폼 제목 시작 */}
+          {/* LiDAR 섹션 */}
           <div
             style={{
               padding: "5px 10px 5px 10px",
@@ -147,349 +249,382 @@ export default function Sensors() {
                 {(_, { add }) => (
                   <PlusCircleTwoTone
                     style={{ fontSize: "20px" }}
-                    onClick={() => {
-                      add(); // Form.List의 add 함수 호출
-                    }}
+                    onClick={() => add()}
                   />
                 )}
               </Form.List>
             </span>
           </div>
-          {/* Lidar 폼 제목 종료 */}
-          {/* Lidar 폼 리스트 시작 */}
+
           <div>
             <Form.List name="lidarItems">
-              {(fields, { add, remove }) => (
-                <div
-                  style={{
-                    display: "flex",
-                    rowGap: 16,
-                    flexDirection: "column",
-                  }}
-                >
-                  {fields.map((field) => (
-                    <Card
-                      style={{ width: "100%" }}
-                      size="small"
-                      title={
-                        <span
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: "8px",
-                          }}
-                        >
-                          lidar_{field.name + 1}
-                          {collapsedLidar[field.name] ? (
-                            <DownOutlined
-                              onClick={() => toggleLidarCollapse(field.name)}
-                            />
-                          ) : (
-                            <UpOutlined
-                              onClick={() => toggleLidarCollapse(field.name)}
-                            />
-                          )}
-                        </span>
-                      }
-                      key={field.key}
-                      extra={
-                        <Popconfirm
-                          title="삭제 하시겠습니까?"
-                          okText="네"
-                          cancelText="아니요"
-                          onConfirm={() => remove(field.name)}
-                        >
-                          <CloseOutlined />
-                        </Popconfirm>
-                      }
-                    >
-                      {!collapsedLidar[field.name] && (
-                        <>
-                          <Form.Item label="Type" name={[field.name, "type"]}>
-                            <HorizonDiv>
-                              <Select
-                                style={{ width: 300 }}
-                                placeholder="LiDAR Type"
-                                defaultValue="nanoScan3"
-                                dropdownRender={(menu) => (
-                                  <>
-                                    {menu}
-                                    <Divider style={{ margin: "8px 0" }} />
-                                    <Space style={{ padding: "0 8px 4px" }}>
-                                      <Input
-                                        placeholder="Please enter item"
-                                        ref={inputRef}
-                                        value={name}
-                                        onChange={onNameChange}
-                                        onKeyDown={(e) => e.stopPropagation()}
-                                      />
-                                      <Button
-                                        type="text"
-                                        icon={<PlusOutlined />}
-                                        onClick={addItem}
-                                      >
-                                        Add LiDAR Type
-                                      </Button>
-                                    </Space>
-                                  </>
-                                )}
-                                options={items.map((item) => ({
-                                  label: item,
-                                  value: item,
-                                }))}
+              {(fields, { add, remove }) => {
+                return (
+                  <div
+                    style={{
+                      display: "flex",
+                      rowGap: 16,
+                      flexDirection: "column",
+                    }}
+                  >
+                    {fields.map((field, index) => (
+                      <Card
+                        style={{ width: "100%" }}
+                        size="small"
+                        title={
+                          <span
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: "8px",
+                            }}
+                          >
+                            lidar_{index + 1}
+                            {collapsedLidar[field.name] ? (
+                              <DownOutlined
+                                onClick={() => toggleLidarCollapse(field.name)}
                               />
-                              <Tooltip title="LiDAR Type">
-                                <MdHelp
-                                  style={{
-                                    fontSize: "20px",
-                                    color: "#000",
-                                    verticalAlign: "middle",
-                                    paddingBottom: "2px",
-                                  }}
-                                />
-                              </Tooltip>
-                              <Button
-                                size="small"
-                                style={{ marginLeft: "auto" }}
-                              >
-                                초기화
-                              </Button>
-                            </HorizonDiv>
-                          </Form.Item>
-
-                          <Form.Item
-                            label="Topic Name"
-                            name={[field.name, "tname"]}
-                          >
-                            <HorizonDiv>
-                              <Input
-                                style={{ width: "300px" }}
-                                value="front_scan"
+                            ) : (
+                              <UpOutlined
+                                onClick={() => toggleLidarCollapse(field.name)}
                               />
-                              <Tooltip title="LiDAR Topic Name">
-                                <MdHelp
-                                  style={{
-                                    fontSize: "20px",
-                                    color: "#000",
-                                    verticalAlign: "middle",
-                                    paddingBottom: "2px",
-                                  }}
-                                />
-                              </Tooltip>
-                              <Button
-                                size="small"
-                                style={{ marginLeft: "auto" }}
-                              >
-                                초기화
-                              </Button>
-                            </HorizonDiv>
-                          </Form.Item>
-
-                          <Form.Item
-                            label="Frame ID"
-                            name={[field.name, "fid"]}
+                            )}
+                          </span>
+                        }
+                        key={field.key}
+                        extra={
+                          <Popconfirm
+                            title="삭제 하시겠습니까?"
+                            okText="네"
+                            cancelText="아니요"
+                            onConfirm={() => remove(field.name)}
                           >
-                            <HorizonDiv>
-                              <Input
-                                style={{ width: "300px" }}
-                                value="front_scan"
-                              />
-                              <Tooltip title="LiDAR Frame ID">
-                                <MdHelp
-                                  style={{
-                                    fontSize: "20px",
-                                    color: "#000",
-                                    verticalAlign: "middle",
-                                    paddingBottom: "2px",
+                            <CloseOutlined />
+                          </Popconfirm>
+                        }
+                      >
+                        {!collapsedLidar[field.name] && (
+                          <>
+                            <Form.Item label="Type" name={[field.name, "type"]}>
+                              <HorizonDiv>
+                                <Select
+                                  style={{ width: 300 }}
+                                  placeholder="LiDAR Type"
+                                  defaultValue={lidarList[index]?.type}
+                                  options={items.map((item) => ({
+                                    label: item,
+                                    value: item,
+                                  }))}
+                                  onChange={(value) => {
+                                    form.setFieldsValue({
+                                      lidarItems: {
+                                        [field.name]: {
+                                          type: value,
+                                        },
+                                      },
+                                    });
+                                    onFormChange();
                                   }}
+                                  dropdownRender={(menu) => (
+                                    <>
+                                      {menu}
+                                      <Divider style={{ margin: "8px 0" }} />
+                                      <Space style={{ padding: "0 8px 4px" }}>
+                                        <Input
+                                          placeholder="Please enter item"
+                                          ref={inputRef}
+                                          value={name}
+                                          onChange={onNameChange}
+                                          onKeyDown={(e) => e.stopPropagation()}
+                                        />
+                                        <Button
+                                          type="text"
+                                          icon={<PlusOutlined />}
+                                          onClick={addItem}
+                                        >
+                                          Add LiDAR Type
+                                        </Button>
+                                      </Space>
+                                    </>
+                                  )}
                                 />
-                              </Tooltip>
-                              <Button
-                                size="small"
-                                style={{ marginLeft: "auto" }}
-                              >
-                                초기화
-                              </Button>
-                            </HorizonDiv>
-                          </Form.Item>
+                                <Tooltip title="LiDAR Type">
+                                  <MdHelp
+                                    style={{
+                                      fontSize: "20px",
+                                      color: "#000",
+                                      verticalAlign: "middle",
+                                      paddingBottom: "2px",
+                                    }}
+                                  />
+                                </Tooltip>
+                                <Button
+                                  size="small"
+                                  style={{ marginLeft: "auto" }}
+                                >
+                                  초기화
+                                </Button>
+                              </HorizonDiv>
+                            </Form.Item>
 
-                          <Form.Item
-                            label="IP Address"
-                            name={[field.name, "rip"]}
-                          >
-                            <HorizonDiv>
-                              <Input
-                                style={{ width: "300px" }}
-                                value="192.168.0.102"
-                              />
-                              <Tooltip title="LiDAR IP Address">
-                                <MdHelp
-                                  style={{
-                                    fontSize: "20px",
-                                    color: "#000",
-                                    verticalAlign: "middle",
-                                    paddingBottom: "2px",
-                                  }}
+                            <Form.Item
+                              label="Topic Name"
+                              name={[field.name, "topic_name"]}
+                            >
+                              <HorizonDiv>
+                                <Input
+                                  style={{ width: "300px" }}
+                                  defaultValue={lidarList[index].topic_name}
                                 />
-                              </Tooltip>
-                              <Button
-                                size="small"
-                                style={{ marginLeft: "auto" }}
-                              >
-                                초기화
-                              </Button>
-                            </HorizonDiv>
-                          </Form.Item>
+                                <Tooltip title="LiDAR Topic Name">
+                                  <MdHelp
+                                    style={{
+                                      fontSize: "20px",
+                                      color: "#000",
+                                      verticalAlign: "middle",
+                                      paddingBottom: "2px",
+                                    }}
+                                  />
+                                </Tooltip>
+                                <Button
+                                  size="small"
+                                  style={{ marginLeft: "auto" }}
+                                >
+                                  초기화
+                                </Button>
+                              </HorizonDiv>
+                            </Form.Item>
 
-                          <div style={{ paddingBottom: "10px" }}>
-                            <Tag icon={<MinusCircleOutlined />} color="default">
-                              Pose : Mounting pose of the sensor with respect to
-                              vehicle center
-                            </Tag>
-                          </div>
+                            <Form.Item
+                              label="Frame ID"
+                              name={[field.name, "frame_id"]}
+                            >
+                              <HorizonDiv>
+                                <Input
+                                  style={{ width: "300px" }}
+                                  defaultValue={lidarList[index].frame_id}
+                                />
+                                <Tooltip title="LiDAR Frame ID">
+                                  <MdHelp
+                                    style={{
+                                      fontSize: "20px",
+                                      color: "#000",
+                                      verticalAlign: "middle",
+                                      paddingBottom: "2px",
+                                    }}
+                                  />
+                                </Tooltip>
+                                <Button
+                                  size="small"
+                                  style={{ marginLeft: "auto" }}
+                                >
+                                  초기화
+                                </Button>
+                              </HorizonDiv>
+                            </Form.Item>
 
-                          <Form.Item label="X" name={[field.name, "poseX"]}>
-                            <HorizonDiv>
-                              <InputNumber defaultValue="0.56" />
-                              <Tooltip title="X-coordinate in meters">
-                                <MdHelp
-                                  style={{
-                                    fontSize: "20px",
-                                    color: "#000",
-                                    verticalAlign: "middle",
-                                    paddingBottom: "2px",
-                                  }}
+                            <Form.Item
+                              label="IP Address"
+                              name={[field.name, "ip_address"]}
+                            >
+                              <HorizonDiv>
+                                <Input
+                                  style={{ width: "300px" }}
+                                  defaultValue={lidarList[index].ip_address}
                                 />
-                              </Tooltip>
-                              <Button
-                                size="small"
-                                style={{ marginLeft: "auto" }}
+                                <Tooltip title="LiDAR IP Address">
+                                  <MdHelp
+                                    style={{
+                                      fontSize: "20px",
+                                      color: "#000",
+                                      verticalAlign: "middle",
+                                      paddingBottom: "2px",
+                                    }}
+                                  />
+                                </Tooltip>
+                                <Button
+                                  size="small"
+                                  style={{ marginLeft: "auto" }}
+                                >
+                                  초기화
+                                </Button>
+                              </HorizonDiv>
+                            </Form.Item>
+
+                            <div style={{ paddingBottom: "10px" }}>
+                              <Tag
+                                icon={<MinusCircleOutlined />}
+                                color="default"
                               >
-                                초기화
-                              </Button>
-                            </HorizonDiv>
-                          </Form.Item>
-                          <Form.Item label="Y" name={[field.name, "poseY"]}>
-                            <HorizonDiv>
-                              <InputNumber defaultValue="0.0" />
-                              <Tooltip title="Y-coordinate in meters">
-                                <MdHelp
-                                  style={{
-                                    fontSize: "20px",
-                                    color: "#000",
-                                    verticalAlign: "middle",
-                                    paddingBottom: "2px",
-                                  }}
+                                Pose : Mounting pose of the sensor with respect
+                                to vehicle center
+                              </Tag>
+                            </div>
+
+                            <Form.Item label="X" name={[field.name, "poseX"]}>
+                              <HorizonDiv>
+                                <InputNumber
+                                  defaultValue={to2Fix(lidarList[index].pose.x)}
                                 />
-                              </Tooltip>
-                              <Button
-                                size="small"
-                                style={{ marginLeft: "auto" }}
-                              >
-                                초기화
-                              </Button>
-                            </HorizonDiv>
-                          </Form.Item>
-                          <Form.Item label="Z" name={[field.name, "poseZ"]}>
-                            <HorizonDiv>
-                              <InputNumber defaultValue="0.24" />
-                              <Tooltip title="Z-coordinate in meters">
-                                <MdHelp
-                                  style={{
-                                    fontSize: "20px",
-                                    color: "#000",
-                                    verticalAlign: "middle",
-                                    paddingBottom: "2px",
-                                  }}
+                                <Tooltip title="X-coordinate in meters">
+                                  <MdHelp
+                                    style={{
+                                      fontSize: "20px",
+                                      color: "#000",
+                                      verticalAlign: "middle",
+                                      paddingBottom: "2px",
+                                    }}
+                                  />
+                                </Tooltip>
+                                <Button
+                                  size="small"
+                                  style={{ marginLeft: "auto" }}
+                                >
+                                  초기화
+                                </Button>
+                              </HorizonDiv>
+                            </Form.Item>
+                            <Form.Item label="Y" name={[field.name, "poseY"]}>
+                              <HorizonDiv>
+                                <InputNumber
+                                  defaultValue={to2Fix(lidarList[index].pose.y)}
                                 />
-                              </Tooltip>
-                              <Button
-                                size="small"
-                                style={{ marginLeft: "auto" }}
-                              >
-                                초기화
-                              </Button>
-                            </HorizonDiv>
-                          </Form.Item>
-                          <Form.Item label="Yaw" name={[field.name, "poseYaw"]}>
-                            <HorizonDiv>
-                              <InputNumber defaultValue="0.0" />
-                              <Tooltip title="Yaw angle in degrees">
-                                <MdHelp
-                                  style={{
-                                    fontSize: "20px",
-                                    color: "#000",
-                                    verticalAlign: "middle",
-                                    paddingBottom: "2px",
-                                  }}
+                                <Tooltip title="Y-coordinate in meters">
+                                  <MdHelp
+                                    style={{
+                                      fontSize: "20px",
+                                      color: "#000",
+                                      verticalAlign: "middle",
+                                      paddingBottom: "2px",
+                                    }}
+                                  />
+                                </Tooltip>
+                                <Button
+                                  size="small"
+                                  style={{ marginLeft: "auto" }}
+                                >
+                                  초기화
+                                </Button>
+                              </HorizonDiv>
+                            </Form.Item>
+                            <Form.Item label="Z" name={[field.name, "poseZ"]}>
+                              <HorizonDiv>
+                                <InputNumber
+                                  defaultValue={to2Fix(lidarList[index].pose.z)}
                                 />
-                              </Tooltip>
-                              <Button
-                                size="small"
-                                style={{ marginLeft: "auto" }}
-                              >
-                                초기화
-                              </Button>
-                            </HorizonDiv>
-                          </Form.Item>
-                          <Form.Item
-                            label="Pitch"
-                            name={[field.name, "posePitch"]}
-                          >
-                            <HorizonDiv>
-                              <InputNumber defaultValue="0.0" />
-                              <Tooltip title="Pitch angle in degrees">
-                                <MdHelp
-                                  style={{
-                                    fontSize: "20px",
-                                    color: "#000",
-                                    verticalAlign: "middle",
-                                    paddingBottom: "2px",
-                                  }}
+                                <Tooltip title="Z-coordinate in meters">
+                                  <MdHelp
+                                    style={{
+                                      fontSize: "20px",
+                                      color: "#000",
+                                      verticalAlign: "middle",
+                                      paddingBottom: "2px",
+                                    }}
+                                  />
+                                </Tooltip>
+                                <Button
+                                  size="small"
+                                  style={{ marginLeft: "auto" }}
+                                >
+                                  초기화
+                                </Button>
+                              </HorizonDiv>
+                            </Form.Item>
+                            <Form.Item
+                              label="Yaw"
+                              name={[field.name, "poseYaw"]}
+                            >
+                              <HorizonDiv>
+                                <InputNumber
+                                  defaultValue={to2Fix(
+                                    lidarList[index].pose.yaw
+                                  )}
                                 />
-                              </Tooltip>
-                              <Button
-                                size="small"
-                                style={{ marginLeft: "auto" }}
-                              >
-                                초기화
-                              </Button>
-                            </HorizonDiv>
-                          </Form.Item>
-                          <Form.Item
-                            label="Roll"
-                            name={[field.name, "poseRoll"]}
-                          >
-                            <HorizonDiv>
-                              <InputNumber defaultValue="0.0" />
-                              <Tooltip title="Roll angle in degrees">
-                                <MdHelp
-                                  style={{
-                                    fontSize: "20px",
-                                    color: "#000",
-                                    verticalAlign: "middle",
-                                    paddingBottom: "2px",
-                                  }}
+                                <Tooltip title="Yaw angle in degrees">
+                                  <MdHelp
+                                    style={{
+                                      fontSize: "20px",
+                                      color: "#000",
+                                      verticalAlign: "middle",
+                                      paddingBottom: "2px",
+                                    }}
+                                  />
+                                </Tooltip>
+                                <Button
+                                  size="small"
+                                  style={{ marginLeft: "auto" }}
+                                >
+                                  초기화
+                                </Button>
+                              </HorizonDiv>
+                            </Form.Item>
+                            <Form.Item
+                              label="Pitch"
+                              name={[field.name, "posePitch"]}
+                            >
+                              <HorizonDiv>
+                                <InputNumber
+                                  defaultValue={to2Fix(
+                                    lidarList[index].pose.pitch
+                                  )}
                                 />
-                              </Tooltip>
-                              <Button
-                                size="small"
-                                style={{ marginLeft: "auto" }}
-                              >
-                                초기화
-                              </Button>
-                            </HorizonDiv>
-                          </Form.Item>
-                        </>
-                      )}
-                    </Card>
-                  ))}
-                </div>
-              )}
+                                <Tooltip title="Pitch angle in degrees">
+                                  <MdHelp
+                                    style={{
+                                      fontSize: "20px",
+                                      color: "#000",
+                                      verticalAlign: "middle",
+                                      paddingBottom: "2px",
+                                    }}
+                                  />
+                                </Tooltip>
+                                <Button
+                                  size="small"
+                                  style={{ marginLeft: "auto" }}
+                                >
+                                  초기화
+                                </Button>
+                              </HorizonDiv>
+                            </Form.Item>
+                            <Form.Item
+                              label="Roll"
+                              name={[field.name, "poseRoll"]}
+                            >
+                              <HorizonDiv>
+                                <InputNumber
+                                  defaultValue={to2Fix(
+                                    lidarList[index].pose.roll
+                                  )}
+                                />
+                                <Tooltip title="Roll angle in degrees">
+                                  <MdHelp
+                                    style={{
+                                      fontSize: "20px",
+                                      color: "#000",
+                                      verticalAlign: "middle",
+                                      paddingBottom: "2px",
+                                    }}
+                                  />
+                                </Tooltip>
+                                <Button
+                                  size="small"
+                                  style={{ marginLeft: "auto" }}
+                                >
+                                  초기화
+                                </Button>
+                              </HorizonDiv>
+                            </Form.Item>
+                          </>
+                        )}
+                      </Card>
+                    ))}
+                  </div>
+                );
+              }}
             </Form.List>
           </div>
-          {/* Lidar 폼 리스트 종료 */}
-          {/* Camera 폼 제목 시작 */}
+
+          {/* Camera 섹션 */}
           <div
             style={{
               padding: "5px 10px 5px 10px",
@@ -515,300 +650,324 @@ export default function Sensors() {
                 {(_, { add }) => (
                   <PlusCircleTwoTone
                     style={{ fontSize: "20px" }}
-                    onClick={() => {
-                      add(); // Form.List의 add 함수 호출
-                    }}
+                    onClick={() => add()}
                   />
                 )}
               </Form.List>
             </span>
           </div>
-          {/* Camera 폼 제목 종료 */}
-          {/* Camera 폼 리스트 시작 */}
+
           <div>
             <Form.List name="cameraItems">
-              {(fields, { add, remove }) => (
-                <div
-                  style={{
-                    display: "flex",
-                    rowGap: 16,
-                    flexDirection: "column",
-                  }}
-                >
-                  {fields.map((field) => (
-                    <Card
-                      style={{ width: "100%" }}
-                      size="small"
-                      title={
-                        <span
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: "8px",
-                          }}
-                        >
-                          camera_{field.name + 1}
-                          {collapsedCamera[field.name] ? (
-                            <DownOutlined
-                              onClick={() => toggleCameraCollapse(field.name)}
-                            />
-                          ) : (
-                            <UpOutlined
-                              onClick={() => toggleCameraCollapse(field.name)}
-                            />
-                          )}
-                        </span>
-                      }
-                      key={field.key}
-                      extra={
-                        <Popconfirm
-                          title="삭제 하시겠습니까?"
-                          okText="네"
-                          cancelText="아니요"
-                          onConfirm={() => remove(field.name)}
-                        >
-                          <CloseOutlined />
-                        </Popconfirm>
-                      }
-                    >
-                      {!collapsedCamera[field.name] && (
-                        <>
-                          <Form.Item
-                            label="Camera Name"
-                            name={[field.name, "cname"]}
+              {(fields, { add, remove }) => {
+                return (
+                  <div
+                    style={{
+                      display: "flex",
+                      rowGap: 16,
+                      flexDirection: "column",
+                    }}
+                  >
+                    {fields.map((field, index) => (
+                      <Card
+                        style={{ width: "100%" }}
+                        size="small"
+                        title={
+                          <span
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: "8px",
+                            }}
                           >
-                            <HorizonDiv>
-                              <Input
-                                style={{ width: "300px" }}
-                                value="head_camera"
+                            camera_{index + 1}
+                            {collapsedCamera[field.name] ? (
+                              <DownOutlined
+                                onClick={() => toggleCameraCollapse(field.name)}
                               />
-                              <Tooltip title="Camera Name">
-                                <MdHelp
-                                  style={{
-                                    fontSize: "20px",
-                                    color: "#000",
-                                    verticalAlign: "middle",
-                                    paddingBottom: "2px",
-                                  }}
-                                />
-                              </Tooltip>
-                              <Button
-                                size="small"
-                                style={{ marginLeft: "auto" }}
-                              >
-                                초기화
-                              </Button>
-                            </HorizonDiv>
-                          </Form.Item>
-
-                          <Form.Item
-                            label="Frame ID"
-                            name={[field.name, "fid"]}
-                          >
-                            <HorizonDiv>
-                              <Input
-                                style={{ width: "300px" }}
-                                value="head_camera_link"
+                            ) : (
+                              <UpOutlined
+                                onClick={() => toggleCameraCollapse(field.name)}
                               />
-                              <Tooltip title="Frame ID">
-                                <MdHelp
-                                  style={{
-                                    fontSize: "20px",
-                                    color: "#000",
-                                    verticalAlign: "middle",
-                                    paddingBottom: "2px",
-                                  }}
-                                />
-                              </Tooltip>
-                              <Button
-                                size="small"
-                                style={{ marginLeft: "auto" }}
-                              >
-                                초기화
-                              </Button>
-                            </HorizonDiv>
-                          </Form.Item>
-
-                          <Form.Item
-                            label="Serial No."
-                            name={[field.name, "sno"]}
+                            )}
+                          </span>
+                        }
+                        key={field.key}
+                        extra={
+                          <Popconfirm
+                            title="삭제 하시겠습니까?"
+                            okText="네"
+                            cancelText="아니요"
+                            onConfirm={() => remove(field.name)}
                           >
-                            <HorizonDiv>
-                              <Input
-                                style={{ width: "300px" }}
-                                value="317622074569"
-                              />
-                              <Tooltip title="Serial Number">
-                                <MdHelp
-                                  style={{
-                                    fontSize: "20px",
-                                    color: "#000",
-                                    verticalAlign: "middle",
-                                    paddingBottom: "2px",
-                                  }}
+                            <CloseOutlined />
+                          </Popconfirm>
+                        }
+                      >
+                        {!collapsedCamera[field.name] && (
+                          <>
+                            <Form.Item
+                              label="Camera Name"
+                              name={[field.name, "camera_name"]}
+                            >
+                              <HorizonDiv>
+                                <Input
+                                  style={{ width: "300px" }}
+                                  defaultValue={cameraList[index].camera_name}
                                 />
-                              </Tooltip>
-                              <Button
-                                size="small"
-                                style={{ marginLeft: "auto" }}
-                              >
-                                초기화
-                              </Button>
-                            </HorizonDiv>
-                          </Form.Item>
+                                <Tooltip title="Camera Name">
+                                  <MdHelp
+                                    style={{
+                                      fontSize: "20px",
+                                      color: "#000",
+                                      verticalAlign: "middle",
+                                      paddingBottom: "2px",
+                                    }}
+                                  />
+                                </Tooltip>
+                                <Button
+                                  size="small"
+                                  style={{ marginLeft: "auto" }}
+                                >
+                                  초기화
+                                </Button>
+                              </HorizonDiv>
+                            </Form.Item>
 
-                          <div style={{ paddingBottom: "10px" }}>
-                            <Tag icon={<MinusCircleOutlined />} color="default">
-                              Pose : Mounting pose of the sensor with respect to
-                              vehicle center
-                            </Tag>
-                          </div>
+                            <Form.Item
+                              label="Frame ID"
+                              name={[field.name, "frame_id"]}
+                            >
+                              <HorizonDiv>
+                                <Input
+                                  style={{ width: "300px" }}
+                                  defaultValue={cameraList[index].frame_id}
+                                />
+                                <Tooltip title="Frame ID">
+                                  <MdHelp
+                                    style={{
+                                      fontSize: "20px",
+                                      color: "#000",
+                                      verticalAlign: "middle",
+                                      paddingBottom: "2px",
+                                    }}
+                                  />
+                                </Tooltip>
+                                <Button
+                                  size="small"
+                                  style={{ marginLeft: "auto" }}
+                                >
+                                  초기화
+                                </Button>
+                              </HorizonDiv>
+                            </Form.Item>
 
-                          <Form.Item label="X" name={[field.name, "poseX"]}>
-                            <HorizonDiv>
-                              <InputNumber defaultValue="0.56" />
-                              <Tooltip title="X-coordinate in meters">
-                                <MdHelp
-                                  style={{
-                                    fontSize: "20px",
-                                    color: "#000",
-                                    verticalAlign: "middle",
-                                    paddingBottom: "2px",
-                                  }}
+                            <Form.Item
+                              label="Serial No."
+                              name={[field.name, "serial_no"]}
+                            >
+                              <HorizonDiv>
+                                <Input
+                                  style={{ width: "300px" }}
+                                  defaultValue={cameraList[index].serial_no}
                                 />
-                              </Tooltip>
-                              <Button
-                                size="small"
-                                style={{ marginLeft: "auto" }}
-                              >
-                                초기화
-                              </Button>
-                            </HorizonDiv>
-                          </Form.Item>
-                          <Form.Item label="Y" name={[field.name, "poseY"]}>
-                            <HorizonDiv>
-                              <InputNumber defaultValue="0.0" />
-                              <Tooltip title="Y-coordinate in meters">
-                                <MdHelp
-                                  style={{
-                                    fontSize: "20px",
-                                    color: "#000",
-                                    verticalAlign: "middle",
-                                    paddingBottom: "2px",
-                                  }}
-                                />
-                              </Tooltip>
-                              <Button
-                                size="small"
-                                style={{ marginLeft: "auto" }}
-                              >
-                                초기화
-                              </Button>
-                            </HorizonDiv>
-                          </Form.Item>
-                          <Form.Item label="Z" name={[field.name, "poseZ"]}>
-                            <HorizonDiv>
-                              <InputNumber defaultValue="0.0" />
-                              <Tooltip title="Z-coordinate in meters">
-                                <MdHelp
-                                  style={{
-                                    fontSize: "20px",
-                                    color: "#000",
-                                    verticalAlign: "middle",
-                                    paddingBottom: "2px",
-                                  }}
-                                />
-                              </Tooltip>
-                              <Button
-                                size="small"
-                                style={{ marginLeft: "auto" }}
-                              >
-                                초기화
-                              </Button>
-                            </HorizonDiv>
-                          </Form.Item>
-                          <Form.Item label="Yaw" name={[field.name, "poseYaw"]}>
-                            <HorizonDiv>
-                              <InputNumber defaultValue="0.0" />
-                              <Tooltip title="Yaw angle in degrees">
-                                <MdHelp
-                                  style={{
-                                    fontSize: "20px",
-                                    color: "#000",
-                                    verticalAlign: "middle",
-                                    paddingBottom: "2px",
-                                  }}
-                                />
-                              </Tooltip>
-                              <Button
-                                size="small"
-                                style={{ marginLeft: "auto" }}
-                              >
-                                초기화
-                              </Button>
-                            </HorizonDiv>
-                          </Form.Item>
-                          <Form.Item
-                            label="Pitch"
-                            name={[field.name, "posePitch"]}
-                          >
-                            <HorizonDiv>
-                              <InputNumber defaultValue="0.25" />
-                              <Tooltip title="Pitch angle in degrees">
-                                <MdHelp
-                                  style={{
-                                    fontSize: "20px",
-                                    color: "#000",
-                                    verticalAlign: "middle",
-                                    paddingBottom: "2px",
-                                  }}
-                                />
-                              </Tooltip>
-                              <Button
-                                size="small"
-                                style={{ marginLeft: "auto" }}
-                              >
-                                초기화
-                              </Button>
-                            </HorizonDiv>
-                          </Form.Item>
-                          <Form.Item
-                            label="Roll"
-                            name={[field.name, "poseRoll"]}
-                          >
-                            <HorizonDiv>
-                              <InputNumber defaultValue="0.0" />
-                              <Tooltip title="Roll angle in degrees">
-                                <MdHelp
-                                  style={{
-                                    fontSize: "20px",
-                                    color: "#000",
-                                    verticalAlign: "middle",
-                                    paddingBottom: "2px",
-                                  }}
-                                />
-                              </Tooltip>
-                              <Button
-                                size="small"
-                                style={{ marginLeft: "auto" }}
-                              >
-                                초기화
-                              </Button>
-                            </HorizonDiv>
-                          </Form.Item>
-                        </>
-                      )}
-                    </Card>
-                  ))}
+                                <Tooltip title="Serial Number">
+                                  <MdHelp
+                                    style={{
+                                      fontSize: "20px",
+                                      color: "#000",
+                                      verticalAlign: "middle",
+                                      paddingBottom: "2px",
+                                    }}
+                                  />
+                                </Tooltip>
+                                <Button
+                                  size="small"
+                                  style={{ marginLeft: "auto" }}
+                                >
+                                  초기화
+                                </Button>
+                              </HorizonDiv>
+                            </Form.Item>
 
-                  {/* <Button type="dashed" onClick={() => add()} block>
-                    + Add Item
-                  </Button> */}
-                </div>
-              )}
+                            <div style={{ paddingBottom: "10px" }}>
+                              <Tag
+                                icon={<MinusCircleOutlined />}
+                                color="default"
+                              >
+                                Pose : Mounting pose of the sensor with respect
+                                to vehicle center
+                              </Tag>
+                            </div>
+
+                            <Form.Item label="X" name={[field.name, "poseX"]}>
+                              <HorizonDiv>
+                                <InputNumber
+                                  defaultValue={to2Fix(
+                                    cameraList[index].pose.x
+                                  )}
+                                />
+                                <Tooltip title="X-coordinate in meters">
+                                  <MdHelp
+                                    style={{
+                                      fontSize: "20px",
+                                      color: "#000",
+                                      verticalAlign: "middle",
+                                      paddingBottom: "2px",
+                                    }}
+                                  />
+                                </Tooltip>
+                                <Button
+                                  size="small"
+                                  style={{ marginLeft: "auto" }}
+                                >
+                                  초기화
+                                </Button>
+                              </HorizonDiv>
+                            </Form.Item>
+                            <Form.Item label="Y" name={[field.name, "poseY"]}>
+                              <HorizonDiv>
+                                <InputNumber
+                                  defaultValue={to2Fix(
+                                    cameraList[index].pose.y
+                                  )}
+                                />
+                                <Tooltip title="Y-coordinate in meters">
+                                  <MdHelp
+                                    style={{
+                                      fontSize: "20px",
+                                      color: "#000",
+                                      verticalAlign: "middle",
+                                      paddingBottom: "2px",
+                                    }}
+                                  />
+                                </Tooltip>
+                                <Button
+                                  size="small"
+                                  style={{ marginLeft: "auto" }}
+                                >
+                                  초기화
+                                </Button>
+                              </HorizonDiv>
+                            </Form.Item>
+                            <Form.Item label="Z" name={[field.name, "poseZ"]}>
+                              <HorizonDiv>
+                                <InputNumber
+                                  defaultValue={to2Fix(
+                                    cameraList[index].pose.z
+                                  )}
+                                />
+                                <Tooltip title="Z-coordinate in meters">
+                                  <MdHelp
+                                    style={{
+                                      fontSize: "20px",
+                                      color: "#000",
+                                      verticalAlign: "middle",
+                                      paddingBottom: "2px",
+                                    }}
+                                  />
+                                </Tooltip>
+                                <Button
+                                  size="small"
+                                  style={{ marginLeft: "auto" }}
+                                >
+                                  초기화
+                                </Button>
+                              </HorizonDiv>
+                            </Form.Item>
+                            <Form.Item
+                              label="Yaw"
+                              name={[field.name, "poseYaw"]}
+                            >
+                              <HorizonDiv>
+                                <InputNumber
+                                  defaultValue={to2Fix(
+                                    cameraList[index].pose.yaw
+                                  )}
+                                />
+                                <Tooltip title="Yaw angle in degrees">
+                                  <MdHelp
+                                    style={{
+                                      fontSize: "20px",
+                                      color: "#000",
+                                      verticalAlign: "middle",
+                                      paddingBottom: "2px",
+                                    }}
+                                  />
+                                </Tooltip>
+                                <Button
+                                  size="small"
+                                  style={{ marginLeft: "auto" }}
+                                >
+                                  초기화
+                                </Button>
+                              </HorizonDiv>
+                            </Form.Item>
+                            <Form.Item
+                              label="Pitch"
+                              name={[field.name, "posePitch"]}
+                            >
+                              <HorizonDiv>
+                                <InputNumber
+                                  defaultValue={to2Fix(
+                                    cameraList[index].pose.pitch
+                                  )}
+                                />
+                                <Tooltip title="Pitch angle in degrees">
+                                  <MdHelp
+                                    style={{
+                                      fontSize: "20px",
+                                      color: "#000",
+                                      verticalAlign: "middle",
+                                      paddingBottom: "2px",
+                                    }}
+                                  />
+                                </Tooltip>
+                                <Button
+                                  size="small"
+                                  style={{ marginLeft: "auto" }}
+                                >
+                                  초기화
+                                </Button>
+                              </HorizonDiv>
+                            </Form.Item>
+                            <Form.Item
+                              label="Roll"
+                              name={[field.name, "poseRoll"]}
+                            >
+                              <HorizonDiv>
+                                <InputNumber
+                                  defaultValue={to2Fix(
+                                    cameraList[index].pose.roll
+                                  )}
+                                />
+                                <Tooltip title="Roll angle in degrees">
+                                  <MdHelp
+                                    style={{
+                                      fontSize: "20px",
+                                      color: "#000",
+                                      verticalAlign: "middle",
+                                      paddingBottom: "2px",
+                                    }}
+                                  />
+                                </Tooltip>
+                                <Button
+                                  size="small"
+                                  style={{ marginLeft: "auto" }}
+                                >
+                                  초기화
+                                </Button>
+                              </HorizonDiv>
+                            </Form.Item>
+                          </>
+                        )}
+                      </Card>
+                    ))}
+                  </div>
+                );
+              }}
             </Form.List>
           </div>
-          {/* Camera 폼 리스트 종료 */}
         </Form>
       </Space>
     </>

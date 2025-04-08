@@ -10,7 +10,7 @@ const ContentDiv = styled.div`
 export const Configulation = () => {
   return (
     <ContentDiv>
-      <State />
+      {/* <State /> */}
       <Conf />
     </ContentDiv>
   );

@@ -12,6 +12,8 @@ import {
 import { Outlet, Link } from "react-router";
 import styled, { createGlobalStyle } from "styled-components";
 import lglogo from "../assets/lglogo.png";
+import { Provider } from "react-redux";
+import store from "../store";
 
 const { Header, Content, Footer, Sider } = Layout;
 
@@ -137,7 +139,7 @@ const App: React.FC = (): React.ReactNode => {
   useEffect(() => {}, []);
 
   return (
-    <>
+    <Provider store={store}>
       <GlobalStyle />
       <Layout style={{ minHeight: "100vh" }}>
         <Header style={headerStyle}>
@@ -182,7 +184,7 @@ const App: React.FC = (): React.ReactNode => {
         </Layout>
         {/* <Footer style={footerStyle}>LGE Lidar-LOC</Footer> */}
       </Layout>
-    </>
+    </Provider>
   );
 };
 
