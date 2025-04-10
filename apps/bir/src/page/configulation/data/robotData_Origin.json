@@ -1,0 +1,128 @@
+{
+  "engines": {
+    "localization": "deactive",
+    "micom": "deactive",
+    "navigation": "",
+    "perception": ""
+  },
+  "robot": {
+    "base": {
+      "frame_id": "base_link",
+      "geometry1": {
+        "center": {
+          "x": 0.10000000149011612,
+          "y": 0.0
+        },
+        "radius": 0.30000001192092896,
+        "type": "circular"
+      },
+      "geometry2": {
+        "center": {
+          "x": 0.10000000149011612,
+          "y": 0.0
+        },
+        "length": 0.5400000214576721,
+        "type": "rectangular",
+        "width": 0.5400000214576721
+      },
+      "geometry3": {
+        "center": {
+          "x": 0.10000000149011612,
+          "y": 0.0
+        },
+        "radius": 0.699999988079071,
+        "type": "circular"
+      },
+      "geometry_id": 0,
+      "model": "lift",
+      "name": "AMR01"
+    },
+    "extra": {
+      "frame_id": "hook_link",
+      "type": "lifting"
+    },
+    "pose": {
+      "x": 0.0,
+      "y": 0.0,
+      "yaw": 0.0
+    },
+    "velocity": {
+      "x": 0.0,
+      "y": 0.0,
+      "yaw": 0.0
+    }
+  },
+  "sensors": {
+    "camera1": {
+      "camera_name": "front_camera",
+      "frame_id": "front_camera_link",
+      "pose": {
+        "pitch": 0.0,
+        "roll": 0.0,
+        "x": 0.5600000023841858,
+        "y": 0.0,
+        "yaw": 0.0,
+        "z": 0.14000000059604645
+      },
+      "serial_no": "207222071802"
+    },
+    "camera2": {
+      "camera_name": "head_camera",
+      "frame_id": "head_camera_link",
+      "pose": {
+        "pitch": 0.25,
+        "roll": 0.0,
+        "x": 0.5600000023841858,
+        "y": 0.0,
+        "yaw": 0.0,
+        "z": 0.5
+      },
+      "serial_no": "317622074569"
+    },
+    "lidar1": {
+      "frame_id": "front_scan",
+      "ip_address": "192.168.0.102",
+      "pose": {
+        "pitch": 0.0,
+        "roll": 0.0,
+        "x": 0.5600000023841858,
+        "y": 0.0,
+        "yaw": 0.0,
+        "z": 0.23999999463558197
+      },
+      "topic_name": "front_scan",
+      "type": "tim771s"
+    },
+    "lidar2": {
+      "frame_id": "rear_scan",
+      "ip_address": "192.168.0.103",
+      "pose": {
+        "pitch": 0.0,
+        "roll": 0.0,
+        "x": -0.5600000023841858,
+        "y": 0.0,
+        "yaw": 3.141592025756836,
+        "z": 0.23999999463558197
+      },
+      "topic_name": "rear_scan",
+      "type": "tim771s"
+    },
+    "status": {
+      "camera": {
+        "front_camera": false,
+        "head_camera": false
+      },
+      "lidar": {
+        "front_scan": false,
+        "rear_scan": false
+      },
+      "odometry": false
+    }
+  },
+  "system": {
+    "cpu": 1.5232023000717163,
+    "hdd": 20.65032196044922,
+    "mem": 64.36060333251953,
+    "state": "running"
+  }
+}

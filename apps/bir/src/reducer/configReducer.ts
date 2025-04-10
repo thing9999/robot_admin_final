@@ -1,9 +1,4 @@
-// 타입이 정의 되어 있다면 import @https://hulrud.tistory.com/102
-import {
-  CONFIG_INFO_SAVE,
-  ConfigActionTypes,
-  RobotData,
-} from "../types/config";
+import { RobotData } from "../types/config";
 
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
@@ -12,7 +7,7 @@ interface RobotDataState {
   robotData: RobotData;
 }
 
-// 초기상태 정의
+// Robot 초기상태 정의
 const initialState: RobotDataState = {
   robotData: {
     engines: {
@@ -62,16 +57,16 @@ const initialState: RobotDataState = {
   },
 };
 
-// 리듀서 함수 정의
+// robot status reducer 정의
 const configReducer = createSlice({
-  name: "confInfo",
+  name: "robotStatus",
   initialState,
   reducers: {
-    saveConfInfo: (state, action: PayloadAction<RobotData>) => {
+    savedRobotStatus: (state, action: PayloadAction<RobotData>) => {
       state.robotData = action.payload;
     },
   },
 });
 
-export const { saveConfInfo } = configReducer.actions;
+export const { savedRobotStatus } = configReducer.actions;
 export default configReducer.reducer;

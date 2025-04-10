@@ -26,11 +26,12 @@ import {
 import type { InputRef } from "antd";
 import { MdHelp } from "react-icons/md";
 import styled from "styled-components";
-import robotData from "./data/robotData.json";
+// import robotData from "./data/robotData.json";
+import robotData from "./data/robotData_Origin.json";
 import { Sensors as SensorData, Lidar, Camera } from "./model/robotData";
 import { to2Fix } from "../../util/common";
-import { CONFIG_INFO_SAVE } from "../../types/config";
-import configReducer, { saveConfInfo } from "../../reducer/configReducer";
+import { savedRobotStatus } from "../../reducer/configReducer";
+import { savedModuleStatus } from "../../reducer/moduleReducer";
 
 const layout = {
   labelCol: { span: 5 },
@@ -62,6 +63,7 @@ export default function Sensors() {
   const [collapsedLidar, setCollapsedLidar] = useState<{
     [key: number]: boolean;
   }>({});
+
   const [collapsedCamera, setCollapsedCamera] = useState<{
     [key: number]: boolean;
   }>({});
@@ -91,7 +93,6 @@ export default function Sensors() {
   const [cameraList, setCameraList] = useState<Camera[]>([]);
 
   const onFormChange = () => {
-    console.log("onFormChange ::: 실행");
     console.log("Form values after setFieldsValue:", form.getFieldsValue());
     const robotInfo = JSON.parse(JSON.stringify(robotData));
     const robotForm = form.getFieldsValue();
@@ -99,18 +100,85 @@ export default function Sensors() {
     robotInfo.sensors.lidars = robotForm.lidarItems;
 
     console.log("onFormChange.robotInfo ::: ", robotInfo);
-    dispatch(saveConfInfo(robotInfo));
+
+    // robot status 데이터를 store에 전달
+    dispatch(savedRobotStatus(robotInfo));
+  };
+
+  // InputNumber 값 변경 시 Form 상태 업데이트
+  const handleInputNumberChange = (
+    fieldName: string,
+    index: number,
+    value: number | null
+  ) => {
+    const fieldPath = ["lidarItems", index, fieldName]; // 예: ["lidarItems", 0, "poseX"]
+    form.setFieldsValue({
+      lidarItems: {
+        [index]: {
+          [fieldName]: value,
+        },
+      },
+    });
+    onFormChange(); // 수동 호출 (선택적)
+  };
+
+  const sensorModuleFocus = (tab: string, module: string, index: number) => {
+    console.log("sensorModuleFocus ::: 실행");
+
+    const focusInfo = {
+      tab,
+      module,
+      index,
+    };
+    console.log("sensorModuleFocus.focusInfo ::: ", focusInfo);
+    // robot status 데이터를 store에 전달
+    dispatch(savedModuleStatus(focusInfo));
   };
 
   useEffect(() => {
-    const sensors = robotData.sensors as SensorData;
-    const lidarsArray: Lidar[] = sensors.lidars;
-    const camerasArray: Camera[] = sensors.cameras;
+    // const sensors = robotData.sensors as SensorData;
+    const sensors: any = robotData.sensors;
+
+    // "lidar"로 시작하는 키를 가진 리스트 추출
+    const lidarsArray: Lidar[] = Object.keys(sensors)
+      .filter((key) => key.startsWith("lidar"))
+      .map((key) => sensors[key] as Lidar);
+    // "camera"로 시작하는 키를 가진 리스트 추출
+    const camerasArray: Camera[] = Object.keys(sensors)
+      .filter((key) => key.startsWith("camera"))
+      .map((key) => sensors[key] as Camera);
+
     setLidarList(lidarsArray);
     setCameraList(camerasArray);
-    // form.setFieldsValue({ lidarItems: lidarsArray, cameraItems: camerasArray });
 
-    // 초기값 설정
+    // 최초 오픈시 모든 LiDAR 항목을 close
+    const initialCollapsedLidar = lidarsArray.reduce((acc, _, index) => {
+      if (index === 0) {
+        acc[index] = false;
+      } else {
+        acc[index] = true;
+      }
+      return acc;
+    }, {} as { [key: number]: boolean });
+    setCollapsedLidar(initialCollapsedLidar);
+
+    // 최초 오픈시 모든 Camera 항목을 close
+    const initialCollapsedCamera = camerasArray.reduce((acc, _, index) => {
+      if (lidarsArray.length > 0) {
+        acc[index] = true;
+      } else {
+        if (index === 0) {
+          acc[index] = false;
+        } else {
+          acc[index] = true;
+        }
+      }
+
+      return acc;
+    }, {} as { [key: number]: boolean });
+    setCollapsedCamera(initialCollapsedCamera);
+
+    // form 초기값 설정
     form.setFieldsValue({
       lidarItems: lidarsArray.map((lidar) => ({
         type: lidar.type,
@@ -140,68 +208,18 @@ export default function Sensors() {
     // 최초 데이터를 store에 전달
     onFormChange();
 
-    // const sensors = robotData.sensors as SensorData;
-    // const lidarsArray: Lidar[] = sensors.lidars;
-    // const camerasArray: Camera[] = sensors.cameras;
-
-    // const initializeForm = () => {
-    //   // 기존 필드 초기화
-    //   form.resetFields();
-
-    //   // LiDAR 필드 추가
-    //   lidarsArray.forEach(() => {
-    //     form.getFieldValue("lidarItems").length < lidarsArray.length &&
-    //       form.setFields([
-    //         {
-    //           name: "lidarItems",
-    //           value: [...form.getFieldValue("lidarItems"), {}],
-    //         },
-    //       ]);
-    //   });
-
-    //   // Camera 필드 추가
-    //   camerasArray.forEach(() => {
-    //     form.getFieldValue("cameraItems").length < camerasArray.length &&
-    //       form.setFields([
-    //         {
-    //           name: "cameraItems",
-    //           value: [...form.getFieldValue("cameraItems"), {}],
-    //         },
-    //       ]);
-    //   });
-
-    //   // 값 설정
-    //   form.setFieldsValue({
-    //     lidarItems: lidarsArray.map((lidar) => ({
-    //       type: lidar.type,
-    //       topic_name: lidar.topic_name,
-    //       frame_id: lidar.frame_id,
-    //       ip_address: lidar.ip_address,
-    //       poseX: lidar.pose.x,
-    //       poseY: lidar.pose.y,
-    //       poseZ: lidar.pose.z,
-    //       poseYaw: lidar.pose.yaw,
-    //       posePitch: lidar.pose.pitch,
-    //       poseRoll: lidar.pose.roll,
-    //     })),
-    //     cameraItems: camerasArray.map((camera) => ({
-    //       camera_name: camera.camera_name,
-    //       frame_id: camera.frame_id,
-    //       serial_no: camera.serial_no,
-    //       poseX: camera.pose.x,
-    //       poseY: camera.pose.y,
-    //       poseZ: camera.pose.z,
-    //       poseYaw: camera.pose.yaw,
-    //       posePitch: camera.pose.pitch,
-    //       poseRoll: camera.pose.roll,
-    //     })),
-    //   });
-
-    //   setLidarList(lidarsArray);
-    //   console.log("Form values after setFieldsValue:", form.getFieldsValue());
-    // };
-
-    // setTimeout(initializeForm, 0);
+    // 최초 focus 정보를 store에 전달
+    if (lidarsArray.length > 0) {
+      dispatch(
+        savedModuleStatus({ tab: "sensors", module: "lidar", index: 0 })
+      );
+    } else {
+      if (camerasArray.length > 0) {
+        dispatch(
+          savedModuleStatus({ tab: "sensors", module: "camera", index: 0 })
+        );
+      }
+    }
   }, []);
 
   return (
@@ -271,6 +289,9 @@ export default function Sensors() {
                       <Card
                         style={{ width: "100%" }}
                         size="small"
+                        onFocus={() => {
+                          sensorModuleFocus("sensors", "lidar", index);
+                        }}
                         title={
                           <span
                             style={{
@@ -279,7 +300,7 @@ export default function Sensors() {
                               gap: "8px",
                             }}
                           >
-                            lidar_{index + 1}
+                            lidar{index + 1}
                             {collapsedLidar[field.name] ? (
                               <DownOutlined
                                 onClick={() => toggleLidarCollapse(field.name)}
@@ -464,7 +485,17 @@ export default function Sensors() {
                             <Form.Item label="X" name={[field.name, "poseX"]}>
                               <HorizonDiv>
                                 <InputNumber
-                                  defaultValue={to2Fix(lidarList[index].pose.x)}
+                                  step={0.01}
+                                  defaultValue={to2Fix(
+                                    lidarList[index]?.pose.x
+                                  )}
+                                  onChange={(value: any) =>
+                                    handleInputNumberChange(
+                                      "poseX",
+                                      field.name,
+                                      value
+                                    )
+                                  }
                                 />
                                 <Tooltip title="X-coordinate in meters">
                                   <MdHelp
@@ -487,7 +518,15 @@ export default function Sensors() {
                             <Form.Item label="Y" name={[field.name, "poseY"]}>
                               <HorizonDiv>
                                 <InputNumber
+                                  step={0.01}
                                   defaultValue={to2Fix(lidarList[index].pose.y)}
+                                  onChange={(value: any) =>
+                                    handleInputNumberChange(
+                                      "poseY",
+                                      field.name,
+                                      value
+                                    )
+                                  }
                                 />
                                 <Tooltip title="Y-coordinate in meters">
                                   <MdHelp
@@ -510,7 +549,15 @@ export default function Sensors() {
                             <Form.Item label="Z" name={[field.name, "poseZ"]}>
                               <HorizonDiv>
                                 <InputNumber
+                                  step={0.01}
                                   defaultValue={to2Fix(lidarList[index].pose.z)}
+                                  onChange={(value: any) =>
+                                    handleInputNumberChange(
+                                      "poseZ",
+                                      field.name,
+                                      value
+                                    )
+                                  }
                                 />
                                 <Tooltip title="Z-coordinate in meters">
                                   <MdHelp
@@ -536,9 +583,17 @@ export default function Sensors() {
                             >
                               <HorizonDiv>
                                 <InputNumber
+                                  step={0.01}
                                   defaultValue={to2Fix(
                                     lidarList[index].pose.yaw
                                   )}
+                                  onChange={(value: any) =>
+                                    handleInputNumberChange(
+                                      "poseYaw",
+                                      field.name,
+                                      value
+                                    )
+                                  }
                                 />
                                 <Tooltip title="Yaw angle in degrees">
                                   <MdHelp
@@ -564,9 +619,17 @@ export default function Sensors() {
                             >
                               <HorizonDiv>
                                 <InputNumber
+                                  step={0.01}
                                   defaultValue={to2Fix(
                                     lidarList[index].pose.pitch
                                   )}
+                                  onChange={(value: any) =>
+                                    handleInputNumberChange(
+                                      "posePitch",
+                                      field.name,
+                                      value
+                                    )
+                                  }
                                 />
                                 <Tooltip title="Pitch angle in degrees">
                                   <MdHelp
@@ -592,9 +655,17 @@ export default function Sensors() {
                             >
                               <HorizonDiv>
                                 <InputNumber
+                                  step={0.01}
                                   defaultValue={to2Fix(
                                     lidarList[index].pose.roll
                                   )}
+                                  onChange={(value: any) =>
+                                    handleInputNumberChange(
+                                      "poseRoll",
+                                      field.name,
+                                      value
+                                    )
+                                  }
                                 />
                                 <Tooltip title="Roll angle in degrees">
                                   <MdHelp
@@ -672,6 +743,9 @@ export default function Sensors() {
                       <Card
                         style={{ width: "100%" }}
                         size="small"
+                        onClick={() => {
+                          sensorModuleFocus("sensors", "camera", index);
+                        }}
                         title={
                           <span
                             style={{
@@ -680,7 +754,7 @@ export default function Sensors() {
                               gap: "8px",
                             }}
                           >
-                            camera_{index + 1}
+                            camera{index + 1}
                             {collapsedCamera[field.name] ? (
                               <DownOutlined
                                 onClick={() => toggleCameraCollapse(field.name)}
@@ -803,9 +877,17 @@ export default function Sensors() {
                             <Form.Item label="X" name={[field.name, "poseX"]}>
                               <HorizonDiv>
                                 <InputNumber
+                                  step={0.01}
                                   defaultValue={to2Fix(
                                     cameraList[index].pose.x
                                   )}
+                                  onChange={(value: any) =>
+                                    handleInputNumberChange(
+                                      "poseX",
+                                      field.name,
+                                      value
+                                    )
+                                  }
                                 />
                                 <Tooltip title="X-coordinate in meters">
                                   <MdHelp
@@ -828,9 +910,17 @@ export default function Sensors() {
                             <Form.Item label="Y" name={[field.name, "poseY"]}>
                               <HorizonDiv>
                                 <InputNumber
+                                  step={0.01}
                                   defaultValue={to2Fix(
                                     cameraList[index].pose.y
                                   )}
+                                  onChange={(value: any) =>
+                                    handleInputNumberChange(
+                                      "poseY",
+                                      field.name,
+                                      value
+                                    )
+                                  }
                                 />
                                 <Tooltip title="Y-coordinate in meters">
                                   <MdHelp
@@ -853,9 +943,17 @@ export default function Sensors() {
                             <Form.Item label="Z" name={[field.name, "poseZ"]}>
                               <HorizonDiv>
                                 <InputNumber
+                                  step={0.01}
                                   defaultValue={to2Fix(
                                     cameraList[index].pose.z
                                   )}
+                                  onChange={(value: any) =>
+                                    handleInputNumberChange(
+                                      "poseZ",
+                                      field.name,
+                                      value
+                                    )
+                                  }
                                 />
                                 <Tooltip title="Z-coordinate in meters">
                                   <MdHelp
@@ -881,9 +979,17 @@ export default function Sensors() {
                             >
                               <HorizonDiv>
                                 <InputNumber
+                                  step={0.01}
                                   defaultValue={to2Fix(
                                     cameraList[index].pose.yaw
                                   )}
+                                  onChange={(value: any) =>
+                                    handleInputNumberChange(
+                                      "poseYaw",
+                                      field.name,
+                                      value
+                                    )
+                                  }
                                 />
                                 <Tooltip title="Yaw angle in degrees">
                                   <MdHelp
@@ -909,9 +1015,17 @@ export default function Sensors() {
                             >
                               <HorizonDiv>
                                 <InputNumber
+                                  step={0.01}
                                   defaultValue={to2Fix(
                                     cameraList[index].pose.pitch
                                   )}
+                                  onChange={(value: any) =>
+                                    handleInputNumberChange(
+                                      "posePitch",
+                                      field.name,
+                                      value
+                                    )
+                                  }
                                 />
                                 <Tooltip title="Pitch angle in degrees">
                                   <MdHelp
@@ -937,9 +1051,17 @@ export default function Sensors() {
                             >
                               <HorizonDiv>
                                 <InputNumber
+                                  step={0.01}
                                   defaultValue={to2Fix(
                                     cameraList[index].pose.roll
                                   )}
+                                  onChange={(value: any) =>
+                                    handleInputNumberChange(
+                                      "poseRoll",
+                                      field.name,
+                                      value
+                                    )
+                                  }
                                 />
                                 <Tooltip title="Roll angle in degrees">
                                   <MdHelp

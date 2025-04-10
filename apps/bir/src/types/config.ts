@@ -85,6 +85,12 @@ export interface RobotData {
   };
 }
 
+export interface ModuleData {
+  tab: string;
+  module: string;
+  index: number;
+}
+
 interface ConfigInfoAction {
   type: typeof CONFIG_INFO_SAVE;
   payload: RobotData;
