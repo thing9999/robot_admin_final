@@ -1,10 +1,10 @@
 import * as fabric from "fabric";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { getPosition } from "@common/calc";
-import center from "./center.png";
-import target from "./target.png";
-import zin from "./zin.png";
-import zout from "./zout.png";
+// import center from "./center.png";
+// import target from "./target.png";
+// import zin from "./zin.png";
+// import zout from "./zout.png";
 
 interface IuseCanvas {
   canvasId: string;
@@ -226,16 +226,19 @@ export const Canvas = (options: IuseCanvas) => {
   }, []);
 
   useEffect(() => {
-    const ws = new WebSocket("ws://10.231.181.187:8181");
+    const ws = new WebSocket("ws://localhost:3000/ws");
     ws.onmessage = (e: any) => {
-      const sc = JSON.parse(e.data).scan;
-      const originData = JSON.parse(e.data);
+      // const sc = JSON.parse(e.data).scan;
+      // const originData = JSON.parse(e);
       const positions: { x: number; y: number }[] = [];
-      const tfsc = JSON.parse(e.data).transformed_scan;
-      console.log(originData);
+      // console.log(e.data);
+      const tfsc = JSON.parse(e.data);
+      console.log(tfsc);
+      // .transformed_scan;
+
       // 모든 점의 위치 계산 (샘플링 적용)
 
-      for (let i = 0; i < tfsc.points.length; i++) {
+      for (let i = 0; i < tfsc.rear_scan.length; i++) {
         // console.log(tfsc.points[i].x);
         // const gp = getPosition({
         //   ranges: sc.ranges[i],
@@ -243,10 +246,12 @@ export const Canvas = (options: IuseCanvas) => {
         //   angleMin: sc.angle_min,
         //   angleIncrement: sc.angle_increment,
         // });
-        positions.push({
-          x: tfsc.points[i].x * 5,
-          y: tfsc.points[i].y * 5,
-        }); // 스케일 조정
+        if (tfsc.rear_scan[i] !== "NaN" || tfsc.rear_scan[i].y !== "NaN") {
+          positions.push({
+            x: tfsc.rear_scan[i].x * 5,
+            y: tfsc.rear_scan[i].y * 5,
+          }); // 스케일 조정
+        }
       }
 
       // 중복 점 제거
@@ -286,23 +291,23 @@ export const Canvas = (options: IuseCanvas) => {
         });
       }
 
-      const tf = JSON.parse(e.data).tf;
+      // const tf = JSON.parse(e.data).tf;
 
-      // if (center_point === false) {
+      // // if (center_point === false) {
 
-      const gridCenter = new fabric.Circle({
-        left: tf.transforms[0].translation.x * 5,
-        top: tf.transforms[0].translation.y * 5,
-        fill: "blue",
-        radius: 3,
-        originX: "center",
-        originY: "center",
-        objectCaching: false,
-        selectable: false,
-        hasControls: false,
-      });
+      // const gridCenter = new fabric.Circle({
+      //   left: tf.transforms[0].translation.x * 5,
+      //   top: tf.transforms[0].translation.y * 5,
+      //   fill: "blue",
+      //   radius: 3,
+      //   originX: "center",
+      //   originY: "center",
+      //   objectCaching: false,
+      //   selectable: false,
+      //   hasControls: false,
+      // });
 
-      canvasRef.current.add(gridCenter);
+      // canvasRef.current.add(gridCenter);
       // }
       // else {
       //   gridCenter.set({
@@ -312,19 +317,19 @@ export const Canvas = (options: IuseCanvas) => {
       //   canvasRef.current.add(gridCenter);
       // }
 
-      if (sc.type === "tf_static") {
-        // data.transforms.forEach((t) => {
-        //   tfStaticTransforms[`${t.frame_id}:${t.child_frame_id}`] = t;
-        //   if (t.child_frame_id === "laser_frame") {
-        //     const px = canvas.width / 2 + t.translation.x * scale;
-        //     const py = canvas.height / 2 - t.translation.y * scale;
-        //     ctx.fillStyle = "red";
-        //     ctx.beginPath();
-        //     ctx.arc(px, py, 5, 0, Math.PI * 2);
-        //     ctx.fill();
-        //   }
-        // });
-      }
+      // if (sc.type === "tf_static") {
+      //   // data.transforms.forEach((t) => {
+      //   //   tfStaticTransforms[`${t.frame_id}:${t.child_frame_id}`] = t;
+      //   //   if (t.child_frame_id === "laser_frame") {
+      //   //     const px = canvas.width / 2 + t.translation.x * scale;
+      //   //     const py = canvas.height / 2 - t.translation.y * scale;
+      //   //     ctx.fillStyle = "red";
+      //   //     ctx.beginPath();
+      //   //     ctx.arc(px, py, 5, 0, Math.PI * 2);
+      //   //     ctx.fill();
+      //   //   }
+      //   // });
+      // }
 
       canvasRef.current.requestRenderAll();
     };
@@ -501,10 +506,10 @@ export const Canvas = (options: IuseCanvas) => {
             canvasRef.current.grid.updateOfZoom(zoom);
           }}
         >
-          <img src={center} height={20} width={20} />
+          {/* <img src={center} height={20} width={20} /> */}
         </div>
         <div style={{ cursor: "pointer" }}>
-          <img src={target} height={20} width={20} />
+          {/* <img src={target} height={20} width={20} /> */}
         </div>
         <div
           style={{ cursor: "pointer" }}
@@ -523,7 +528,7 @@ export const Canvas = (options: IuseCanvas) => {
             canvasRef.current.grid.updateOfZoom(zoom);
           }}
         >
-          <img src={zout} height={20} width={20} />
+          {/* <img src={zout} height={20} width={20} /> */}
         </div>
         <div
           style={{ cursor: "pointer" }}
@@ -542,7 +547,7 @@ export const Canvas = (options: IuseCanvas) => {
             canvasRef.current.grid.updateOfZoom(zoom);
           }}
         >
-          <img src={zin} height={20} width={20} />
+          {/* <img src={zin} height={20} width={20} /> */}
         </div>
       </div>
     </div>

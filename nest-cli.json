@@ -1,0 +1,29 @@
+{
+  "monorepo": true,
+  "root": "apps/robot_admin",
+  "sourceRoot": "apps/robot_admin/src",
+  "compilerOptions": {
+    "webpack": true,
+    "tsConfigPath": "apps/robot_admin/tsconfig.app.json"
+  },
+  "projects": {
+    "robot_admin": {
+      "type": "application",
+      "root": "apps/robot_admin",
+      "entryFile": "main",
+      "sourceRoot": "apps/robot_admin/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/robot_admin/tsconfig.app.json"
+      }
+    },
+    "background": {
+      "type": "application",
+      "root": "apps/background",
+      "entryFile": "main",
+      "sourceRoot": "apps/background/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/background/tsconfig.app.json"
+      }
+    }
+  }
+}
