@@ -39,7 +39,7 @@ const layout = {
 };
 
 const onFinish = (values: any) => {
-  console.log("Form values on finish:", values);
+  // console.log("Form values on finish:", values);
 };
 
 const HorizonDiv = styled.div`
@@ -93,13 +93,16 @@ export default function Sensors() {
   const [cameraList, setCameraList] = useState<Camera[]>([]);
 
   const onFormChange = () => {
-    console.log("Form values after setFieldsValue:", form.getFieldsValue());
+    // console.log("Form values after setFieldsValue:", form.getFieldsValue());
     const robotInfo = JSON.parse(JSON.stringify(robotData));
     const robotForm = form.getFieldsValue();
     robotInfo.sensors.cameras = robotForm.cameraItems;
     robotInfo.sensors.lidars = robotForm.lidarItems;
 
-    console.log("onFormChange.robotInfo ::: ", robotInfo);
+    // setLidarList(robotForm.lidarItems || []);
+    // setCameraList(robotForm.cameraItems || []);
+
+    // console.log("onFormChange.robotInfo ::: ", robotInfo);
 
     // robot status 데이터를 store에 전달
     dispatch(savedRobotStatus(robotInfo));
@@ -123,14 +126,14 @@ export default function Sensors() {
   };
 
   const sensorModuleFocus = (tab: string, module: string, index: number) => {
-    console.log("sensorModuleFocus ::: 실행");
+    // console.log("sensorModuleFocus ::: 실행");
 
     const focusInfo = {
       tab,
       module,
       index,
     };
-    console.log("sensorModuleFocus.focusInfo ::: ", focusInfo);
+    // console.log("sensorModuleFocus.focusInfo ::: ", focusInfo);
     // robot status 데이터를 store에 전달
     dispatch(savedModuleStatus(focusInfo));
   };
@@ -173,7 +176,6 @@ export default function Sensors() {
           acc[index] = true;
         }
       }
-
       return acc;
     }, {} as { [key: number]: boolean });
     setCollapsedCamera(initialCollapsedCamera);
@@ -267,7 +269,30 @@ export default function Sensors() {
                 {(_, { add }) => (
                   <PlusCircleTwoTone
                     style={{ fontSize: "20px" }}
-                    onClick={() => add()}
+                    onClick={() => {
+                      add({
+                        type: "",
+                        topic_name: "",
+                        frame_id: "",
+                        ip_address: "",
+                        poseX: 0,
+                        poseY: 0,
+                        poseZ: 0,
+                        poseYaw: 0,
+                        posePitch: 0,
+                        poseRoll: 0,
+                      });
+                      setLidarList((prev) => [
+                        ...prev,
+                        {
+                          type: "",
+                          topic_name: "",
+                          frame_id: "",
+                          ip_address: "",
+                          pose: { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0 },
+                        },
+                      ]);
+                    }}
                   />
                 )}
               </Form.List>
@@ -721,7 +746,28 @@ export default function Sensors() {
                 {(_, { add }) => (
                   <PlusCircleTwoTone
                     style={{ fontSize: "20px" }}
-                    onClick={() => add()}
+                    onClick={() => {
+                      add({
+                        camera_name: "",
+                        frame_id: "",
+                        serial_no: "",
+                        poseX: 0,
+                        poseY: 0,
+                        poseZ: 0,
+                        poseYaw: 0,
+                        posePitch: 0,
+                        poseRoll: 0,
+                      });
+                      setCameraList((prev) => [
+                        ...prev,
+                        {
+                          camera_name: "",
+                          frame_id: "",
+                          serial_no: "",
+                          pose: { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0 },
+                        },
+                      ]);
+                    }}
                   />
                 )}
               </Form.List>
