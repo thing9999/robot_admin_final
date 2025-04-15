@@ -1,0 +1,12 @@
+---
+widgets:
+  - buzz:
+      name: Red Buzz
+      isSilly: true
+  - buzz:
+      name: Blue Buzz
+      isSilly: false
+  - foobaz:
+      name: Abracadabra
+      rating: 3000
+      specialty: Such YAML much amaze

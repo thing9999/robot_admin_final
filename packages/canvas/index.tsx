@@ -226,17 +226,19 @@ export const Canvas = (options: IuseCanvas) => {
   }, []);
 
   useEffect(() => {
-    const ws = new WebSocket("ws://localhost:3000/ws");
+    const ws = new WebSocket("ws://localhost:8001/ws");
+    ws.onopen = () => {
+      console.log("WebSocket connection opened");
+      ws.send(
+        JSON.stringify({ event: "events", data: "Hello from the client!" })
+      );
+    };
     ws.onmessage = (e: any) => {
       // const sc = JSON.parse(e.data).scan;
       // const originData = JSON.parse(e);
       const positions: { x: number; y: number }[] = [];
-      // console.log(e.data);
       const tfsc = JSON.parse(e.data);
-      console.log(tfsc);
-      // .transformed_scan;
-
-      // 모든 점의 위치 계산 (샘플링 적용)
+      
 
       for (let i = 0; i < tfsc.rear_scan.length; i++) {
         // console.log(tfsc.points[i].x);

@@ -1,29 +1,7 @@
-import React, { useRef, useState } from "react";
-import {
-  Space,
-  Card,
-  message,
-  Tooltip,
-  Form,
-  Button,
-  Input,
-  Switch,
-  Typography,
-  InputNumber,
-  Divider,
-  Select,
-  Tag,
-} from "antd";
+import React from "react";
+import { Space, message } from "antd";
 
-import {
-  InfoCircleTwoTone,
-  QuestionCircleTwoTone,
-  PlusCircleTwoTone,
-  CloseOutlined,
-  CaretRightOutlined,
-  MinusCircleOutlined,
-  PlusOutlined,
-} from "@ant-design/icons";
+import { InfoCircleTwoTone } from "@ant-design/icons";
 
 export default function MicomManager() {
   const [messageApi, contextHolder] = message.useMessage();

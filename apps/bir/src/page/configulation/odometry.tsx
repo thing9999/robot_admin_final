@@ -1,28 +1,11 @@
 import React, { useRef, useState } from "react";
 import {
   Space,
-  Card,
-  message,
-  Tooltip,
-  Form,
-  Button,
-  Input,
-  Switch,
-  Typography,
-  InputNumber,
-  Divider,
-  Select,
-  Tag,
+  message
 } from "antd";
 
 import {
-  InfoCircleTwoTone,
-  QuestionCircleTwoTone,
-  PlusCircleTwoTone,
-  CloseOutlined,
-  CaretRightOutlined,
-  MinusCircleOutlined,
-  PlusOutlined,
+  InfoCircleTwoTone
 } from "@ant-design/icons";
 
 export default function Odometry() {

@@ -2,7 +2,7 @@ const WebSocket = require("ws");
 const Valkey = require("ioredis");
 
 // WebSocket 서버 설정
-const wss = new WebSocket.Server({ port: 3000 });
+const wss = new WebSocket.Server({ port: 3001 });
 const clients = []; // 연결된 클라이언트 저장
 
 // Valkey 클라이언트 설정
@@ -41,7 +41,7 @@ subscriber.subscribe("scan", (err) => {
 
 // Valkey 메시지 수신 시 클라이언트에 브로드캐스트
 subscriber.on("message", (channel, message) => {
-  console.log(channel);
+  console.log(message);
   clients.forEach((client) => {
     if (client.readyState === WebSocket.OPEN) {
       client.send(message);

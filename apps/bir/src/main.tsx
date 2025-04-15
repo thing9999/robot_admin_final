@@ -4,8 +4,5 @@ import { routes } from "./router/main";
 import "./assets/normalize.css";
 
 createRoot(document.getElementById("root")!).render(
-  <RouterProvider
-    router={routes}
-    // fallbackElement={<div>Loading...</div>}
-  />
+  <RouterProvider router={routes} />
 );
