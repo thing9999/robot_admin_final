@@ -35,8 +35,7 @@ const globalStyles = `
   }
   .my-modal-content {
     border: 1px solid #333;
-    width: 100vh !important; /* 모달 너비 고정 */
-    height: 41vh !important; /* 모달 높이 고정 */
+    height: 420px !important; /* 모달 높이 고정 */
   }
 `;
 
@@ -94,6 +93,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
             onAction(); // 확인 버튼에서 함수 호출
             onCancel();
           }}
+          width={900}
           onCancel={onCancel}
           footer={(_, { OkBtn, CancelBtn }) => (
             <>
