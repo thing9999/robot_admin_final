@@ -283,59 +283,9 @@ export default function Robot() {
                 strokeWidth={2}
                 scaleX={circleStates[circleKey]?.scale || ORIGIN_SHAPE_SCALE} // circleStates에서 scale 값 사용
                 scaleY={circleStates[circleKey]?.scale || ORIGIN_SHAPE_SCALE} // circleStates에서 scale 값 사용
-                // scaleY={circleStates.frontRight.scale}
               />
             );
           })}
-          {/* 앞 왼쪽 Circle */}
-          {/* <Circle
-            ref={circleRefs.frontLeft}
-            x={rectPosition.x + CIRCLE_OFFSET}
-            y={rectPosition.y + CIRCLE_OFFSET}
-            radius={CIRCLE_RADIUS}
-            fill={circleStates.frontLeft.fill}
-            stroke={DEFAULT_CIRCLE_COLOR}
-            strokeWidth={2}
-            scaleX={circleStates.frontLeft.scale}
-            scaleY={circleStates.frontLeft.scale}
-            onClick={() => handleCircleClick(0, "frontLeft")}
-          />
-          <Circle
-            ref={circleRefs.frontRight}
-            x={rectPosition.x + ROBOT_SIZE_WIDTH - CIRCLE_OFFSET}
-            y={rectPosition.y + CIRCLE_OFFSET}
-            radius={CIRCLE_RADIUS}
-            fill={circleStates.frontRight.fill}
-            stroke={DEFAULT_CIRCLE_COLOR}
-            strokeWidth={2}
-            scaleX={circleStates.frontRight.scale}
-            scaleY={circleStates.frontRight.scale}
-            onClick={() => handleCircleClick(1, "frontRight")}
-          />
-          <Circle
-            ref={circleRefs.backLeft}
-            x={rectPosition.x + CIRCLE_OFFSET}
-            y={rectPosition.y + ROBOT_SIZE_HEIGHT - CIRCLE_OFFSET}
-            radius={CIRCLE_RADIUS}
-            fill={circleStates.backLeft.fill}
-            stroke={DEFAULT_CIRCLE_COLOR}
-            strokeWidth={2}
-            scaleX={circleStates.backLeft.scale}
-            scaleY={circleStates.backLeft.scale}
-            onClick={() => handleCircleClick(2, "backLeft")}
-          />
-          <Circle
-            ref={circleRefs.backRight}
-            x={rectPosition.x + ROBOT_SIZE_WIDTH - CIRCLE_OFFSET}
-            y={rectPosition.y + ROBOT_SIZE_HEIGHT - CIRCLE_OFFSET}
-            radius={CIRCLE_RADIUS}
-            fill={circleStates.backRight.fill}
-            stroke={DEFAULT_CIRCLE_COLOR}
-            strokeWidth={2}
-            scaleX={circleStates.backRight.scale}
-            scaleY={circleStates.backRight.scale}
-            onClick={() => handleCircleClick(3, "backRight")}
-          /> */}
         </Layer>
       </Stage>
     </div>
