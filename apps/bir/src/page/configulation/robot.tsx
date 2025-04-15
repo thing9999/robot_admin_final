@@ -65,10 +65,10 @@ export default function Robot() {
   const containerRef = useRef<HTMLDivElement>(null);
 
   const circleRefs: any = {
-    frontLeft: useRef<Konva.Circle>(null),
-    frontRight: useRef<Konva.Circle>(null),
-    backLeft: useRef<Konva.Circle>(null),
-    backRight: useRef<Konva.Circle>(null),
+    circle1: useRef<Konva.Circle>(null),
+    circle2: useRef<Konva.Circle>(null),
+    circle3: useRef<Konva.Circle>(null),
+    circle4: useRef<Konva.Circle>(null),
   };
 
   // 초기 Stage 크기 계산
@@ -97,11 +97,11 @@ export default function Robot() {
   const [robotType, setRobotType] = useState<string>("");
 
   // Circle 상태 관리
-  const [circleStates, setCircleStates] = useState({
-    frontLeft: { scale: ORIGIN_SHAPE_SCALE, fill: DEFAULT_CIRCLE_COLOR },
-    frontRight: { scale: ORIGIN_SHAPE_SCALE, fill: DEFAULT_CIRCLE_COLOR },
-    backLeft: { scale: ORIGIN_SHAPE_SCALE, fill: DEFAULT_CIRCLE_COLOR },
-    backRight: { scale: ORIGIN_SHAPE_SCALE, fill: DEFAULT_CIRCLE_COLOR },
+  const [circleStates, setCircleStates] = useState<any>({
+    circle1: { scale: ORIGIN_SHAPE_SCALE, fill: DEFAULT_CIRCLE_COLOR },
+    circle2: { scale: ORIGIN_SHAPE_SCALE, fill: DEFAULT_CIRCLE_COLOR },
+    circle3: { scale: ORIGIN_SHAPE_SCALE, fill: DEFAULT_CIRCLE_COLOR },
+    circle4: { scale: ORIGIN_SHAPE_SCALE, fill: DEFAULT_CIRCLE_COLOR },
   });
 
   const makeRobotShape = (w: any, h: any) => {
@@ -152,6 +152,73 @@ export default function Robot() {
     setCenterPosition({ x: cenRectX, y: cenRectY });
   };
 
+  const animateCircle = (
+    circleNode: Konva.Circle,
+    toScale: number,
+    fill: string,
+    onFinish?: () => void
+  ) => {
+    const tween = new Konva.Tween({
+      node: circleNode,
+      scaleX: toScale,
+      scaleY: toScale,
+      fill: fill,
+      duration: 0.3, // 애니메이션 지속 시간 (초)
+      easing: Konva.Easings.EaseInOut, // 부드러운 easing 효과
+      onFinish: onFinish,
+    });
+    tween.play();
+  };
+
+  const changeShapeColor = (circleIndex: number, circleKey: string) => {
+    console.log("changeShapeColor :::: 실행");
+    console.log("circleKey :::: ", circleKey);
+    const circleNode = circleRefs[circleKey].current;
+    if (!circleNode) return;
+
+    // 이전에 선택된 Circle이 있다면 원래 상태로 복귀
+    if (selectedCircle !== null && selectedCircle !== circleIndex) {
+      const prevCircleKey = Object.keys(circleStates)[selectedCircle];
+      const prevCircleNode = circleRefs[prevCircleKey].current;
+      if (prevCircleNode) {
+        animateCircle(prevCircleNode, ORIGIN_SHAPE_SCALE, DEFAULT_CIRCLE_COLOR);
+        setCircleStates((prev: any) => ({
+          ...prev,
+          [prevCircleKey]: {
+            scale: ORIGIN_SHAPE_SCALE,
+            fill: DEFAULT_CIRCLE_COLOR,
+          },
+        }));
+      }
+    }
+
+    setSelectedCircle(circleIndex);
+
+    // 모든 Circle을 기본 크기로 초기화하고 선택된 Circle만 애니메이션 적용
+    const newCircleStates: any = {
+      circle1: { scale: ORIGIN_SHAPE_SCALE, fill: DEFAULT_CIRCLE_COLOR },
+      circle2: { scale: ORIGIN_SHAPE_SCALE, fill: DEFAULT_CIRCLE_COLOR },
+      circle3: { scale: ORIGIN_SHAPE_SCALE, fill: DEFAULT_CIRCLE_COLOR },
+      circle4: { scale: ORIGIN_SHAPE_SCALE, fill: DEFAULT_CIRCLE_COLOR },
+    };
+
+    // 선택된 Circle을 빨간색으로 설정하고 확대 애니메이션
+    newCircleStates[circleKey] = {
+      scale: CLICKED_SHAPE_SCALE,
+      fill: SELECTED_CIRCLE_COLOR,
+    };
+    setCircleStates(newCircleStates);
+    animateCircle(
+      circleNode,
+      CLICKED_SHAPE_SCALE,
+      SELECTED_CIRCLE_COLOR,
+      () => {
+        // 확대 후 축소 애니메이션 (색상은 유지)
+        animateCircle(circleNode, ORIGIN_SHAPE_SCALE, SELECTED_CIRCLE_COLOR);
+      }
+    );
+  };
+
   useEffect(() => {
     console.log("windowSize ::: ", windowSize);
     console.log("robot.useEffect.robotInfo ::: ", robotInfo);
@@ -171,6 +238,9 @@ export default function Robot() {
       makeRobotShape(width, height);
 
       stage.batchDraw();
+
+      // 선택된 모듈 크기, 색상 반전 (focusInfo 감지)
+      changeShapeColor(focusInfo.index, `circle${focusInfo.index + 1}`);
     }
   }, [windowSize, focusInfo, robotInfo]);
 
@@ -185,71 +255,6 @@ export default function Robot() {
   // const sensorOperating = () => {
 
   // };
-
-  const animateCircle = (
-    circleNode: Konva.Circle,
-    toScale: number,
-    fill: string,
-    onFinish?: () => void
-  ) => {
-    const tween = new Konva.Tween({
-      node: circleNode,
-      scaleX: toScale,
-      scaleY: toScale,
-      fill: fill,
-      duration: 0.3, // 애니메이션 지속 시간 (초)
-      easing: Konva.Easings.EaseInOut, // 부드러운 easing 효과
-      onFinish: onFinish,
-    });
-    tween.play();
-  };
-
-  const handleCircleClick = (circleIndex: number, circleKey: string) => {
-    const circleNode = circleRefs[circleKey].current;
-    if (!circleNode) return;
-
-    // 이전에 선택된 Circle이 있다면 원래 상태로 복귀
-    if (selectedCircle !== null && selectedCircle !== circleIndex) {
-      const prevCircleKey = Object.keys(circleStates)[selectedCircle];
-      const prevCircleNode = circleRefs[prevCircleKey].current;
-      if (prevCircleNode) {
-        animateCircle(prevCircleNode, ORIGIN_SHAPE_SCALE, DEFAULT_CIRCLE_COLOR);
-        setCircleStates((prev) => ({
-          ...prev,
-          [prevCircleKey]: {
-            scale: ORIGIN_SHAPE_SCALE,
-            fill: DEFAULT_CIRCLE_COLOR,
-          },
-        }));
-      }
-    }
-
-    setSelectedCircle(circleIndex);
-
-    // 모든 Circle을 기본 크기로 초기화하고 선택된 Circle만 애니메이션 적용
-    const newCircleStates: any = {
-      frontLeft: { scale: ORIGIN_SHAPE_SCALE, fill: DEFAULT_CIRCLE_COLOR },
-      frontRight: { scale: ORIGIN_SHAPE_SCALE, fill: DEFAULT_CIRCLE_COLOR },
-      backLeft: { scale: ORIGIN_SHAPE_SCALE, fill: DEFAULT_CIRCLE_COLOR },
-      backRight: { scale: ORIGIN_SHAPE_SCALE, fill: DEFAULT_CIRCLE_COLOR },
-    };
-
-    // 선택된 Circle을 빨간색으로 설정하고 확대 애니메이션
-    newCircleStates[circleKey] = {
-      scale: CLICKED_SHAPE_SCALE,
-      fill: SELECTED_CIRCLE_COLOR,
-    };
-    setCircleStates(newCircleStates);
-    animateCircle(
-      circleNode,
-      CLICKED_SHAPE_SCALE,
-      SELECTED_CIRCLE_COLOR,
-      () => {
-        // 확대 후 축소 애니메이션 (색상은 유지)
-        animateCircle(circleNode, ORIGIN_SHAPE_SCALE, SELECTED_CIRCLE_COLOR);
-      }
-    );
-  };
 
   return (
     <div
@@ -291,15 +296,20 @@ export default function Robot() {
             console.log("x :::: ", rectPosition.x + module.poseX * 40000);
             console.log("y :::: ", rectPosition.y + module.poseY * 40000);
             // Circle 또는 기타 컴포넌트 렌더링 로직
+            const circleKey = `circle${index + 1}`;
             return (
               <Circle
+                ref={circleRefs[circleKey]}
                 key={index}
-                x={centerPosition.x + to2Fix(module.poseX) * 150} // 예시: poseX를 사용하여 위치 설정
-                y={centerPosition.y + to2Fix(module.poseY) * 150} // 예시: poseY를 사용하여 위치 설정
+                x={centerPosition.x + module.poseX * 150} // 예시: poseX를 사용하여 위치 설정
+                y={centerPosition.y + module.poseY * 150} // 예시: poseY를 사용하여 위치 설정
                 radius={CIRCLE_RADIUS}
                 fill={DEFAULT_CIRCLE_COLOR}
                 stroke={DEFAULT_CIRCLE_COLOR}
                 strokeWidth={2}
+                scaleX={circleStates[circleKey]?.scale || ORIGIN_SHAPE_SCALE} // circleStates에서 scale 값 사용
+                scaleY={circleStates[circleKey]?.scale || ORIGIN_SHAPE_SCALE} // circleStates에서 scale 값 사용
+                // scaleY={circleStates.frontRight.scale}
               />
             );
           })}
