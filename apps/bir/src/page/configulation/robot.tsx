@@ -105,7 +105,6 @@ export default function Robot() {
   });
 
   const makeRobotShape = (w: any, h: any) => {
-    console.log("makeRobotShape ::: 실행");
     // Robot(Rect) 그리기 시작위치
     let newRectX = 0;
     let newRectY = 0;
@@ -134,20 +133,10 @@ export default function Robot() {
 
       if (focusInfo.module === "lidar") {
         setModuleInfoList(Object.values(robotInfo?.sensors?.lidars || {}));
-        console.log(
-          "robotInfo?.sensors?.lidars ::: ",
-          robotInfo?.sensors?.lidars
-        );
       } else if (focusInfo.module == "camera") {
         setModuleInfoList(Object.values(robotInfo?.sensors?.cameras || {}));
-        console.log(
-          "robotInfo?.sensors?.cameras ::: ",
-          robotInfo?.sensors?.cameras
-        );
       }
     }
-    console.log("newRectX ::: ", newRectX);
-    console.log("newRectY ::: ", newRectY);
     setRectPosition({ x: newRectX, y: newRectY });
     setCenterPosition({ x: cenRectX, y: cenRectY });
   };
@@ -174,6 +163,7 @@ export default function Robot() {
     console.log("changeShapeColor :::: 실행");
     console.log("circleKey :::: ", circleKey);
     const circleNode = circleRefs[circleKey].current;
+    console.log("circleNode :::: ", circleKey);
     if (!circleNode) return;
 
     // 이전에 선택된 Circle이 있다면 원래 상태로 복귀
@@ -244,18 +234,6 @@ export default function Robot() {
     }
   }, [windowSize, focusInfo, robotInfo]);
 
-  // useEffect(() => {
-  //   console.log("robot.useEffect.robotInfo ::: ", robotInfo);
-  //   console.log("robot.useEffect.focusInfo ::: ", focusInfo);
-  //   // if (focusInfo.tab === "sensors") {
-  //   //   sensorOperating();
-  //   // }
-  // }, [focusInfo]);
-
-  // const sensorOperating = () => {
-
-  // };
-
   return (
     <div
       ref={containerRef}
@@ -292,10 +270,6 @@ export default function Robot() {
             />
           )}
           {moduleInfoList.map((module: any, index: number) => {
-            console.log("module ::: ", module);
-            console.log("x :::: ", rectPosition.x + module.poseX * 40000);
-            console.log("y :::: ", rectPosition.y + module.poseY * 40000);
-            // Circle 또는 기타 컴포넌트 렌더링 로직
             const circleKey = `circle${index + 1}`;
             return (
               <Circle
