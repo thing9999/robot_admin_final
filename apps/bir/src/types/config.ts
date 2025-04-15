@@ -10,17 +10,47 @@ export interface RobotData {
   robot: {
     base: {
       frame_id: string;
-      geometry: Array<{
+      geometry1: {
         center: {
-          x: number;
-          y: number;
+          x?: number;
+          y?: number;
         };
         radius?: number;
         type: string;
         length?: number;
         width?: number;
-      }>;
-      geometry_id: number;
+      };
+      geometry2: {
+        center: {
+          x?: number;
+          y?: number;
+        };
+        radius?: number;
+        type: string;
+        length?: number;
+        width?: number;
+      };
+      geometry3: {
+        center: {
+          x?: number;
+          y?: number;
+        };
+        radius?: number;
+        type: string;
+        length?: number;
+        width?: number;
+      };
+      geometry4: {
+        center: {
+          x?: number;
+          y?: number;
+        };
+        radius?: number;
+        type: string;
+        length?: number;
+        width?: number;
+      };
+      geometry_id?: number;
       model: string;
       name: string;
     };

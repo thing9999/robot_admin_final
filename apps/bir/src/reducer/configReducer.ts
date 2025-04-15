@@ -19,7 +19,10 @@ const initialState: RobotDataState = {
     robot: {
       base: {
         frame_id: "",
-        geometry: [],
+        geometry1: { center: { x: 0, y: 0 }, radius: 0, type: "" },
+        geometry2: { center: { x: 0, y: 0 }, radius: 0, type: "" },
+        geometry3: { center: { x: 0, y: 0 }, radius: 0, type: "" },
+        geometry4: { center: { x: 0, y: 0 }, radius: 0, type: "" },
         geometry_id: 0,
         model: "",
         name: "",

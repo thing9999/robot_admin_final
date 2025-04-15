@@ -2,22 +2,26 @@ import React, { useState, useEffect, useRef } from "react";
 import { Stage, Layer, Rect, Circle } from "react-konva";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/index";
+import { to2Fix } from "../../util/common";
 import Konva from "konva";
 
 // Constants
 const DEFAULT_STAGE_WIDTH = "66vh";
 const DEFAULT_STAGE_HEIGHT = "80vh";
+const DEFAULT_STAGE_RADIUS = "66vh";
 const DEFAULT_STAGE_BACKGROUND = "#FFFFFF";
-const ROBOT_SIZE_WIDTH = 250;
-const ROBOT_SIZE_HEIGHT = 450;
+const ROBOT_SIZE_WIDTH = 250; // 사각 로봇 가로 길이
+const ROBOT_SIZE_HEIGHT = 400; // 사삭 로봇 세로 길이
+const ROBOT_SIZE_RADIUS = 130; // 원형 로봇 지름
 const ROBOT_POSITION_X = ""; // 사용하지 않으므로 제거 가능
 const ROBOT_POSITION_Y = "";
-const CIRCLE_RADIUS = 15;
+const CIRCLE_RADIUS = 15; // 원 지름
 const CIRCLE_OFFSET = 30;
+const CIRCLE_OFFSET1 = 300;
 const DEFAULT_CIRCLE_COLOR = "#607D8B";
 const SELECTED_CIRCLE_COLOR = "#FF0000";
 const ORIGIN_SHAPE_SCALE = 1;
-const CLICKED_SHAPE_SCALE = 1.4;
+const CLICKED_SHAPE_SCALE = 1.4; // 모듈을 클릭했을 때 커지는 비율
 
 // Custom hook for window size
 const useWindowSize = () => {
@@ -75,13 +79,22 @@ export default function Robot() {
   //   const constrainedWidth = Math.max(100, Math.min(5000, initialWidth));
   //   const constrainedHeight = Math.max(100, Math.min(5000, initialHeight));
 
-  // Rect를 중앙에 배치하기 위한 좌표 계산
-  const rectX = (initialWidth - ROBOT_SIZE_WIDTH) / 2;
-  const rectY = (initialHeight - ROBOT_SIZE_HEIGHT) / 2;
+  // let rectX = 0;
+  // let rectY = 0;
 
-  // robot 위치 State
-  const [rectPosition, setRectPosition] = useState({ x: rectX, y: rectY });
+  // robot 모양 시작 위치 위치 x, y 좌표 (원형은 중심점, 사각형은 좌측 위 모서리 점)
+  const [rectPosition, setRectPosition] = useState({ x: 0, y: 0 });
+
+  // robot 중심점 x, y 좌표
+  const [centerPosition, setCenterPosition] = useState({ x: 0, y: 0 });
+
   const [selectedCircle, setSelectedCircle] = useState<number | null>(null);
+
+  // module 정보
+  const [moduleInfoList, setModuleInfoList] = useState<any>([]);
+
+  // robot type
+  const [robotType, setRobotType] = useState<string>("");
 
   // Circle 상태 관리
   const [circleStates, setCircleStates] = useState({
@@ -91,8 +104,58 @@ export default function Robot() {
     backRight: { scale: ORIGIN_SHAPE_SCALE, fill: DEFAULT_CIRCLE_COLOR },
   });
 
+  const makeRobotShape = (w: any, h: any) => {
+    console.log("makeRobotShape ::: 실행");
+    // Robot(Rect) 그리기 시작위치
+    let newRectX = 0;
+    let newRectY = 0;
+
+    // Module 그리기 기준 위치
+    let cenRectX = 0;
+    let cenRectY = 0;
+
+    const geometryInfo =
+      robotInfo.robot.base[`geometry${robotInfo.robot.base.geometry_id + 1}`];
+
+    if (focusInfo.tab == "sensors") {
+      if (geometryInfo.type === "circular") {
+        newRectX = (w - ROBOT_SIZE_RADIUS) / 1.6;
+        newRectY = (h - ROBOT_SIZE_RADIUS) / 1.6;
+        cenRectX = (w - ROBOT_SIZE_RADIUS) / 1.6;
+        cenRectY = (h - ROBOT_SIZE_RADIUS) / 1.6;
+        setRobotType("circular");
+      } else if (geometryInfo.type === "rectangular") {
+        newRectX = (w - ROBOT_SIZE_WIDTH) / 2;
+        newRectY = (h - ROBOT_SIZE_HEIGHT) / 2;
+        cenRectX = newRectX + ROBOT_SIZE_WIDTH / 2;
+        cenRectY = newRectY + ROBOT_SIZE_HEIGHT / 2;
+        setRobotType("rectangular");
+      }
+
+      if (focusInfo.module === "lidar") {
+        setModuleInfoList(Object.values(robotInfo?.sensors?.lidars || {}));
+        console.log(
+          "robotInfo?.sensors?.lidars ::: ",
+          robotInfo?.sensors?.lidars
+        );
+      } else if (focusInfo.module == "camera") {
+        setModuleInfoList(Object.values(robotInfo?.sensors?.cameras || {}));
+        console.log(
+          "robotInfo?.sensors?.cameras ::: ",
+          robotInfo?.sensors?.cameras
+        );
+      }
+    }
+    console.log("newRectX ::: ", newRectX);
+    console.log("newRectY ::: ", newRectY);
+    setRectPosition({ x: newRectX, y: newRectY });
+    setCenterPosition({ x: cenRectX, y: cenRectY });
+  };
+
   useEffect(() => {
     console.log("windowSize ::: ", windowSize);
+    console.log("robot.useEffect.robotInfo ::: ", robotInfo);
+    console.log("robot.useEffect.focusInfo ::: ", focusInfo);
 
     if (stageRef.current && containerRef.current) {
       const stage = stageRef.current.getStage();
@@ -105,23 +168,23 @@ export default function Robot() {
       stage.height(height);
 
       // Robot(Rect) 위치 해당 Stage의 센터로 업데이트
-      const newRectX = (width - ROBOT_SIZE_WIDTH) / 2;
-      const newRectY = (height - ROBOT_SIZE_HEIGHT) / 2;
-      setRectPosition({ x: newRectX, y: newRectY });
+      makeRobotShape(width, height);
 
       stage.batchDraw();
-
-      console.log("Stage Width ::: ", stage.width());
-      console.log("Stage Height ::: ", stage.height());
-      console.log("Container Width ::: ", container.clientWidth);
-      console.log("Container Height ::: ", container.clientHeight);
     }
-  }, [windowSize]);
+  }, [windowSize, focusInfo, robotInfo]);
 
-  useEffect(() => {
-    console.log("robot.useEffect.robotInfo ::: ", robotInfo);
-    console.log("robot.useEffect.focusInfo ::: ", focusInfo);
-  }, [robotInfo]);
+  // useEffect(() => {
+  //   console.log("robot.useEffect.robotInfo ::: ", robotInfo);
+  //   console.log("robot.useEffect.focusInfo ::: ", focusInfo);
+  //   // if (focusInfo.tab === "sensors") {
+  //   //   sensorOperating();
+  //   // }
+  // }, [focusInfo]);
+
+  // const sensorOperating = () => {
+
+  // };
 
   const animateCircle = (
     circleNode: Konva.Circle,
@@ -200,18 +263,48 @@ export default function Robot() {
     >
       <Stage ref={stageRef} width={initialWidth} height={initialHeight}>
         <Layer>
-          <Rect
-            x={rectX} // 중앙 X 좌표
-            y={rectY} // 중앙 Y 좌표
-            width={ROBOT_SIZE_WIDTH}
-            height={ROBOT_SIZE_HEIGHT}
-            fill="white"
-            stroke="#607D8B"
-            strokeWidth={3}
-            cornerRadius={10}
-          />
+          {robotType === "rectangular" && (
+            <Rect
+              x={rectPosition.x} // 좌측 위 모서리 시작 X 좌표
+              y={rectPosition.y} // 좌측 위 모서리 시작 Y 좌표
+              width={ROBOT_SIZE_WIDTH}
+              height={ROBOT_SIZE_HEIGHT}
+              fill="white"
+              stroke="#607D8B"
+              strokeWidth={3}
+              cornerRadius={10}
+            />
+          )}
+          {robotType === "circular" && (
+            <Circle
+              x={rectPosition.x} // 중앙 X 좌표
+              y={rectPosition.y} // 중앙 Y 좌표
+              fill="white"
+              stroke="#607D8B"
+              radius={ROBOT_SIZE_RADIUS}
+              strokeWidth={3}
+              cornerRadius={10}
+            />
+          )}
+          {moduleInfoList.map((module: any, index: number) => {
+            console.log("module ::: ", module);
+            console.log("x :::: ", rectPosition.x + module.poseX * 40000);
+            console.log("y :::: ", rectPosition.y + module.poseY * 40000);
+            // Circle 또는 기타 컴포넌트 렌더링 로직
+            return (
+              <Circle
+                key={index}
+                x={centerPosition.x + to2Fix(module.poseX) * 150} // 예시: poseX를 사용하여 위치 설정
+                y={centerPosition.y + to2Fix(module.poseY) * 150} // 예시: poseY를 사용하여 위치 설정
+                radius={CIRCLE_RADIUS}
+                fill={DEFAULT_CIRCLE_COLOR}
+                stroke={DEFAULT_CIRCLE_COLOR}
+                strokeWidth={2}
+              />
+            );
+          })}
           {/* 앞 왼쪽 Circle */}
-          <Circle
+          {/* <Circle
             ref={circleRefs.frontLeft}
             x={rectPosition.x + CIRCLE_OFFSET}
             y={rectPosition.y + CIRCLE_OFFSET}
@@ -258,7 +351,7 @@ export default function Robot() {
             scaleX={circleStates.backRight.scale}
             scaleY={circleStates.backRight.scale}
             onClick={() => handleCircleClick(3, "backRight")}
-          />
+          /> */}
         </Layer>
       </Stage>
     </div>

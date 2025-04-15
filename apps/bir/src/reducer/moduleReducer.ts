@@ -2,7 +2,7 @@ import { ModuleData } from "../types/config";
 
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
-// Robot Data
+// Module Data
 interface ModuleDataState {
   moduleData: ModuleData;
 }
@@ -16,9 +16,9 @@ const initialState: ModuleDataState = {
   },
 };
 
-// robot status reducer 정의
+// Module status reducer 정의
 const moduleReducer = createSlice({
-  name: "robotStatus",
+  name: "moduleStatus",
   initialState,
   reducers: {
     savedModuleStatus: (state, action: PayloadAction<ModuleData>) => {

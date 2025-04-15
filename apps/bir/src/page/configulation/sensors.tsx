@@ -89,10 +89,16 @@ export default function Sensors() {
     setCollapsedCamera((prev) => ({ ...prev, [fieldName]: !prev[fieldName] }));
   };
 
+  // 오리지널값
+  const [originLidarList, setOriginLidarList] = useState<Lidar[]>([]);
+  const [originCameraList, setOriginCameraList] = useState<Camera[]>([]);
+
+  // 초기값
   const [lidarList, setLidarList] = useState<Lidar[]>([]);
   const [cameraList, setCameraList] = useState<Camera[]>([]);
 
   const onFormChange = () => {
+    console.log("onFormChange 실행");
     // console.log("Form values after setFieldsValue:", form.getFieldsValue());
     const robotInfo = JSON.parse(JSON.stringify(robotData));
     const robotForm = form.getFieldsValue();
@@ -105,6 +111,7 @@ export default function Sensors() {
     // console.log("onFormChange.robotInfo ::: ", robotInfo);
 
     // robot status 데이터를 store에 전달
+    console.log("onFormChange.robotInfo ::: ", robotInfo);
     dispatch(savedRobotStatus(robotInfo));
   };
 
@@ -114,6 +121,7 @@ export default function Sensors() {
     index: number,
     value: number | null
   ) => {
+    // console.log("handleInputNumberChange 실행");
     const fieldPath = ["lidarItems", index, fieldName]; // 예: ["lidarItems", 0, "poseX"]
     form.setFieldsValue({
       lidarItems: {
@@ -151,6 +159,11 @@ export default function Sensors() {
       .filter((key) => key.startsWith("camera"))
       .map((key) => sensors[key] as Camera);
 
+    // 오리지널값 세팅
+    setOriginLidarList(lidarsArray);
+    setOriginCameraList(camerasArray);
+
+    // 초기값 세팅
     setLidarList(lidarsArray);
     setCameraList(camerasArray);
 
@@ -270,6 +283,12 @@ export default function Sensors() {
                   <PlusCircleTwoTone
                     style={{ fontSize: "20px" }}
                     onClick={() => {
+                      if (_.length === 4) {
+                        messageApi.warning(
+                          "최대 4개의 LiDAR만 추가할 수 있습니다."
+                        );
+                        return;
+                      }
                       add({
                         type: "",
                         topic_name: "",
@@ -747,6 +766,12 @@ export default function Sensors() {
                   <PlusCircleTwoTone
                     style={{ fontSize: "20px" }}
                     onClick={() => {
+                      if (_.length === 4) {
+                        messageApi.warning(
+                          "최대 4개의 Camera만 추가할 수 있습니다."
+                        );
+                        return;
+                      }
                       add({
                         camera_name: "",
                         frame_id: "",

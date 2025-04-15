@@ -33,7 +33,7 @@
         "radius": 0.699999988079071,
         "type": "circular"
       },
-      "geometry_id": 0,
+      "geometry_id": 1,
       "model": "lift",
       "name": "AMR01"
     },
