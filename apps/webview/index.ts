@@ -5,15 +5,10 @@ import puppeteer from "puppeteer"; // or import puppeteer from 'puppeteer-core';
   const browser = await puppeteer.launch({
     headless: false,
     defaultViewport: null,
-    args: ["--disable-web-security"],
+    args: ["--disable-web-security", "--allow-file-access-from-files"],
   });
   const page = await browser.newPage();
 
-  // Navigate the page to a URL
-  await page.goto("file:///Users/kevin/lg/robot_admin/apps/webview/test.html");
-
-  // Set screen size
-  //   await page.setViewport({ width: 0, height: 0 });
-
-  //   await browser.close();
+  // console.log(__dirname);
+  await page.goto(`file://${__dirname}/wasm/wez_slam.html`);
 })();
