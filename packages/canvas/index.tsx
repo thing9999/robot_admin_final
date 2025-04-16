@@ -14,8 +14,8 @@ interface IuseCanvas {
   };
 }
 
-const ZOOM_MIN = 0.5;
-const ZOOM_MAX = 5;
+const ZOOM_MIN = 0.05;
+const ZOOM_MAX = 50;
 
 export const Canvas = (options: IuseCanvas) => {
   const canvasRef = useRef<any>(null);
@@ -226,7 +226,7 @@ export const Canvas = (options: IuseCanvas) => {
   }, []);
 
   useEffect(() => {
-    const ws = new WebSocket("ws://localhost:8001/ws");
+    const ws = new WebSocket("ws://localhost:3001/ws");
     ws.onopen = () => {
       console.log("WebSocket connection opened");
       ws.send(
@@ -237,24 +237,30 @@ export const Canvas = (options: IuseCanvas) => {
       // const sc = JSON.parse(e.data).scan;
       // const originData = JSON.parse(e);
       const positions: { x: number; y: number }[] = [];
+      const positions2: { x: number; y: number }[] = [];
       const tfsc = JSON.parse(e.data);
-      
+      if (Object.keys(tfsc).includes("rear_scan")) {
+        for (let i = 0; i < tfsc.rear_scan.length; i++) {
+          // console.log(tfsc.points[i].x);
+          // const gp = getPosition({
+          //   ranges: sc.ranges[i],
+          //   rangesIdx: i,
+          //   angleMin: sc.angle_min,
+          //   angleIncrement: sc.angle_increment,
+          // });
 
-      for (let i = 0; i < tfsc.rear_scan.length; i++) {
-        // console.log(tfsc.points[i].x);
-        // const gp = getPosition({
-        //   ranges: sc.ranges[i],
-        //   rangesIdx: i,
-        //   angleMin: sc.angle_min,
-        //   angleIncrement: sc.angle_increment,
-        // });
-        if (tfsc.rear_scan[i] !== "NaN" || tfsc.rear_scan[i].y !== "NaN") {
           positions.push({
             x: tfsc.rear_scan[i].x * 5,
             y: tfsc.rear_scan[i].y * 5,
           }); // 스케일 조정
+
+          positions2.push({
+            x: tfsc.front_scan[i].x * 5,
+            y: tfsc.front_scan[i].y * 5,
+          }); // 스케일 조정
         }
       }
+      // console.log(typeof tfsc.rear_scan);
 
       // 중복 점 제거
       if (dotsRef.current.length === 0) {
@@ -273,6 +279,21 @@ export const Canvas = (options: IuseCanvas) => {
           dotsRef.current.push(dot);
           canvasRef.current.add(dot);
         });
+
+        // positions2.forEach((pos) => {
+        //   const dot = new fabric.Circle({
+        //     left: pos.x,
+        //     top: pos.y,
+        //     radius: 0.8,
+        //     fill: "blue",
+        //     selectable: false,
+        //     objectCaching: false,
+        //     scaleX: 1,
+        //     scaleY: 1,
+        //   });
+        //   dotsRef.current.push(dot);
+        //   canvasRef.current.add(dot);
+        // });
       } else {
         // 기존 점 업데이트
         positions.forEach((pos, idx) => {
