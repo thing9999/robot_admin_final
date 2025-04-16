@@ -1,3 +1,4 @@
+import React from "react";
 import * as fabric from "fabric";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { getPosition } from "@common/calc";
