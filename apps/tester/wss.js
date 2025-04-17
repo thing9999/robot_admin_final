@@ -55,14 +55,6 @@ wss.on("connection", (ws) => {
 //   }
 // });
 
-// subscriber.subscribe("robot_pose", (err) => {
-//   if (err) {
-//     console.error("구독 오류:", err);
-//   } else {
-//     console.log("Valkey: scan 채널 구독 시작");
-//   }
-// });
-
 subscriber.subscribe("submap", (err) => {
   if (err) {
     console.error("구독 오류:", err);

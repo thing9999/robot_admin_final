@@ -2,10 +2,10 @@ import React from "react";
 import * as fabric from "fabric";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { getPosition } from "@common/calc";
-// import center from "./center.png";
-// import target from "./target.png";
-// import zin from "./zin.png";
-// import zout from "./zout.png";
+import center from "./center.png";
+import target from "./target.png";
+import zin from "./zin.png";
+import zout from "./zout.png";
 
 interface IuseCanvas {
   canvasId: string;
@@ -30,6 +30,8 @@ export const Canvas = (options: IuseCanvas) => {
   const rightBottomLcd = useState();
 
   const dotsRef = useRef<fabric.Circle[]>([]);
+  const dotsRef2 = useRef<fabric.Circle[]>([]);
+
   const [zoom, setZoom] = useState();
   const handleResize = () => {
     canvasRef.current.setHeight(outterRef.current?.clientHeight);
@@ -227,7 +229,7 @@ export const Canvas = (options: IuseCanvas) => {
   }, []);
 
   useEffect(() => {
-    const ws = new WebSocket("ws://localhost:3001/ws");
+    const ws = new WebSocket("ws://localhost:8001/ws");
     ws.onopen = () => {
       console.log("WebSocket connection opened");
       ws.send(
@@ -240,27 +242,26 @@ export const Canvas = (options: IuseCanvas) => {
       const positions: { x: number; y: number }[] = [];
       const positions2: { x: number; y: number }[] = [];
       const tfsc = JSON.parse(e.data);
-      if (Object.keys(tfsc).includes("rear_scan")) {
+      console.log(Object.keys(tfsc));
+      console.log(Object.keys(tfsc).some((r: any) => r === "rear_scan"));
+      if (Object.keys(tfsc).some((r: any) => r === "rear_scan")) {
+        console.log(tfsc.rear_scan);
         for (let i = 0; i < tfsc.rear_scan.length; i++) {
-          // console.log(tfsc.points[i].x);
-          // const gp = getPosition({
-          //   ranges: sc.ranges[i],
-          //   rangesIdx: i,
-          //   angleMin: sc.angle_min,
-          //   angleIncrement: sc.angle_increment,
-          // });
-
           positions.push({
             x: tfsc.rear_scan[i].x * 5,
             y: tfsc.rear_scan[i].y * 5,
-          }); // 스케일 조정
-
+          });
+        }
+      } else if (Object.keys(tfsc).some((r: any) => r === "front_scan")) {
+        console.log(tfsc.front_scan);
+        for (let o = 0; o < tfsc.front_scan.length; o++) {
           positions2.push({
-            x: tfsc.front_scan[i].x * 5,
-            y: tfsc.front_scan[i].y * 5,
-          }); // 스케일 조정
+            x: tfsc.front_scan[o].x * 5,
+            y: tfsc.front_scan[o].y * 5,
+          });
         }
       }
+
       // console.log(typeof tfsc.rear_scan);
 
       // 중복 점 제거
@@ -280,21 +281,6 @@ export const Canvas = (options: IuseCanvas) => {
           dotsRef.current.push(dot);
           canvasRef.current.add(dot);
         });
-
-        // positions2.forEach((pos) => {
-        //   const dot = new fabric.Circle({
-        //     left: pos.x,
-        //     top: pos.y,
-        //     radius: 0.8,
-        //     fill: "blue",
-        //     selectable: false,
-        //     objectCaching: false,
-        //     scaleX: 1,
-        //     scaleY: 1,
-        //   });
-        //   dotsRef.current.push(dot);
-        //   canvasRef.current.add(dot);
-        // });
       } else {
         // 기존 점 업데이트
         positions.forEach((pos, idx) => {
@@ -313,6 +299,39 @@ export const Canvas = (options: IuseCanvas) => {
             canvasRef.current.add(dot);
           }
         });
+        if (dotsRef2.current.length === 0) {
+          positions2.forEach((pos) => {
+            const dot = new fabric.Circle({
+              left: pos.x,
+              top: pos.y,
+              radius: 0.8,
+              fill: "blue",
+              selectable: false,
+              objectCaching: false,
+              scaleX: 1,
+              scaleY: 1,
+            });
+            dotsRef2.current.push(dot);
+            canvasRef.current.add(dot);
+          });
+        } else {
+          positions2.forEach((pos, idx) => {
+            if (idx < dotsRef2.current.length) {
+              dotsRef2.current[idx].set({ left: pos.x, top: pos.y });
+            } else {
+              const dot = new fabric.Circle({
+                left: pos.x,
+                top: pos.y,
+                radius: 0.8,
+                fill: "blue",
+                selectable: false,
+                objectCaching: false,
+              });
+              dotsRef2.current.push(dot);
+              canvasRef.current.add(dot);
+            }
+          });
+        }
       }
 
       // const tf = JSON.parse(e.data).tf;
@@ -530,10 +549,10 @@ export const Canvas = (options: IuseCanvas) => {
             canvasRef.current.grid.updateOfZoom(zoom);
           }}
         >
-          {/* <img src={center} height={20} width={20} /> */}
+          <img src={center} height={20} width={20} />
         </div>
         <div style={{ cursor: "pointer" }}>
-          {/* <img src={target} height={20} width={20} /> */}
+          <img src={target} height={20} width={20} />
         </div>
         <div
           style={{ cursor: "pointer" }}
@@ -552,7 +571,7 @@ export const Canvas = (options: IuseCanvas) => {
             canvasRef.current.grid.updateOfZoom(zoom);
           }}
         >
-          {/* <img src={zout} height={20} width={20} /> */}
+          <img src={zout} height={20} width={20} />
         </div>
         <div
           style={{ cursor: "pointer" }}
@@ -571,7 +590,7 @@ export const Canvas = (options: IuseCanvas) => {
             canvasRef.current.grid.updateOfZoom(zoom);
           }}
         >
-          {/* <img src={zin} height={20} width={20} /> */}
+          <img src={zin} height={20} width={20} />
         </div>
       </div>
     </div>
