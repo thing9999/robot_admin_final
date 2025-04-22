@@ -8,6 +8,8 @@ import {
   MenuFoldOutlined,
   MenuUnfoldOutlined,
   GlobalOutlined,
+  FireOutlined,
+  DeploymentUnitOutlined,
 } from "@ant-design/icons";
 import { Outlet, Link } from "react-router";
 import styled, { createGlobalStyle } from "styled-components";
@@ -61,13 +63,23 @@ const leftItems = [
     label: "MAPS",
     icon: <GlobalOutlined />,
   },
+  // {
+  //   key: "4",
+  //   label: "ROUTES",
+  //   icon: <FireOutlined />,
+  // },
+  // {
+  //   key: "5",
+  //   label: "NAVIGATION",
+  //   icon: <DeploymentUnitOutlined />,
+  // },
   {
-    key: "4",
+    key: "6",
     label: "DIAGNOSIS",
     icon: <BarChartOutlined />,
   },
   {
-    key: "5",
+    key: "7",
     label: "UPDATE SW",
     icon: <CloudOutlined />,
   },

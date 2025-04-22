@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import {
   Space,
   Card,
@@ -27,9 +27,27 @@ import {
   UpOutlined,
 } from "@ant-design/icons";
 import type { InputRef } from "antd";
+import {
+  ROBOT_TYPE_CIRCULAR,
+  ROBOT_TYPE_RECTANGULAR,
+  ROBOT_TYPE_LIST,
+} from "../../constants/configulation";
 
 import { MdHelp } from "react-icons/md";
 import styled from "styled-components";
+
+interface GeometryItem {
+  type: string;
+  centerX?: number;
+  centerY?: number;
+  radius?: number;
+  length?: number;
+  width?: number;
+}
+
+interface FormValues {
+  geometryItems: GeometryItem[];
+}
 
 const layout = {
   labelCol: { span: 5 },
@@ -38,6 +56,15 @@ const layout = {
 
 const onFinish = (values: any) => {
   console.log(values);
+};
+
+const onRemove = (fieldName: number) => {
+  // remove(fieldName);
+  // setCollapsedGeometry((prev) => {
+  //   const newState = { ...prev };
+  //   delete newState[fieldName];
+  //   return newState;
+  // });
 };
 
 const HorizonDiv = styled.div`
@@ -132,6 +159,20 @@ export default function Vehicle() {
     }));
   };
 
+  // form 초기값 설정
+  form.setFieldsValue({
+    geometryItems: [
+      {
+        type: ROBOT_TYPE_RECTANGULAR,
+        centerX: 0.0,
+        centerY: 0.0,
+        radius: 0.5,
+        length: 0.5,
+        width: 0.5,
+      },
+    ],
+  });
+
   return (
     <>
       {contextHolder}
@@ -143,144 +184,11 @@ export default function Vehicle() {
         <Form
           {...layout}
           form={form}
-          name="dynamic_form_complex"
+          name="vehicle_form_complex"
           onFinish={onFinish}
           autoComplete="off"
           initialValues={{ geometryItems: [{}] }} // 초기값
         >
-          {/* Vehicle Info 폼 제목 시작 */}
-          <div
-            style={{
-              padding: "5px 10px 5px 10px",
-              border: "solid 0px #1677FF",
-              background: "#1677FF",
-              borderRadius: "8px 8px 0px 0px",
-            }}
-          >
-            <span style={{ color: "#FFF" }}>Base Info. </span>
-            <Tooltip title="Vehicle Base Information">
-              <MdHelp
-                style={{
-                  fontSize: "20px",
-                  color: "#FFF",
-                  verticalAlign: "middle",
-                  paddingBottom: "2px",
-                }}
-              />
-            </Tooltip>
-          </div>
-          {/* Vehicle Info 폼 제목 종료 */}
-          {/* Vehicle Info 폼 시작 */}
-          <div>
-            <div
-              style={{
-                display: "flex",
-                rowGap: 16,
-                flexDirection: "column",
-              }}
-            >
-              <Card style={{ width: "100%" }} size="small">
-                <Form.Item label="Type" name="type">
-                  <HorizonDiv>
-                    <Select
-                      style={{ width: 300 }}
-                      placeholder="Vehicle Type"
-                      defaultValue="Lift"
-                      dropdownRender={(menu) => (
-                        <>
-                          {menu}
-                          <Divider style={{ margin: "8px 0" }} />
-                          <Space style={{ padding: "0 8px 4px" }}>
-                            <Input
-                              placeholder="Please enter item"
-                              ref={inputTypeRef}
-                              value={typeName}
-                              onChange={onTypeNameChange}
-                              onKeyDown={(e) => e.stopPropagation()}
-                            />
-                            <Button
-                              type="text"
-                              icon={<PlusOutlined />}
-                              onClick={addTypeItem}
-                            >
-                              Add Vehicle Type
-                            </Button>
-                          </Space>
-                        </>
-                      )}
-                      options={typeItems.map((item) => ({
-                        label: item,
-                        value: item,
-                      }))}
-                    />
-                    <Tooltip title="Vehicle Type">
-                      <MdHelp
-                        style={{
-                          fontSize: "20px",
-                          color: "#000",
-                          verticalAlign: "middle",
-                          paddingBottom: "2px",
-                        }}
-                      />
-                    </Tooltip>
-                    <Button size="small" style={{ marginLeft: "auto" }}>
-                      초기화
-                    </Button>
-                  </HorizonDiv>
-                </Form.Item>
-                <Form.Item label="Model" name="model">
-                  <HorizonDiv>
-                    <Select
-                      style={{ width: 300 }}
-                      placeholder="Vehicle Model Name"
-                      defaultValue="TN"
-                      dropdownRender={(menu) => (
-                        <>
-                          {menu}
-                          <Divider style={{ margin: "8px 0" }} />
-                          <Space style={{ padding: "0 8px 4px" }}>
-                            <Input
-                              placeholder="Please enter item"
-                              ref={inputModelRef}
-                              value={modelName}
-                              onChange={onModelNameChange}
-                              onKeyDown={(e) => e.stopPropagation()}
-                            />
-                            <Button
-                              type="text"
-                              icon={<PlusOutlined />}
-                              onClick={addModelItem}
-                            >
-                              Add Vehicle Model
-                            </Button>
-                          </Space>
-                        </>
-                      )}
-                      options={modelItems.map((item) => ({
-                        label: item,
-                        value: item,
-                      }))}
-                    />
-                    <Tooltip title="Vehicle Model Name">
-                      <MdHelp
-                        style={{
-                          fontSize: "20px",
-                          color: "#000",
-                          verticalAlign: "middle",
-                          paddingBottom: "2px",
-                        }}
-                      />
-                    </Tooltip>
-                    <Button size="small" style={{ marginLeft: "auto" }}>
-                      초기화
-                    </Button>
-                  </HorizonDiv>
-                </Form.Item>
-              </Card>
-            </div>
-          </div>
-          {/* Vehicle Info 폼 종료 */}
-
           {/* Gerometry 폼 제목 시작 */}
           <div
             style={{
@@ -288,7 +196,6 @@ export default function Vehicle() {
               border: "solid 0px #1677FF",
               background: "#1677FF",
               borderRadius: "8px 8px 0px 0px",
-              marginTop: "16px",
             }}
           >
             <span style={{ color: "#FFF" }}>GEOMETRYs </span>
@@ -327,7 +234,7 @@ export default function Vehicle() {
                     flexDirection: "column",
                   }}
                 >
-                  {fields.map((field) => (
+                  {fields.map((field, index) => (
                     <Card
                       style={{ width: "100%" }}
                       size="small"
@@ -339,7 +246,7 @@ export default function Vehicle() {
                             gap: "8px",
                           }}
                         >
-                          geometry_{field.name + 1}
+                          geometry{field.name + 1}
                           {collapsedGeometry[field.name] ? (
                             <DownOutlined
                               onClick={() => toggleGeometryCollapse(field.name)}
@@ -357,7 +264,14 @@ export default function Vehicle() {
                           title="삭제 하시겠습니까?"
                           okText="네"
                           cancelText="아니요"
-                          onConfirm={() => remove(field.name)}
+                          onConfirm={() => {
+                            remove(field.name);
+                            setCollapsedGeometry((prev) => {
+                              const newState = { ...prev };
+                              delete newState[field.name];
+                              return newState;
+                            });
+                          }}
                         >
                           <CloseOutlined />
                         </Popconfirm>
@@ -365,40 +279,31 @@ export default function Vehicle() {
                     >
                       {!collapsedGeometry[field.name] && (
                         <>
-                          <Form.Item label="Type" name={[field.name, "shape"]}>
+                          <Form.Item label="Type" name={[field.name, "type"]}>
                             <HorizonDiv>
                               <Select
                                 style={{ width: 300 }}
-                                placeholder="Vehicle Shape"
-                                defaultValue="원형"
-                                dropdownRender={(menu) => (
-                                  <>
-                                    {menu}
-                                    <Divider style={{ margin: "8px 0" }} />
-                                    <Space style={{ padding: "0 8px 4px" }}>
-                                      <Input
-                                        placeholder="Please enter item"
-                                        ref={inputShapeRef}
-                                        value={shapeName}
-                                        onChange={onModelShapeChange}
-                                        onKeyDown={(e) => e.stopPropagation()}
-                                      />
-                                      <Button
-                                        type="text"
-                                        icon={<PlusOutlined />}
-                                        onClick={addShapeItem}
-                                      >
-                                        Add Vehicle Shape
-                                      </Button>
-                                    </Space>
-                                  </>
-                                )}
-                                options={shapeItems.map((item) => ({
+                                placeholder="Robot Shape"
+                                defaultValue={ROBOT_TYPE_RECTANGULAR}
+                                options={ROBOT_TYPE_LIST.map((item) => ({
                                   label: item,
                                   value: item,
                                 }))}
+                                onChange={(value) => {
+                                  form.setFieldsValue({
+                                    geometryItems: {
+                                      [field.name]: {
+                                        type: value,
+                                      },
+                                    },
+                                  });
+                                  console.log(
+                                    "Form Values:",
+                                    form.getFieldsValue()
+                                  ); // 전체 폼 값
+                                }}
                               />
-                              <Tooltip title="Vehicle Model Shape">
+                              <Tooltip title="Robot Shape">
                                 <MdHelp
                                   style={{
                                     fontSize: "20px",
@@ -416,131 +321,201 @@ export default function Vehicle() {
                               </Button>
                             </HorizonDiv>
                           </Form.Item>
+
                           <Form.Item
-                            label="Footprint"
-                            name={[field.name, "footPrint"]}
+                            noStyle
+                            shouldUpdate={() => {
+                              // prevValues, curValues
+
+                              // console.log("prevValues ::: ", prevValues);
+                              // console.log("curValues ::: ", curValues);
+                              // console.log(
+                              //   "prevValues.geometryItems:",
+                              //   prevValues.geometryItems
+                              // );
+                              // console.log(
+                              //   "curValues.geometryItems:",
+                              //   curValues.geometryItems
+                              // );
+                              console.log("shouldUpdate ::: 실행");
+
+                              // const prevType =
+                              //   prevValues.geometryItems?.[field.name]?.type;
+                              // const curType =
+                              //   curValues.geometryItems?.[field.name]?.type;
+                              // return prevType !== curType;
+                              // return (
+                              //   prevValues.geometryItems !==
+                              //   curValues.geometryItems
+                              // );
+                              return true;
+                            }}
                           >
-                            <HorizonDiv>
-                              <Input
-                                style={{ width: "300px" }}
-                                value="[ [0.8, 0.45], [-0.8, 0.45], [-0.8, -0.45], [0.8, -0.45] ]"
-                              />
-                              <Tooltip title="FootPrint">
-                                <MdHelp
-                                  style={{
-                                    fontSize: "20px",
-                                    color: "#000",
-                                    verticalAlign: "middle",
-                                    paddingBottom: "2px",
-                                  }}
-                                />
-                              </Tooltip>
-                              <Button
-                                size="small"
-                                style={{ marginLeft: "auto" }}
-                              >
-                                초기화
-                              </Button>
-                            </HorizonDiv>
-                          </Form.Item>
-                          <Form.Item
-                            label="Center"
-                            name={[field.name, "center1"]}
-                          >
-                            <HorizonDiv>
-                              <InputNumber defaultValue="0.1" />
-                              <Tooltip title="Cener1">
-                                <MdHelp
-                                  style={{
-                                    fontSize: "20px",
-                                    color: "#000",
-                                    verticalAlign: "middle",
-                                    paddingBottom: "2px",
-                                  }}
-                                />
-                              </Tooltip>
-                              <Button
-                                size="small"
-                                style={{ marginLeft: "auto" }}
-                              >
-                                초기화
-                              </Button>
-                            </HorizonDiv>
-                          </Form.Item>
-                          <Form.Item label=" " name={[field.name, "center2"]}>
-                            <HorizonDiv>
-                              <InputNumber defaultValue="0.0" />
-                              <Tooltip title="Cener2">
-                                <MdHelp
-                                  style={{
-                                    fontSize: "20px",
-                                    color: "#000",
-                                    verticalAlign: "middle",
-                                    paddingBottom: "2px",
-                                  }}
-                                />
-                              </Tooltip>
-                              <Button
-                                size="small"
-                                style={{ marginLeft: "auto" }}
-                              >
-                                초기화
-                              </Button>
-                            </HorizonDiv>
-                          </Form.Item>
-                          <Form.Item
-                            label="Length"
-                            name={[field.name, "length"]}
-                          >
-                            <HorizonDiv>
-                              <InputNumber defaultValue="0.54" />
-                              <Tooltip title="Length">
-                                <MdHelp
-                                  style={{
-                                    fontSize: "20px",
-                                    color: "#000",
-                                    verticalAlign: "middle",
-                                    paddingBottom: "2px",
-                                  }}
-                                />
-                              </Tooltip>
-                              <Button
-                                size="small"
-                                style={{ marginLeft: "auto" }}
-                              >
-                                초기화
-                              </Button>
-                            </HorizonDiv>
-                          </Form.Item>
-                          <Form.Item label="Width" name={[field.name, "width"]}>
-                            <HorizonDiv>
-                              <InputNumber defaultValue="0.54" />
-                              <Tooltip title="Width">
-                                <MdHelp
-                                  style={{
-                                    fontSize: "20px",
-                                    color: "#000",
-                                    verticalAlign: "middle",
-                                    paddingBottom: "2px",
-                                  }}
-                                />
-                              </Tooltip>
-                              <Button
-                                size="small"
-                                style={{ marginLeft: "auto" }}
-                              >
-                                초기화
-                              </Button>
-                            </HorizonDiv>
+                            {({ getFieldValue }) => {
+                              const type =
+                                getFieldValue([
+                                  "geometryItems",
+                                  field.name,
+                                  "type",
+                                ]) || ROBOT_TYPE_RECTANGULAR;
+
+                              console.log("type ::::: ", type);
+
+                              return (
+                                <>
+                                  <Form.Item
+                                    label="Center.X"
+                                    name={[field.name, "centerX"]}
+                                  >
+                                    <HorizonDiv>
+                                      <InputNumber
+                                        step={0.1}
+                                        defaultValue="0.0"
+                                      />
+                                      <Tooltip title="Robot center x in meter">
+                                        <MdHelp
+                                          style={{
+                                            fontSize: "20px",
+                                            color: "#000",
+                                            verticalAlign: "middle",
+                                            paddingBottom: "2px",
+                                          }}
+                                        />
+                                      </Tooltip>
+                                      <Button
+                                        size="small"
+                                        style={{ marginLeft: "auto" }}
+                                      >
+                                        초기화
+                                      </Button>
+                                    </HorizonDiv>
+                                  </Form.Item>
+
+                                  <Form.Item
+                                    label="Center.Y"
+                                    name={[field.name, "centerY"]}
+                                  >
+                                    <HorizonDiv>
+                                      <InputNumber
+                                        step={0.1}
+                                        defaultValue="0.1"
+                                      />
+                                      <Tooltip title="Robot center y in meter">
+                                        <MdHelp
+                                          style={{
+                                            fontSize: "20px",
+                                            color: "#000",
+                                            verticalAlign: "middle",
+                                            paddingBottom: "2px",
+                                          }}
+                                        />
+                                      </Tooltip>
+                                      <Button
+                                        size="small"
+                                        style={{ marginLeft: "auto" }}
+                                      >
+                                        초기화
+                                      </Button>
+                                    </HorizonDiv>
+                                  </Form.Item>
+
+                                  {type == ROBOT_TYPE_CIRCULAR && (
+                                    <Form.Item
+                                      label="Radius"
+                                      name={[field.name, "radius"]}
+                                    >
+                                      <HorizonDiv>
+                                        <InputNumber
+                                          step={0.1}
+                                          defaultValue="0.5"
+                                        />
+                                        <Tooltip title="Robot radius in meter">
+                                          <MdHelp
+                                            style={{
+                                              fontSize: "20px",
+                                              color: "#000",
+                                              verticalAlign: "middle",
+                                              paddingBottom: "2px",
+                                            }}
+                                          />
+                                        </Tooltip>
+                                        <Button
+                                          size="small"
+                                          style={{ marginLeft: "auto" }}
+                                        >
+                                          초기화
+                                        </Button>
+                                      </HorizonDiv>
+                                    </Form.Item>
+                                  )}
+
+                                  {type == ROBOT_TYPE_RECTANGULAR && (
+                                    <>
+                                      <Form.Item
+                                        label="Length"
+                                        name={[field.name, "length"]}
+                                      >
+                                        <HorizonDiv>
+                                          <InputNumber
+                                            step={0.1}
+                                            defaultValue="0.5"
+                                          />
+                                          <Tooltip title="Robot length y in meter">
+                                            <MdHelp
+                                              style={{
+                                                fontSize: "20px",
+                                                color: "#000",
+                                                verticalAlign: "middle",
+                                                paddingBottom: "2px",
+                                              }}
+                                            />
+                                          </Tooltip>
+                                          <Button
+                                            size="small"
+                                            style={{ marginLeft: "auto" }}
+                                          >
+                                            초기화
+                                          </Button>
+                                        </HorizonDiv>
+                                      </Form.Item>
+
+                                      <Form.Item
+                                        label="Width"
+                                        name={[field.name, "width"]}
+                                      >
+                                        <HorizonDiv>
+                                          <InputNumber
+                                            step={0.1}
+                                            defaultValue="0.5"
+                                          />
+                                          <Tooltip title="Robot width y">
+                                            <MdHelp
+                                              style={{
+                                                fontSize: "20px",
+                                                color: "#000",
+                                                verticalAlign: "middle",
+                                                paddingBottom: "2px",
+                                              }}
+                                            />
+                                          </Tooltip>
+                                          <Button
+                                            size="small"
+                                            style={{ marginLeft: "auto" }}
+                                          >
+                                            초기화
+                                          </Button>
+                                        </HorizonDiv>
+                                      </Form.Item>
+                                    </>
+                                  )}
+                                </>
+                              );
+                            }}
                           </Form.Item>
                         </>
                       )}
                     </Card>
                   ))}
-
-                  {/* <Button type="dashed" onClick={() => add()} block>
-                      + Add Item
-                    </Button> */}
                 </div>
               )}
             </Form.List>

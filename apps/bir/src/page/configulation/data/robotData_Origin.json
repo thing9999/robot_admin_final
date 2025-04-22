@@ -13,7 +13,7 @@
           "x": 0.10000000149011612,
           "y": 0.0
         },
-        "radius": 0.30000001192092896,
+        "radius": 1.60000001192092896,
         "type": "circular"
       },
       "geometry2": {
@@ -21,9 +21,9 @@
           "x": 0.10000000149011612,
           "y": 0.0
         },
-        "length": 0.5400000214576721,
+        "length": 2.0000000214576721,
         "type": "rectangular",
-        "width": 0.5400000214576721
+        "width": 1.800000214576721
       },
       "geometry3": {
         "center": {
@@ -106,6 +106,84 @@
       },
       "topic_name": "rear_scan",
       "type": "tim771s"
+    },
+    "wheel1": {
+      "frame_id": "front_right",
+      "ip_address": "192.168.0.102",
+      "pose": {
+        "pitch": 0.0,
+        "roll": 0.0,
+        "x": 0.5600000023841858,
+        "y": 0.0,
+        "yaw": 0.0,
+        "z": 0.23999999463558197
+      },
+      "topic_name": "front_right"
+    },
+    "wheel2": {
+      "frame_id": "front_left",
+      "ip_address": "192.168.0.102",
+      "pose": {
+        "pitch": 0.0,
+        "roll": 0.0,
+        "x": 0.5600000023841858,
+        "y": 0.0,
+        "yaw": 0.0,
+        "z": 0.23999999463558197
+      },
+      "topic_name": "front_left"
+    },
+    "wheel3": {
+      "frame_id": "middle_right",
+      "ip_address": "192.168.0.102",
+      "pose": {
+        "pitch": 0.0,
+        "roll": 0.0,
+        "x": 0.5600000023841858,
+        "y": 0.0,
+        "yaw": 0.0,
+        "z": 0.23999999463558197
+      },
+      "topic_name": "middle_right"
+    },
+    "wheel4": {
+      "frame_id": "middle_left",
+      "ip_address": "192.168.0.102",
+      "pose": {
+        "pitch": 0.0,
+        "roll": 0.0,
+        "x": 0.5600000023841858,
+        "y": 0.0,
+        "yaw": 0.0,
+        "z": 0.23999999463558197
+      },
+      "topic_name": "middle_left"
+    },
+    "wheel5": {
+      "frame_id": "rear_right",
+      "ip_address": "192.168.0.102",
+      "pose": {
+        "pitch": 0.0,
+        "roll": 0.0,
+        "x": 0.5600000023841858,
+        "y": 0.0,
+        "yaw": 0.0,
+        "z": 0.23999999463558197
+      },
+      "topic_name": "rear_right"
+    },
+    "wheel6": {
+      "frame_id": "rear_left",
+      "ip_address": "192.168.0.102",
+      "pose": {
+        "pitch": 0.0,
+        "roll": 0.0,
+        "x": 0.5600000023841858,
+        "y": 0.0,
+        "yaw": 0.0,
+        "z": 0.23999999463558197
+      },
+      "topic_name": "rear_left"
     },
     "status": {
       "camera": {

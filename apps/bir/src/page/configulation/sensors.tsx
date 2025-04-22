@@ -29,17 +29,13 @@ import styled from "styled-components";
 // import robotData from "./data/robotData.json";
 import robotData from "./data/robotData_Origin.json";
 import { Sensors as SensorData, Lidar, Camera } from "./model/robotData";
-import { to2Fix } from "../../util/common";
+import { to2Fix } from "../../utils/common";
 import { savedRobotStatus } from "../../reducer/configReducer";
 import { savedModuleStatus } from "../../reducer/moduleReducer";
 
 const layout = {
   labelCol: { span: 5 },
   wrapperCol: { span: 20 },
-};
-
-const onFinish = (values: any) => {
-  // console.log("Form values on finish:", values);
 };
 
 const HorizonDiv = styled.div`
@@ -52,13 +48,17 @@ const HorizonDiv = styled.div`
 
 let index = 0;
 
-export default function Sensors() {
+export default function Sensors(activeTab: any) {
   const dispatch = useDispatch();
   const [messageApi, contextHolder] = message.useMessage();
   const [form] = Form.useForm();
   const [items, setItems] = useState(["nanoScan3", "tim771s", "etc ..."]);
   const [name, setName] = useState("");
   const inputRef = useRef<InputRef>(null);
+
+  const onFinish = (values: any) => {
+    // console.log("Form values on finish:", values);
+  };
 
   const [collapsedLidar, setCollapsedLidar] = useState<{
     [key: number]: boolean;
@@ -117,31 +117,40 @@ export default function Sensors() {
 
   // InputNumber 값 변경 시 Form 상태 업데이트
   const handleInputNumberChange = (
+    module: string,
     fieldName: string,
     index: number,
     value: number | null
   ) => {
     // console.log("handleInputNumberChange 실행");
     const fieldPath = ["lidarItems", index, fieldName]; // 예: ["lidarItems", 0, "poseX"]
-    form.setFieldsValue({
-      lidarItems: {
-        [index]: {
-          [fieldName]: value,
+    if (module === "lidar") {
+      form.setFieldsValue({
+        lidarItems: {
+          [index]: {
+            [fieldName]: value,
+          },
         },
-      },
-    });
+      });
+    } else if (module === "camera") {
+      form.setFieldsValue({
+        cameraItems: {
+          [index]: {
+            [fieldName]: value,
+          },
+        },
+      });
+    }
+
     onFormChange(); // 수동 호출 (선택적)
   };
 
   const sensorModuleFocus = (tab: string, module: string, index: number) => {
-    // console.log("sensorModuleFocus ::: 실행");
-
     const focusInfo = {
       tab,
       module,
       index,
     };
-    // console.log("sensorModuleFocus.focusInfo ::: ", focusInfo);
     // robot status 데이터를 store에 전달
     dispatch(savedModuleStatus(focusInfo));
   };
@@ -390,28 +399,28 @@ export default function Sensors() {
                                     });
                                     onFormChange();
                                   }}
-                                  dropdownRender={(menu) => (
-                                    <>
-                                      {menu}
-                                      <Divider style={{ margin: "8px 0" }} />
-                                      <Space style={{ padding: "0 8px 4px" }}>
-                                        <Input
-                                          placeholder="Please enter item"
-                                          ref={inputRef}
-                                          value={name}
-                                          onChange={onNameChange}
-                                          onKeyDown={(e) => e.stopPropagation()}
-                                        />
-                                        <Button
-                                          type="text"
-                                          icon={<PlusOutlined />}
-                                          onClick={addItem}
-                                        >
-                                          Add LiDAR Type
-                                        </Button>
-                                      </Space>
-                                    </>
-                                  )}
+                                  // dropdownRender={(menu) => (
+                                  //   <>
+                                  //     {menu}
+                                  //     <Divider style={{ margin: "8px 0" }} />
+                                  //     <Space style={{ padding: "0 8px 4px" }}>
+                                  //       <Input
+                                  //         placeholder="Please enter item"
+                                  //         ref={inputRef}
+                                  //         value={name}
+                                  //         onChange={onNameChange}
+                                  //         onKeyDown={(e) => e.stopPropagation()}
+                                  //       />
+                                  //       <Button
+                                  //         type="text"
+                                  //         icon={<PlusOutlined />}
+                                  //         onClick={addItem}
+                                  //       >
+                                  //         Add LiDAR Type
+                                  //       </Button>
+                                  //     </Space>
+                                  //   </>
+                                  // )}
                                 />
                                 <Tooltip title="LiDAR Type">
                                   <MdHelp
@@ -535,6 +544,7 @@ export default function Sensors() {
                                   )}
                                   onChange={(value: any) =>
                                     handleInputNumberChange(
+                                      "lidar",
                                       "poseX",
                                       field.name,
                                       value
@@ -566,6 +576,7 @@ export default function Sensors() {
                                   defaultValue={to2Fix(lidarList[index].pose.y)}
                                   onChange={(value: any) =>
                                     handleInputNumberChange(
+                                      "lidar",
                                       "poseY",
                                       field.name,
                                       value
@@ -633,6 +644,7 @@ export default function Sensors() {
                                   )}
                                   onChange={(value: any) =>
                                     handleInputNumberChange(
+                                      "lidar",
                                       "poseYaw",
                                       field.name,
                                       value
@@ -669,6 +681,7 @@ export default function Sensors() {
                                   )}
                                   onChange={(value: any) =>
                                     handleInputNumberChange(
+                                      "lidar",
                                       "posePitch",
                                       field.name,
                                       value
@@ -954,6 +967,7 @@ export default function Sensors() {
                                   )}
                                   onChange={(value: any) =>
                                     handleInputNumberChange(
+                                      "camera",
                                       "poseX",
                                       field.name,
                                       value
@@ -987,6 +1001,7 @@ export default function Sensors() {
                                   )}
                                   onChange={(value: any) =>
                                     handleInputNumberChange(
+                                      "camera",
                                       "poseY",
                                       field.name,
                                       value
@@ -1020,6 +1035,7 @@ export default function Sensors() {
                                   )}
                                   onChange={(value: any) =>
                                     handleInputNumberChange(
+                                      "camera",
                                       "poseZ",
                                       field.name,
                                       value
@@ -1056,6 +1072,7 @@ export default function Sensors() {
                                   )}
                                   onChange={(value: any) =>
                                     handleInputNumberChange(
+                                      "camera",
                                       "poseYaw",
                                       field.name,
                                       value
@@ -1092,6 +1109,7 @@ export default function Sensors() {
                                   )}
                                   onChange={(value: any) =>
                                     handleInputNumberChange(
+                                      "camera",
                                       "posePitch",
                                       field.name,
                                       value
@@ -1128,6 +1146,7 @@ export default function Sensors() {
                                   )}
                                   onChange={(value: any) =>
                                     handleInputNumberChange(
+                                      "camera",
                                       "poseRoll",
                                       field.name,
                                       value
