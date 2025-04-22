@@ -18,6 +18,85 @@ interface IuseCanvas {
 const ZOOM_MIN = 0.05;
 const ZOOM_MAX = 50;
 
+// 상수 정의
+const MAX_POINTS = 1000;
+const BATCH_SIZE = 100;
+
+// Point Pool 클래스 정의
+class PointPool {
+  private pool: fabric.Circle[] = [];
+  private active: fabric.Circle[] = [];
+
+  constructor(initialSize: number, canvas: fabric.Canvas) {
+    for (let i = 0; i < initialSize; i++) {
+      const dot = new fabric.Circle({
+        radius: 0.8,
+        selectable: false,
+        objectCaching: false,
+        originX: "center",
+        originY: "center",
+        visible: false,
+      });
+      canvas.add(dot);
+      this.pool.push(dot);
+    }
+  }
+
+  acquire(x: number, y: number, color: string, zoom: number) {
+    let dot = this.pool.pop();
+    if (!dot) {
+      dot = new fabric.Circle({
+        radius: 0.8,
+        selectable: false,
+        objectCaching: false,
+        originX: "center",
+        originY: "center",
+      });
+    }
+
+    dot.set({
+      left: x,
+      top: y,
+      fill: color,
+      radius: 0.8 / zoom,
+      visible: true,
+    });
+
+    this.active.push(dot);
+    return dot;
+  }
+
+  release(dot: fabric.Circle) {
+    const index = this.active.indexOf(dot);
+    if (index > -1) {
+      this.active.splice(index, 1);
+      dot.set({ visible: false });
+      this.pool.push(dot);
+    }
+  }
+
+  releaseAll() {
+    this.active.forEach((dot) => {
+      dot.set({ visible: false });
+      this.pool.push(dot);
+    });
+    this.active = [];
+  }
+}
+
+// 디바운스 함수
+const debounce = (func: Function, wait: number) => {
+  let timeout: NodeJS.Timeout;
+  return function executedFunction(...args: any[]) {
+    const later = () => {
+      clearTimeout(timeout);
+      func(...args);
+    };
+    clearTimeout(timeout);
+    timeout = setTimeout(later, wait);
+  };
+};
+
 export const Canvas = (options: IuseCanvas) => {
   const canvasRef = useRef<any>(null);
   const outterRef = useRef<any>(null);
@@ -31,8 +110,215 @@ export const Canvas = (options: IuseCanvas) => {
 
   const dotsRef = useRef<fabric.Circle[]>([]);
   const dotsRef2 = useRef<fabric.Circle[]>([]);
+  const dotsRef3 = useRef<fabric.Circle[]>([]);
 
   const [zoom, setZoom] = useState();
+
+  // WebSocket 메시지 핸들러 내부 수정
+  useEffect(() => {
+    const ws = new WebSocket("ws://localhost:8001/ws");
+    ws.onopen = () => {
+      console.log("WebSocket connection opened");
+      ws.send(
+        JSON.stringify({ event: "events", data: "Hello from the client!" })
+      );
+    };
+    ws.onmessage = (e: any) => {
+      const tfsc = JSON.parse(e.data);
+      const currentZoom = canvasRef.current.getZoom();
+
+      const positions: { x: number; y: number }[] = [];
+      const positions2: { x: number; y: number }[] = [];
+      const positions3: { x: number; y: number }[] = [];
+
+      if (Object.keys(tfsc).some((r: any) => r === "rear_scan")) {
+        for (let i = 0; i < tfsc.rear_scan.length; i++) {
+          positions.push({
+            x: tfsc.rear_scan[i].x,
+            y: -tfsc.rear_scan[i].y,
+          });
+        }
+      } else if (Object.keys(tfsc).some((r: any) => r === "front_scan")) {
+        for (let o = 0; o < tfsc.front_scan.length; o++) {
+          positions2.push({
+            x: tfsc.front_scan[o].x,
+            y: -tfsc.front_scan[o].y,
+          });
+        }
+      } else if (Object.keys(tfsc).some((r: any) => r === "robot")) {
+        let gridCenter: any;
+        if (!gridCenter) {
+          gridCenter = new fabric.Circle({
+            left: tfsc.robot.x,
+            top: tfsc.robot.y,
+            fill: "#b3413c",
+            radius: 0.6,
+            scaleX: 1,
+            scaleY: 1,
+            originX: "center",
+            originY: "center",
+            objectCaching: false,
+            selectable: false,
+            hasControls: false,
+          });
+          canvasRef.current.add(gridCenter);
+        } else {
+          gridCenter.set({
+            left: tfsc.robot.x,
+            top: tfsc.robot.y,
+          });
+          canvasRef.current.set(gridCenter);
+        }
+      } else if (Object.keys(tfsc).some((r: any) => r === "submap")) {
+        const origin = {
+          x: tfsc.submap.origin[0].x || 0,
+          y: tfsc.submap.origin[0].y || 0,
+          yaw: tfsc.submap.origin[0].yaw * (Math.PI / 180),
+        };
+
+        for (let s = 0; s < tfsc.submap.points.length; s++) {
+          const transformedPoint = transformPoint(
+            {
+              x: tfsc.submap.points[s].x,
+              y: tfsc.submap.points[s].y,
+            },
+            origin
+          );
+
+          positions3.push({
+            x: transformedPoint.x,
+            y: -transformedPoint.y,
+          });
+        }
+      }
+
+      // 점 생성/업데이트 로직
+      if (dotsRef.current.length === 0) {
+        positions.forEach((pos) => {
+          const dot = new fabric.Circle({
+            left: pos.x,
+            top: pos.y,
+            radius: 0.8 / currentZoom,
+            fill: "red",
+            selectable: false,
+            objectCaching: false,
+            originX: "center",
+            originY: "center",
+          });
+          dotsRef.current.push(dot);
+          canvasRef.current.add(dot);
+        });
+      } else {
+        positions.forEach((pos, idx) => {
+          if (idx < dotsRef.current.length) {
+            dotsRef.current[idx].set({
+              left: pos.x,
+              top: pos.y,
+              radius: 0.8 / currentZoom,
+            });
+          } else {
+            const dot = new fabric.Circle({
+              left: pos.x,
+              top: pos.y,
+              radius: 0.8 / currentZoom,
+              fill: "red",
+              selectable: false,
+              objectCaching: false,
+              originX: "center",
+              originY: "center",
+            });
+            dotsRef.current.push(dot);
+            canvasRef.current.add(dot);
+          }
+        });
+      }
+
+      if (dotsRef2.current.length === 0) {
+        positions2.forEach((pos) => {
+          const dot = new fabric.Circle({
+            left: pos.x,
+            top: pos.y,
+            radius: 0.8 / currentZoom,
+            fill: "blue",
+            selectable: false,
+            objectCaching: false,
+            originX: "center",
+            originY: "center",
+          });
+          dotsRef2.current.push(dot);
+          canvasRef.current.add(dot);
+        });
+      } else {
+        positions2.forEach((pos, idx) => {
+          if (idx < dotsRef2.current.length) {
+            dotsRef2.current[idx].set({
+              left: pos.x,
+              top: pos.y,
+              radius: 0.8 / currentZoom,
+            });
+          } else {
+            const dot = new fabric.Circle({
+              left: pos.x,
+              top: pos.y,
+              radius: 0.8 / currentZoom,
+              fill: "blue",
+              selectable: false,
+              objectCaching: false,
+              originX: "center",
+              originY: "center",
+            });
+            dotsRef2.current.push(dot);
+            canvasRef.current.add(dot);
+          }
+        });
+      }
+
+      if (dotsRef3.current.length === 0) {
+        positions3.forEach((pos) => {
+          const dot = new fabric.Circle({
+            left: pos.x,
+            top: pos.y,
+            radius: 0.8 / currentZoom,
+            fill: "green",
+            selectable: false,
+            objectCaching: false,
+            originX: "center",
+            originY: "center",
+          });
+          dotsRef3.current.push(dot);
+          canvasRef.current.add(dot);
+        });
+      } else {
+        positions3.forEach((pos, idx) => {
+          if (idx < dotsRef3.current.length) {
+            dotsRef3.current[idx].set({
+              left: pos.x,
+              top: pos.y,
+              radius: 0.8 / currentZoom,
+            });
+          } else {
+            const dot = new fabric.Circle({
+              left: pos.x,
+              top: pos.y,
+              radius: 0.8 / currentZoom,
+              fill: "green",
+              selectable: false,
+              objectCaching: false,
+              originX: "center",
+              originY: "center",
+            });
+            dotsRef3.current.push(dot);
+            canvasRef.current.add(dot);
+          }
+        });
+      }
+
+      canvasRef.current.requestRenderAll();
+    };
+
+    return () => ws.close();
+  }, []);
+
   const handleResize = () => {
     canvasRef.current.setHeight(outterRef.current?.clientHeight);
     canvasRef.current.setWidth(outterRef.current?.clientWidth);
@@ -60,7 +346,7 @@ export const Canvas = (options: IuseCanvas) => {
         selectable: false,
       },
     };
-
+    let center_dot = false;
     const createGrid = (options: any, canvas: any) => {
       const lines: any = [];
       const gridNumberX: any = [];
@@ -192,8 +478,39 @@ export const Canvas = (options: IuseCanvas) => {
       zoom *= 1.005 ** deltaY;
       if (zoom > ZOOM_MAX) zoom = ZOOM_MAX;
       if (zoom < ZOOM_MIN) zoom = ZOOM_MIN;
+
+      // 모든 점들의 크기 업데이트
+      const updateDots = (dots: fabric.Circle[]) => {
+        dots.forEach((dot) => {
+          if (dot) {
+            dot.set({
+              radius: 0.8 / zoom,
+              scaleX: 1,
+              scaleY: 1,
+            });
+            dot.setCoords();
+          }
+        });
+      };
+
+      // 각 dotsRef 업데이트
+      updateDots(dotsRef.current);
+      updateDots(dotsRef2.current);
+      updateDots(dotsRef3.current);
+
       canvasRef.current.zoomToPoint({ x: offsetX, y: offsetY }, zoom);
       canvasRef.current.grid.updateOfZoom(zoom);
+
+      // 모든 점들을 앞으로 가져오기
+      [...dotsRef.current, ...dotsRef2.current, ...dotsRef3.current].forEach(
+        (dot) => {
+          if (dot) {
+            dot.moveTo(999); // 높은 zIndex 값으로 이동
+          }
+        }
+      );
+
+      canvasRef.current.requestRenderAll();
     });
 
     canvasRef.current.on("mouse:down", (opt: any) => {
@@ -228,157 +545,32 @@ export const Canvas = (options: IuseCanvas) => {
     return () => canvasRef.current.dispose();
   }, []);
 
-  useEffect(() => {
-    const ws = new WebSocket("ws://localhost:8001/ws");
-    ws.onopen = () => {
-      console.log("WebSocket connection opened");
-      ws.send(
-        JSON.stringify({ event: "events", data: "Hello from the client!" })
-      );
+  // 좌표 변환 함수 추가
+  const transformPoint = (
+    point: { x: number; y: number },
+    origin: { x: number; y: number; yaw: number }
+  ) => {
+    // 원점으로 이동
+    const dx = point.x;
+    // - origin.x;
+    const dy = point.y;
+    // - origin.y;
+
+    // yaw 각도로 회전 변환 (라디안 변환)
+    const cosTheta = Math.cos(origin.yaw);
+    const sinTheta = Math.sin(origin.yaw);
+
+    return {
+      x:
+        Math.cos(origin.yaw) * point.x -
+        Math.sin(origin.yaw) * point.y +
+        origin.x,
+      y:
+        Math.sin(origin.yaw) * point.x +
+        Math.cos(origin.yaw) * point.y +
+        origin.y,
     };
-    ws.onmessage = (e: any) => {
-      // const sc = JSON.parse(e.data).scan;
-      // const originData = JSON.parse(e);
-      const positions: { x: number; y: number }[] = [];
-      const positions2: { x: number; y: number }[] = [];
-      const tfsc = JSON.parse(e.data);
-      console.log(Object.keys(tfsc));
-      console.log(Object.keys(tfsc).some((r: any) => r === "rear_scan"));
-      if (Object.keys(tfsc).some((r: any) => r === "rear_scan")) {
-        console.log(tfsc.rear_scan);
-        for (let i = 0; i < tfsc.rear_scan.length; i++) {
-          positions.push({
-            x: tfsc.rear_scan[i].x * 5,
-            y: tfsc.rear_scan[i].y * 5,
-          });
-        }
-      } else if (Object.keys(tfsc).some((r: any) => r === "front_scan")) {
-        console.log(tfsc.front_scan);
-        for (let o = 0; o < tfsc.front_scan.length; o++) {
-          positions2.push({
-            x: tfsc.front_scan[o].x * 5,
-            y: tfsc.front_scan[o].y * 5,
-          });
-        }
-      }
-
-      // console.log(typeof tfsc.rear_scan);
-
-      // 중복 점 제거
-      if (dotsRef.current.length === 0) {
-        // 초기 점 생성
-        positions.forEach((pos) => {
-          const dot = new fabric.Circle({
-            left: pos.x,
-            top: pos.y,
-            radius: 0.8,
-            fill: "red",
-            selectable: false,
-            objectCaching: false,
-            scaleX: 1,
-            scaleY: 1,
-          });
-          dotsRef.current.push(dot);
-          canvasRef.current.add(dot);
-        });
-      } else {
-        // 기존 점 업데이트
-        positions.forEach((pos, idx) => {
-          if (idx < dotsRef.current.length) {
-            dotsRef.current[idx].set({ left: pos.x, top: pos.y });
-          } else {
-            const dot = new fabric.Circle({
-              left: pos.x,
-              top: pos.y,
-              radius: 0.8,
-              fill: "red",
-              selectable: false,
-              objectCaching: false,
-            });
-            dotsRef.current.push(dot);
-            canvasRef.current.add(dot);
-          }
-        });
-        if (dotsRef2.current.length === 0) {
-          positions2.forEach((pos) => {
-            const dot = new fabric.Circle({
-              left: pos.x,
-              top: pos.y,
-              radius: 0.8,
-              fill: "blue",
-              selectable: false,
-              objectCaching: false,
-              scaleX: 1,
-              scaleY: 1,
-            });
-            dotsRef2.current.push(dot);
-            canvasRef.current.add(dot);
-          });
-        } else {
-          positions2.forEach((pos, idx) => {
-            if (idx < dotsRef2.current.length) {
-              dotsRef2.current[idx].set({ left: pos.x, top: pos.y });
-            } else {
-              const dot = new fabric.Circle({
-                left: pos.x,
-                top: pos.y,
-                radius: 0.8,
-                fill: "blue",
-                selectable: false,
-                objectCaching: false,
-              });
-              dotsRef2.current.push(dot);
-              canvasRef.current.add(dot);
-            }
-          });
-        }
-      }
-
-      // const tf = JSON.parse(e.data).tf;
-
-      // // if (center_point === false) {
-
-      // const gridCenter = new fabric.Circle({
-      //   left: tf.transforms[0].translation.x * 5,
-      //   top: tf.transforms[0].translation.y * 5,
-      //   fill: "blue",
-      //   radius: 3,
-      //   originX: "center",
-      //   originY: "center",
-      //   objectCaching: false,
-      //   selectable: false,
-      //   hasControls: false,
-      // });
-
-      // canvasRef.current.add(gridCenter);
-      // }
-      // else {
-      //   gridCenter.set({
-      //     left: tf.transforms[0].translation.x * 5,
-      //     top: tf.transforms[0].translation.y * 5,
-      //   });
-      //   canvasRef.current.add(gridCenter);
-      // }
-
-      // if (sc.type === "tf_static") {
-      //   // data.transforms.forEach((t) => {
-      //   //   tfStaticTransforms[`${t.frame_id}:${t.child_frame_id}`] = t;
-      //   //   if (t.child_frame_id === "laser_frame") {
-      //   //     const px = canvas.width / 2 + t.translation.x * scale;
-      //   //     const py = canvas.height / 2 - t.translation.y * scale;
-      //   //     ctx.fillStyle = "red";
-      //   //     ctx.beginPath();
-      //   //     ctx.arc(px, py, 5, 0, Math.PI * 2);
-      //   //     ctx.fill();
-      //   //   }
-      //   // });
-      // }
-
-      canvasRef.current.requestRenderAll();
-    };
-
-    return () => ws.close();
-  }, []);
+  };
 
   useLayoutEffect(() => {
     handleResize();

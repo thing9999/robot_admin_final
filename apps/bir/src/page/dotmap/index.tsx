@@ -10,7 +10,7 @@ export const DotMap = () => {
     angleMin: scan.angle_min,
     angleIncrement: scan.angle_increment,
   };
-  // useEffect(() => {}, []);
+
   return (
     <Canvas {...{ canvasId: "test", size: { width: 1400, height: 900 } }} />
   );
