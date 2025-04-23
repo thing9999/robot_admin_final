@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useCallback } from "react";
 import * as fabric from "fabric";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { getPosition } from "@common/calc";
@@ -6,6 +6,8 @@ import center from "./center.png";
 import target from "./target.png";
 import zin from "./zin.png";
 import zout from "./zout.png";
+import { Stage, Container, Graphics, Sprite } from "@pixi/react";
+import * as PIXI from "pixi.js";
 
 interface IuseCanvas {
   canvasId: string;
@@ -15,87 +17,15 @@ interface IuseCanvas {
   };
 }
 
+interface Point {
+  x: number;
+  y: number;
+}
+
 const ZOOM_MIN = 0.05;
 const ZOOM_MAX = 50;
 
 // 상수 정의
-const MAX_POINTS = 1000;
-const BATCH_SIZE = 100;
-
-// Point Pool 클래스 정의
-class PointPool {
-  private pool: fabric.Circle[] = [];
-  private active: fabric.Circle[] = [];
-
-  constructor(initialSize: number, canvas: fabric.Canvas) {
-    for (let i = 0; i < initialSize; i++) {
-      const dot = new fabric.Circle({
-        radius: 0.8,
-        selectable: false,
-        objectCaching: false,
-        originX: "center",
-        originY: "center",
-        visible: false,
-      });
-      canvas.add(dot);
-      this.pool.push(dot);
-    }
-  }
-
-  acquire(x: number, y: number, color: string, zoom: number) {
-    let dot = this.pool.pop();
-    if (!dot) {
-      dot = new fabric.Circle({
-        radius: 0.8,
-        selectable: false,
-        objectCaching: false,
-        originX: "center",
-        originY: "center",
-      });
-    }
-
-    dot.set({
-      left: x,
-      top: y,
-      fill: color,
-      radius: 0.8 / zoom,
-      visible: true,
-    });
-
-    this.active.push(dot);
-    return dot;
-  }
-
-  release(dot: fabric.Circle) {
-    const index = this.active.indexOf(dot);
-    if (index > -1) {
-      this.active.splice(index, 1);
-      dot.set({ visible: false });
-      this.pool.push(dot);
-    }
-  }
-
-  releaseAll() {
-    this.active.forEach((dot) => {
-      dot.set({ visible: false });
-      this.pool.push(dot);
-    });
-    this.active = [];
-  }
-}
-
-// 디바운스 함수
-const debounce = (func: Function, wait: number) => {
-  let timeout: NodeJS.Timeout;
-  return function executedFunction(...args: any[]) {
-    const later = () => {
-      clearTimeout(timeout);
-      func(...args);
-    };
-    clearTimeout(timeout);
-    timeout = setTimeout(later, wait);
-  };
-};
 
 export const Canvas = (options: IuseCanvas) => {
   const canvasRef = useRef<any>(null);
@@ -113,6 +43,30 @@ export const Canvas = (options: IuseCanvas) => {
   const dotsRef3 = useRef<fabric.Circle[]>([]);
 
   const [zoom, setZoom] = useState();
+
+  //point container
+
+  // ParticleContainer 렌더링
+  const width = 800;
+  const height = 600;
+
+  const points: Point[] = Array.from({ length: 20000 }, () => ({
+    x: Math.random() * width,
+    y: Math.random() * height,
+  }));
+
+  const drawPoints = useCallback(
+    (g: PIXI.Graphics) => {
+      g.clear();
+      g.beginFill(0x000000);
+      points.forEach((point) => {
+        g.drawCircle(point.x, point.y, 2);
+      });
+      g.endFill();
+    },
+    [points]
+  );
+  //point container end
 
   // WebSocket 메시지 핸들러 내부 수정
   useEffect(() => {
@@ -150,7 +104,7 @@ export const Canvas = (options: IuseCanvas) => {
         if (!gridCenter) {
           gridCenter = new fabric.Circle({
             left: tfsc.robot.x,
-            top: tfsc.robot.y,
+            top: -tfsc.robot.y,
             fill: "#b3413c",
             radius: 0.6,
             scaleX: 1,
@@ -165,7 +119,7 @@ export const Canvas = (options: IuseCanvas) => {
         } else {
           gridCenter.set({
             left: tfsc.robot.x,
-            top: tfsc.robot.y,
+            top: -tfsc.robot.y,
           });
           canvasRef.current.set(gridCenter);
         }
@@ -710,7 +664,13 @@ export const Canvas = (options: IuseCanvas) => {
         Localization Outputs error message: - Map Matching: - Pose: (-, -) m;
         - °
       </div>
-
+      <Stage
+        width={width}
+        height={height}
+        options={{ backgroundColor: 0xffffff }}
+      >
+        <Graphics draw={drawPoints} />
+      </Stage>
       <canvas id="live" ref={canvasRef} style={{ boxSizing: "content-box" }} />
       <div
         style={{
