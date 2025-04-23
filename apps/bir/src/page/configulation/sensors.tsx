@@ -48,7 +48,7 @@ const HorizonDiv = styled.div`
 
 let index = 0;
 
-export default function Sensors(activeTab: any) {
+export default function Sensors() {
   const dispatch = useDispatch();
   const [messageApi, contextHolder] = message.useMessage();
   const [form] = Form.useForm();
@@ -98,7 +98,7 @@ export default function Sensors(activeTab: any) {
   const [cameraList, setCameraList] = useState<Camera[]>([]);
 
   const onFormChange = () => {
-    console.log("onFormChange 실행");
+    console.log("sensors.onFormChange 실행");
     // console.log("Form values after setFieldsValue:", form.getFieldsValue());
     const robotInfo = JSON.parse(JSON.stringify(robotData));
     const robotForm = form.getFieldsValue();
@@ -111,7 +111,7 @@ export default function Sensors(activeTab: any) {
     // console.log("onFormChange.robotInfo ::: ", robotInfo);
 
     // robot status 데이터를 store에 전달
-    console.log("onFormChange.robotInfo ::: ", robotInfo);
+    // console.log("onFormChange.robotInfo ::: ", robotInfo);
     dispatch(savedRobotStatus(robotInfo));
   };
 
@@ -141,7 +141,6 @@ export default function Sensors(activeTab: any) {
         },
       });
     }
-
     onFormChange(); // 수동 호출 (선택적)
   };
 
@@ -608,6 +607,7 @@ export default function Sensors(activeTab: any) {
                                   defaultValue={to2Fix(lidarList[index].pose.z)}
                                   onChange={(value: any) =>
                                     handleInputNumberChange(
+                                      "lidar",
                                       "poseZ",
                                       field.name,
                                       value
@@ -718,6 +718,7 @@ export default function Sensors(activeTab: any) {
                                   )}
                                   onChange={(value: any) =>
                                     handleInputNumberChange(
+                                      "lidar",
                                       "poseRoll",
                                       field.name,
                                       value
@@ -827,7 +828,7 @@ export default function Sensors(activeTab: any) {
                       <Card
                         style={{ width: "100%" }}
                         size="small"
-                        onClick={() => {
+                        onFocus={() => {
                           sensorModuleFocus("sensors", "camera", index);
                         }}
                         title={

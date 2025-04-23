@@ -58,6 +58,10 @@ const onFinish = (values: any) => {
   console.log(values);
 };
 
+const onFormChange = () => {
+  console.log("vehicle.onFormChange 실행");
+};
+
 const onRemove = (fieldName: number) => {
   // remove(fieldName);
   // setCollapsedGeometry((prev) => {
@@ -159,19 +163,22 @@ export default function Vehicle() {
     }));
   };
 
-  // form 초기값 설정
-  form.setFieldsValue({
-    geometryItems: [
-      {
-        type: ROBOT_TYPE_RECTANGULAR,
-        centerX: 0.0,
-        centerY: 0.0,
-        radius: 0.5,
-        length: 0.5,
-        width: 0.5,
-      },
-    ],
-  });
+  useEffect(() => {
+    // form 초기값 설정
+    form.setFieldsValue({
+      geometryItems: [
+        {
+          type: ROBOT_TYPE_RECTANGULAR,
+          centerX: 0.0,
+          centerY: 0.0,
+          radius: 0.5,
+          length: 0.5,
+          width: 0.5,
+        },
+      ],
+    });
+    onFormChange();
+  }, []);
 
   return (
     <>
@@ -337,7 +344,7 @@ export default function Vehicle() {
                               //   "curValues.geometryItems:",
                               //   curValues.geometryItems
                               // );
-                              console.log("shouldUpdate ::: 실행");
+                              // console.log("shouldUpdate ::: 실행");
 
                               // const prevType =
                               //   prevValues.geometryItems?.[field.name]?.type;
@@ -359,7 +366,7 @@ export default function Vehicle() {
                                   "type",
                                 ]) || ROBOT_TYPE_RECTANGULAR;
 
-                              console.log("type ::::: ", type);
+                              // console.log("type ::::: ", type);
 
                               return (
                                 <>

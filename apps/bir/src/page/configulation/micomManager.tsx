@@ -52,8 +52,8 @@ export default function MicomManager() {
   }>({});
 
   const onFormChange = () => {
-    console.log("odometry.onFormChange 실행");
-    const odomInfo = {};
+    console.log("micomManager.onFormChange 실행");
+    // const odomInfo = {};
     // dispatch(savedOdomStatus(odomInfo));
 
     // const focusInfo = {
@@ -130,7 +130,7 @@ export default function MicomManager() {
         </div>
         <Form
           form={form}
-          name="dynamic_form_complex"
+          name="micom_form_complex"
           onFinish={onFinish}
           autoComplete="off"
         >

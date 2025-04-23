@@ -20,26 +20,26 @@ export default function Setup() {
   // 탭 변경 시 호출되는 이벤트 핸들러
   const handleTabChange = (key: string) => {
     setActiveTab(key); // 활성화된 탭 업데이트
-    console.log(`탭이 변경되었습니다: ${key}`); // 콘솔에 이벤트 로그 출력
+    // console.log(`탭이 변경되었습니다: ${key}`); // 콘솔에 이벤트 로그 출력
 
     // 탭별 추가 이벤트 처리 (예: 특정 탭에서 데이터 로드)
     switch (key) {
       case "1":
-        console.log("Sensors 탭이 활성화 되었습니다. 센서 데이터 로드...");
+        // console.log("Sensors 탭이 활성화 되었습니다. 센서 데이터 로드...");
         setActiveTabName("sensors");
         break;
       case "2":
-        console.log("Vehicle 탭이 활성화 되었습니다. 차량 설정 로드...");
+        // console.log("Vehicle 탭이 활성화 되었습니다. 차량 설정 로드...");
         setActiveTabName("vehicle");
         break;
       case "3":
-        console.log(
-          "Odometry 탭이 활성화 되었습니다. 오도메트리 데이터 로드..."
-        );
+        // console.log(
+        //   "Odometry 탭이 활성화 되었습니다. 오도메트리 데이터 로드..."
+        // );
         setActiveTabName("odometry");
         break;
       case "4":
-        console.log("MycomManager 탭이 활성화 되었습니다. Mycom 설정 로드...");
+        // console.log("MicomManager 탭이 활성화 되었습니다. Mycom 설정 로드...");
         setActiveTabName("mycomManager");
         break;
       default:

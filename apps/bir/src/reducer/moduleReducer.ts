@@ -23,6 +23,7 @@ const moduleReducer = createSlice({
   reducers: {
     savedModuleStatus: (state, action: PayloadAction<ModuleData>) => {
       state.moduleData = action.payload;
+      console.log("state.moduleData ::: ", state.moduleData);
     },
   },
 });

@@ -111,25 +111,21 @@
       "frame_id": "front_right",
       "ip_address": "192.168.0.102",
       "pose": {
-        "pitch": 0.0,
-        "roll": 0.0,
         "x": 0.5600000023841858,
         "y": 0.0,
-        "yaw": 0.0,
-        "z": 0.23999999463558197
+        "yaw": 0.0
       },
-      "topic_name": "front_right"
+      "topic_name": "front_right",
+      "type": "Differencial"
     },
     "wheel2": {
       "frame_id": "front_left",
       "ip_address": "192.168.0.102",
       "pose": {
-        "pitch": 0.0,
-        "roll": 0.0,
         "x": 0.5600000023841858,
         "y": 0.0,
         "yaw": 0.0,
-        "z": 0.23999999463558197
+        "type": "Differencial"
       },
       "topic_name": "front_left"
     },
@@ -137,12 +133,10 @@
       "frame_id": "middle_right",
       "ip_address": "192.168.0.102",
       "pose": {
-        "pitch": 0.0,
-        "roll": 0.0,
         "x": 0.5600000023841858,
         "y": 0.0,
         "yaw": 0.0,
-        "z": 0.23999999463558197
+        "type": "Differencial"
       },
       "topic_name": "middle_right"
     },
@@ -150,12 +144,10 @@
       "frame_id": "middle_left",
       "ip_address": "192.168.0.102",
       "pose": {
-        "pitch": 0.0,
-        "roll": 0.0,
         "x": 0.5600000023841858,
         "y": 0.0,
         "yaw": 0.0,
-        "z": 0.23999999463558197
+        "type": "Differencial"
       },
       "topic_name": "middle_left"
     },
@@ -163,12 +155,10 @@
       "frame_id": "rear_right",
       "ip_address": "192.168.0.102",
       "pose": {
-        "pitch": 0.0,
-        "roll": 0.0,
         "x": 0.5600000023841858,
         "y": 0.0,
         "yaw": 0.0,
-        "z": 0.23999999463558197
+        "type": "Differencial"
       },
       "topic_name": "rear_right"
     },
@@ -176,12 +166,10 @@
       "frame_id": "rear_left",
       "ip_address": "192.168.0.102",
       "pose": {
-        "pitch": 0.0,
-        "roll": 0.0,
         "x": 0.5600000023841858,
         "y": 0.0,
         "yaw": 0.0,
-        "z": 0.23999999463558197
+        "type": "Differencial"
       },
       "topic_name": "rear_left"
     },

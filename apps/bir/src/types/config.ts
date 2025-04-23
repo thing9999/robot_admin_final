@@ -97,6 +97,17 @@ export interface RobotData {
       topic_name: string;
       type: string;
     }>;
+    wheels: Array<{
+      frame_id: string;
+      ip_address: string;
+      pose: {
+        x: number;
+        y: number;
+        yaw: number;
+      };
+      topic_name: string;
+      type: string;
+    }>;
     status: {
       camera: {
         [key: string]: boolean;

@@ -57,7 +57,7 @@ export default function Robot({ activeTabName }: { activeTabName: string }) {
     (state: RootState) => state.moduleInfo.moduleData
   );
 
-  console.log("RobotInfo :::: ", robotInfo);
+  // console.log("RobotInfo :::: ", robotInfo);
 
   const windowSize = useWindowSize();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -93,7 +93,7 @@ export default function Robot({ activeTabName }: { activeTabName: string }) {
     const geometryInfo =
       robotInfo.robot.base[`geometry${robotInfo.robot.base.geometry_id + 1}`];
 
-    console.log("geometryInfo :::: ", geometryInfo);
+    // console.log("geometryInfo :::: ", geometryInfo);
 
     if (focusInfo.tab === "sensors") {
       if (geometryInfo.type === ROBOT_TYPE_CIRCULAR) {
@@ -128,13 +128,15 @@ export default function Robot({ activeTabName }: { activeTabName: string }) {
         setRobotType(ROBOT_TYPE_RECTANGULAR);
       }
 
-      console.log("cenRectX ::: ", cenRectX);
-      console.log("cenRectY ::: ", cenRectY);
+      // console.log("cenRectX ::: ", cenRectX);
+      // console.log("cenRectY ::: ", cenRectY);
 
       if (focusInfo.module === "lidar") {
         setModuleInfoList(Object.values(robotInfo?.sensors?.lidars || {}));
       } else if (focusInfo.module === "camera") {
         setModuleInfoList(Object.values(robotInfo?.sensors?.cameras || {}));
+      } else if (focusInfo.module == "wheel") {
+        setModuleInfoList(Object.values(robotInfo?.sensors?.wheels || {}));
       }
     }
 
@@ -181,8 +183,6 @@ export default function Robot({ activeTabName }: { activeTabName: string }) {
 
   // 창 크기 및 데이터 변경 시 호출
   useEffect(() => {
-    console.log("focusInfo ::: ", focusInfo);
-
     if (containerRef.current) {
       const width = containerRef.current.clientWidth;
       const height = vhToPx(DEFAULT_STAGE_HEIGHT);
@@ -194,7 +194,10 @@ export default function Robot({ activeTabName }: { activeTabName: string }) {
         changeShapeColor(focusInfo.index, `circle${focusInfo.index + 1}`);
       }
     }
-  }, [windowSize, focusInfo, robotInfo]);
+
+    console.log("activeTabName ::: ", activeTabName);
+    console.log("focusInfo ::: ", focusInfo);
+  }, [focusInfo, robotInfo]);
 
   return activeTabName === "sensors" ? (
     <div

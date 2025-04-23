@@ -56,7 +56,6 @@ export default function Odometry() {
     "Mecanum",
     "etc ...",
   ]);
-  const [modelItems, setModelItems] = useState(["TN", "SY", "KS", "etc ..."]);
   const [wheelPositionItems, setWheelPositionItems] = useState([
     "front_right",
     "front_left",
@@ -97,7 +96,20 @@ export default function Odometry() {
   useEffect(() => {
     // 최초 데이터를 store에 전달
     onFormChange();
-  });
+
+    // 최초 focus 정보를 store에 전달
+    odometryModuleFocus("odometry", "wheel", 0);
+  }, []);
+
+  const odometryModuleFocus = (tab: string, module: string, index: number) => {
+    const focusInfo = {
+      tab,
+      module,
+      index,
+    };
+    // focus info 데이터를 store에 전달
+    dispatch(savedModuleStatus(focusInfo));
+  };
 
   // GEOMETRY 카드 토글 함수
   const toggleModuleCollapse = (fieldName: number) => {
@@ -118,7 +130,7 @@ export default function Odometry() {
         <Form
           {...layout}
           form={form}
-          name="dynamic_form_complex"
+          name="odometry_form_complex"
           onFinish={onFinish}
           autoComplete="off"
           initialValues={{ wheelItems: [{}] }} // 초기값
@@ -292,6 +304,12 @@ export default function Odometry() {
                   <PlusCircleTwoTone
                     style={{ fontSize: "20px" }}
                     onClick={() => {
+                      if (_.length === 6) {
+                        messageApi.warning(
+                          "최대 6개의 바퀴만 추가할 수 있습니다."
+                        );
+                        return;
+                      }
                       add(); // Form.List의 add 함수 호출
                     }}
                   />
@@ -311,10 +329,13 @@ export default function Odometry() {
                     flexDirection: "column",
                   }}
                 >
-                  {fields.map((field) => (
+                  {fields.map((field, index) => (
                     <Card
                       style={{ width: "100%" }}
                       size="small"
+                      onFocus={() => {
+                        odometryModuleFocus("odometry", "wheel", index);
+                      }}
                       title={
                         <span
                           style={{
