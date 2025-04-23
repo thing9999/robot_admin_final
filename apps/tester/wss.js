@@ -55,7 +55,7 @@ wss.on("connection", (ws) => {
 //   }
 // });
 
-subscriber.subscribe("submap", (err) => {
+subscriber.subscribe("estop_switch_status", (err) => {
   if (err) {
     console.error("구독 오류:", err);
   } else {

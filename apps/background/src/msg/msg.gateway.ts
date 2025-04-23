@@ -19,13 +19,6 @@ export class MsgGateway {
 
   @SubscribeMessage("events")
   async onEvent(client: any, data: any) {
-    // this.valkey.subscribe("sub_map", (err, count) => {
-    //   if (err) {
-    //     console.error("구독 실패:", err);
-    //     return;
-    //   }
-    //   console.log(`채널 구독 성공: ${count} 채널`);
-    // });
     this.valkey.subscribe("scan", (err, count) => {
       if (err) {
         console.error("구독 실패:", err);
@@ -34,16 +27,33 @@ export class MsgGateway {
       console.log(`채널 구독 성공: ${count} 채널`);
     });
 
-    // this.valkey.subscribe("robot_pose", (err, count) => {
-    //   if (err) {
-    //     console.error("구독 실패:", err);
-    //     return;
-    //   }
-    //   console.log(`채널 구독 성공: ${count} 채널`);
-    // });
+    this.valkey.subscribe("submap", (err, count) => {
+      if (err) {
+        console.error("구독 실패:", err);
+        return;
+      }
+      console.log(`채널 구독 성공: ${count} 채널`);
+    });
+
+    this.valkey.subscribe("robot_pose", (err, count) => {
+      if (err) {
+        console.error("구독 실패:", err);
+        return;
+      }
+      console.log(`채널 구독 성공: ${count} 채널`);
+    });
 
     this.valkey.on("message", (channel, message) => {
-      client.send(message);
+      if (channel === "robot_pose") {
+        // console.log(message);
+        client.send(JSON.stringify({ robot: JSON.parse(message) }));
+      } else if (channel === "submap") {
+        // console.log(message);
+        client.send(JSON.stringify({ submap: JSON.parse(message) }));
+      } else if (channel === "scan") {
+        console.log(message);
+        client.send(message);
+      }
       return { message: JSON.stringify(message), type: "test" };
     });
     // valkey.subscribe("scan", (err, count) => {
