@@ -329,35 +329,7 @@ export default function Vehicle() {
                             </HorizonDiv>
                           </Form.Item>
 
-                          <Form.Item
-                            noStyle
-                            shouldUpdate={() => {
-                              // prevValues, curValues
-
-                              // console.log("prevValues ::: ", prevValues);
-                              // console.log("curValues ::: ", curValues);
-                              // console.log(
-                              //   "prevValues.geometryItems:",
-                              //   prevValues.geometryItems
-                              // );
-                              // console.log(
-                              //   "curValues.geometryItems:",
-                              //   curValues.geometryItems
-                              // );
-                              // console.log("shouldUpdate ::: 실행");
-
-                              // const prevType =
-                              //   prevValues.geometryItems?.[field.name]?.type;
-                              // const curType =
-                              //   curValues.geometryItems?.[field.name]?.type;
-                              // return prevType !== curType;
-                              // return (
-                              //   prevValues.geometryItems !==
-                              //   curValues.geometryItems
-                              // );
-                              return true;
-                            }}
-                          >
+                          <Form.Item noStyle shouldUpdate>
                             {({ getFieldValue }) => {
                               const type =
                                 getFieldValue([

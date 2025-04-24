@@ -55,7 +55,7 @@ const leftItems = [
   },
   {
     key: "2",
-    label: <Link to="/conf/configulation?key=2">CONFIGULATION</Link>,
+    label: <Link to="/configulation?key=2">CONFIGULATION</Link>,
     icon: <SettingOutlined />,
   },
   {
@@ -75,12 +75,12 @@ const leftItems = [
   // },
   {
     key: "6",
-    label: "DIAGNOSIS",
+    label: <Link to="/diagnosis?key=6">DIAGNOSIS</Link>,
     icon: <BarChartOutlined />,
   },
   {
     key: "7",
-    label: "UPDATE SW",
+    label: <Link to="/update?key=7">UPDATE SW</Link>,
     icon: <CloudOutlined />,
   },
 ];

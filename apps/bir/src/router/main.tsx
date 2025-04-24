@@ -2,6 +2,8 @@ import { createBrowserRouter } from "react-router";
 import App from "../page/App";
 import { YamlConfig } from "../page/yaml/config";
 import { Configulation } from "../page/configulation/";
+import { DiagnosisMain } from "../page/diagnosis";
+import { UpdateMain } from "../page/update";
 import { DotMap } from "../page/dotmap";
 import { Playground } from "../page/playground";
 import { Home } from "../page/home";
@@ -22,9 +24,19 @@ export const routes = createBrowserRouter([
         children: [{ path: "yaml", element: <YamlConfig /> }],
       },
       {
-        path: "conf",
+        path: "configulation",
         element: <App />,
-        children: [{ path: "configulation", element: <Configulation /> }],
+        children: [{ path: "", element: <Configulation /> }],
+      },
+      {
+        path: "diagnosis",
+        element: <App />,
+        children: [{ path: "", element: <DiagnosisMain /> }],
+      },
+      {
+        path: "update",
+        element: <App />,
+        children: [{ path: "", element: <UpdateMain /> }],
       },
       {
         path: "map",
