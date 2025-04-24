@@ -4,6 +4,7 @@ import { YamlConfig } from "../page/yaml/config";
 import { Configulation } from "../page/configulation/";
 import { DiagnosisMain } from "../page/diagnosis";
 import { UpdateMain } from "../page/update";
+import { MapsMain } from "../page/maps";
 import { DotMap } from "../page/dotmap";
 import { Playground } from "../page/playground";
 import { Home } from "../page/home";
@@ -37,6 +38,11 @@ export const routes = createBrowserRouter([
         path: "update",
         element: <App />,
         children: [{ path: "", element: <UpdateMain /> }],
+      },
+      {
+        path: "maps",
+        element: <App />,
+        children: [{ path: "", element: <MapsMain /> }],
       },
       {
         path: "map",

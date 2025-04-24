@@ -100,6 +100,7 @@ export interface RobotData {
     wheels: Array<{
       frame_id: string;
       ip_address: string;
+      radius: number;
       pose: {
         x: number;
         y: number;

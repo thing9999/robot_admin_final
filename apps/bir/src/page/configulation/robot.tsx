@@ -206,8 +206,12 @@ export default function Robot({ activeTabName }: { activeTabName: string }) {
         width: DEFAULT_STAGE_WIDTH,
         height: DEFAULT_STAGE_HEIGHT,
         background: DEFAULT_STAGE_BACKGROUND,
-        position: "relative",
+        position: "fixed", // 플로팅을 위해 fixed로 변경
+        top: "180px", // 화면 상단에서 20px 떨어짐 (원하는 값으로 조정)
+        left: "1160px", // 화면 우측에서 20px 떨어짐 (원하는 값으로 조정)
+        zIndex: 1000, // 다른 요소 위에 표시되도록 z-index 설정
         overflow: "hidden",
+        // boxShadow: "0 4px 8px rgba(0, 0, 0, 0.2)", // 시각적 효과를 위한 그림자 (선택 사항)
       }}
     >
       {robotType === "rectangular" && (
@@ -247,7 +251,7 @@ export default function Robot({ activeTabName }: { activeTabName: string }) {
                 centerPosition.x +
                 module.poseX * DEFAULT_STAGE_RATIO -
                 CIRCLE_RADIUS,
-              top:
+              bottom:
                 centerPosition.y +
                 module.poseY * DEFAULT_STAGE_RATIO -
                 CIRCLE_RADIUS,

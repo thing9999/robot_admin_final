@@ -22,6 +22,15 @@ export interface Lidar {
   type: string;
 }
 
+export interface Wheel {
+  frame_id: string;
+  ip_address: string;
+  radius: number;
+  pose: Pose;
+  topic_name: string;
+  type: string;
+}
+
 export interface SensorStatus {
   camera: {
     front_camera: boolean;
@@ -37,5 +46,6 @@ export interface SensorStatus {
 export interface Sensors {
   cameras: Array<Camera>;
   lidars: Array<Lidar>;
+  wheels: Array<Wheel>;
   status: SensorStatus;
 }

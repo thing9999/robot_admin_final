@@ -271,8 +271,8 @@ export default function Diagnosis() {
                   </span>
                   <DatePicker
                     format="YYYY-MM-DD HH:mm:ss"
-                    disabledDate={disabledDate}
-                    disabledTime={disabledDateTime}
+                    // disabledDate={disabledDate}
+                    // disabledTime={disabledDateTime}
                     showTime={{ defaultValue: dayjs("00:00:00", "HH:mm:ss") }}
                   />
                 </Space>
@@ -282,8 +282,8 @@ export default function Diagnosis() {
                   </span>
                   <DatePicker
                     format="YYYY-MM-DD HH:mm:ss"
-                    disabledDate={disabledDate}
-                    disabledTime={disabledDateTime}
+                    // disabledDate={disabledDate}
+                    // disabledTime={disabledDateTime}
                     showTime={{ defaultValue: dayjs("00:00:00", "HH:mm:ss") }}
                   />
                 </Space>
@@ -352,7 +352,7 @@ export default function Diagnosis() {
                   {item}
                 </List.Item>
               )}
-              style={{ width: "680px", maxHeight: "700px", overflow: "auto" }}
+              style={{ width: "680px", maxHeight: "680px", overflow: "auto" }}
             />
           </div>
         </div>

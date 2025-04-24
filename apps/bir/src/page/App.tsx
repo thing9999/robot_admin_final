@@ -60,7 +60,7 @@ const leftItems = [
   },
   {
     key: "3",
-    label: "MAPS",
+    label: <Link to="/maps?key=3">MAPS</Link>,
     icon: <GlobalOutlined />,
   },
   // {
@@ -158,7 +158,7 @@ const App: React.FC = (): React.ReactNode => {
           <div style={{ paddingTop: "22px" }}>
             <img src={lglogo} alt="logo image" height="220" />
           </div>
-          <TitleDiv>LGE LiDAR-LOC</TitleDiv>
+          <TitleDiv>LGE ROBOT</TitleDiv>
         </Header>
         <Layout
           style={{

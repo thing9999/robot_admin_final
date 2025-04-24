@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from "react";
+import React, { useRef, useState, useEffect, useLayoutEffect } from "react";
 import { useDispatch } from "react-redux";
 import {
   Space,
@@ -24,6 +24,7 @@ import {
 import { savedOdomStatus } from "../../reducer/odomReducer";
 import { savedModuleStatus } from "../../reducer/moduleReducer";
 import robotData from "./data/robotData_Origin.json";
+import { Wheel } from "./model/robotData";
 import { MdHelp } from "react-icons/md";
 import styled from "styled-components";
 
@@ -76,29 +77,55 @@ export default function Odometry() {
     [key: number]: boolean;
   }>({});
 
-  const onFormChange = () => {
-    console.log("odometry.onFormChange 실행");
-    const odomInfo = {};
-    // dispatch(savedOdomStatus(odomInfo));
+  // const onFormChange = () => {
+  //   console.log("odometry.onFormChange 실행");
+  //   const odomInfo = {};
+  //   // dispatch(savedOdomStatus(odomInfo));
 
-    // const focusInfo = {
-    //   tab: "odometry",
-    //   module: "wheel",
-    //   index: 0,
-    // };
-    // dispatch(savedModuleStatus(focusInfo));
-    // const robotInfo = JSON.parse(JSON.stringify(robotData));
-    // const robotForm = form.getFieldsValue();
-    // robotInfo.sensors.wheels = robotForm.wheelItems;
-    // dispatch(savedModuleStatus(robotInfo));
-  };
+  //   // const focusInfo = {
+  //   //   tab: "odometry",
+  //   //   module: "wheel",
+  //   //   index: 0,
+  //   // };
+  //   // dispatch(savedModuleStatus(focusInfo));
+  //   // const robotInfo = JSON.parse(JSON.stringify(robotData));
+  //   // console.log("robotInfo ::: ", robotInfo);
+  //   // const robotForm = form.getFieldsValue();
+  //   // robotInfo.sensors.wheels = robotForm.wheelItems;
+  //   // dispatch(savedModuleStatus(robotInfo));
+  // };
 
-  useEffect(() => {
-    // 최초 데이터를 store에 전달
-    onFormChange();
+  const [] = useState();
 
+  useLayoutEffect(() => {
     // 최초 focus 정보를 store에 전달
     odometryModuleFocus("odometry", "wheel", 0);
+
+    // Robot Info 가져오기
+    const robotInfo = JSON.parse(JSON.stringify(robotData));
+
+    // "wheel"로 시작하는 키값을 가진 리스트 추출
+    const sensors: any = robotData.sensors;
+    const wheelsArray: Wheel[] = Object.keys(sensors)
+      .filter((key) => key.startsWith("wheel"))
+      .map((key) => sensors[key] as Wheel);
+
+    // form 에 초기 데이터 적용
+    form.setFieldsValue({
+      wheelItems: wheelsArray.map((wheel) => ({
+        frame_id: wheel.frame_id,
+        ip_address: wheel.ip_address,
+        pose: {
+          x: wheel.pose.x,
+          y: wheel.pose.y,
+          yaw: wheel.pose.yaw,
+        },
+        topic_name: wheel.topic_name,
+        type: wheel.type,
+      })),
+    });
+
+    console.log("wheelsArray ::: ", wheelsArray);
   }, []);
 
   const odometryModuleFocus = (tab: string, module: string, index: number) => {
@@ -370,34 +397,21 @@ export default function Odometry() {
                     >
                       {!collapsedModule[field.name] && (
                         <>
-                          <Form.Item label="Name" name={[field.name, "shape"]}>
+                          <Form.Item
+                            label="Name"
+                            name={[field.name, "topic_name"]}
+                          >
                             <HorizonDiv>
                               <Select
                                 style={{ width: 300 }}
                                 placeholder="Wheel Name"
-                                defaultValue="front_right"
-                                // dropdownRender={(menu) => (
-                                //   <>
-                                //     {menu}
-                                //     <Divider style={{ margin: "8px 0" }} />
-                                //     <Space style={{ padding: "0 8px 4px" }}>
-                                //       <Input
-                                //         placeholder="Please enter item"
-                                //         ref={inputShapeRef}
-                                //         value={shapeName}
-                                //         onChange={onModelShapeChange}
-                                //         onKeyDown={(e) => e.stopPropagation()}
-                                //       />
-                                //       <Button
-                                //         type="text"
-                                //         icon={<PlusOutlined />}
-                                //         onClick={addShapeItem}
-                                //       >
-                                //         Add Vehicle Shape
-                                //       </Button>
-                                //     </Space>
-                                //   </>
-                                // )}
+                                defaultValue={
+                                  form.getFieldValue([
+                                    "wheelItems",
+                                    field.name,
+                                    "topic_name",
+                                  ]) || wheelPositionItems[0]
+                                }
                                 options={wheelPositionItems.map((item) => ({
                                   label: item,
                                   value: item,
