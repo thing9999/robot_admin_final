@@ -6,8 +6,14 @@ import center from "./center.png";
 import target from "./target.png";
 import zin from "./zin.png";
 import zout from "./zout.png";
-import { Stage, Container, Graphics, Sprite } from "@pixi/react";
-import * as PIXI from "pixi.js";
+// import { Application, extend } from "@pixi/react";
+// import { Container, Graphics, Sprite } from "pixi.js";
+
+// extend({
+//   Container,
+//   Graphics,
+//   Sprite,
+// });
 
 interface IuseCanvas {
   canvasId: string;
@@ -44,29 +50,8 @@ export const Canvas = (options: IuseCanvas) => {
 
   const [zoom, setZoom] = useState();
 
-  //point container
-
-  // ParticleContainer 렌더링
-  const width = 800;
-  const height = 600;
-
-  const points: Point[] = Array.from({ length: 20000 }, () => ({
-    x: Math.random() * width,
-    y: Math.random() * height,
-  }));
-
-  const drawPoints = useCallback(
-    (g: PIXI.Graphics) => {
-      g.clear();
-      g.beginFill(0x000000);
-      points.forEach((point) => {
-        g.drawCircle(point.x, point.y, 2);
-      });
-      g.endFill();
-    },
-    [points]
-  );
-  //point container end
+  // Worker 참조 추가
+  const workerRef = useRef<Worker | null>(null);
 
   // WebSocket 메시지 핸들러 내부 수정
   useEffect(() => {
@@ -126,7 +111,7 @@ export const Canvas = (options: IuseCanvas) => {
       } else if (Object.keys(tfsc).some((r: any) => r === "submap")) {
         const origin = {
           x: tfsc.submap.origin[0].x || 0,
-          y: tfsc.submap.origin[0].y || 0,
+          y: -tfsc.submap.origin[0].y || 0,
           yaw: tfsc.submap.origin[0].yaw * (Math.PI / 180),
         };
 
@@ -134,7 +119,7 @@ export const Canvas = (options: IuseCanvas) => {
           const transformedPoint = transformPoint(
             {
               x: tfsc.submap.points[s].x,
-              y: tfsc.submap.points[s].y,
+              y: -tfsc.submap.points[s].y,
             },
             origin
           );
@@ -286,7 +271,13 @@ export const Canvas = (options: IuseCanvas) => {
   useLayoutEffect(() => {
     canvasRef.current = new fabric.Canvas("live", {
       imageSmoothingEnabled: false,
-      renderOnAddRemove: true, // 자동 렌더링 비활성화
+      renderOnAddRemove: false,
+      skipTargetFind: true,
+      selection: false,
+      preserveObjectStacking: false,
+      enableRetinaScaling: false,
+      objectCaching: false,
+      stateful: false,
     });
 
     handleResize();
@@ -427,44 +418,41 @@ export const Canvas = (options: IuseCanvas) => {
     canvasRef.current.grid.updateOfZoom(1);
 
     canvasRef.current.on("mouse:wheel", (opt: any) => {
+      opt.e.preventDefault();
+      opt.e.stopPropagation();
+
       const { deltaY, offsetX, offsetY } = opt.e;
       let zoom = canvasRef.current.getZoom();
       zoom *= 1.005 ** deltaY;
-      if (zoom > ZOOM_MAX) zoom = ZOOM_MAX;
-      if (zoom < ZOOM_MIN) zoom = ZOOM_MIN;
+      zoom = Math.min(Math.max(zoom, ZOOM_MIN), ZOOM_MAX);
 
-      // 모든 점들의 크기 업데이트
+      // 점 크기 업데이트 최적화
+      const newRadius = 0.8 / zoom;
       const updateDots = (dots: fabric.Circle[]) => {
-        dots.forEach((dot) => {
-          if (dot) {
-            dot.set({
-              radius: 0.8 / zoom,
+        for (let i = 0; i < dots.length; i++) {
+          if (dots[i]) {
+            dots[i].set({
+              radius: newRadius,
               scaleX: 1,
               scaleY: 1,
             });
-            dot.setCoords();
           }
-        });
+        }
       };
 
-      // 각 dotsRef 업데이트
+      // 일괄 업데이트
+      canvasRef.current.discardActiveObject();
       updateDots(dotsRef.current);
       updateDots(dotsRef2.current);
       updateDots(dotsRef3.current);
 
       canvasRef.current.zoomToPoint({ x: offsetX, y: offsetY }, zoom);
-      canvasRef.current.grid.updateOfZoom(zoom);
 
-      // 모든 점들을 앞으로 가져오기
-      [...dotsRef.current, ...dotsRef2.current, ...dotsRef3.current].forEach(
-        (dot) => {
-          if (dot) {
-            dot.moveTo(999); // 높은 zIndex 값으로 이동
-          }
-        }
-      );
-
-      canvasRef.current.requestRenderAll();
+      // requestAnimationFrame을 사용하여 렌더링 최적화
+      requestAnimationFrame(() => {
+        canvasRef.current.grid.updateOfZoom(zoom);
+        canvasRef.current.requestRenderAll();
+      });
     });
 
     canvasRef.current.on("mouse:down", (opt: any) => {
@@ -481,10 +469,15 @@ export const Canvas = (options: IuseCanvas) => {
         const vpt = canvasRef.current.viewportTransform;
         vpt[4] += e.clientX - canvasRef.current.lastPosX;
         vpt[5] += e.clientY - canvasRef.current.lastPosY;
-        canvasRef.current.requestRenderAll();
+
         canvasRef.current.lastPosX = e.clientX;
         canvasRef.current.lastPosY = e.clientY;
-        canvasRef.current.grid.updateOfZoom(canvasRef.current.getZoom());
+
+        // 드래그 중 렌더링 최적화
+        requestAnimationFrame(() => {
+          canvasRef.current.requestRenderAll();
+          canvasRef.current.grid.updateOfZoom(canvasRef.current.getZoom());
+        });
       }
     });
 
@@ -530,6 +523,84 @@ export const Canvas = (options: IuseCanvas) => {
     handleResize();
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  // addTestPoints 함수 수정
+  const addTestPoints = useCallback(() => {
+    const TEST_POINTS_COUNT = 10000;
+    const currentZoom = canvasRef.current.getZoom();
+
+    // 기존 점들 제거
+    dotsRef.current.forEach((dot) => canvasRef.current.remove(dot));
+    dotsRef.current = [];
+
+    try {
+      // Worker 생성
+      if (!workerRef.current) {
+        workerRef.current = new Worker(
+          new URL("./pointsWorker.ts", import.meta.url),
+          { type: "module" }
+        );
+
+        workerRef.current.onerror = (error) => {
+          console.error("Worker error:", error);
+        };
+
+        // Worker 메시지 핸들러
+        workerRef.current.onmessage = (e: MessageEvent) => {
+          // Float32Array로 데이터 받기
+          const points = new Float32Array(e.data);
+
+          // 렌더링 일시 중지
+          canvasRef.current.renderOnAddRemove = false;
+
+          // 점들을 일괄 생성
+          const circles = [];
+          for (let i = 0; i < points.length; i += 2) {
+            circles.push(
+              new fabric.Circle({
+                left: points[i],
+                top: points[i + 1],
+                radius: 0.8 / currentZoom,
+                fill: "red",
+                selectable: false,
+                objectCaching: false,
+                originX: "center",
+                originY: "center",
+                strokeWidth: 0,
+              })
+            );
+          }
+
+          // 모든 점을 한번에 추가
+          canvasRef.current.add(...circles);
+          dotsRef.current.push(...circles);
+
+          // 메모리 최적화를 위해 requestAnimationFrame 사용
+          requestAnimationFrame(() => {
+            canvasRef.current.renderOnAddRemove = true;
+            canvasRef.current.requestRenderAll();
+          });
+        };
+      }
+
+      // Worker에 작업 요청
+      workerRef.current.postMessage({
+        count: TEST_POINTS_COUNT,
+        range: 100,
+      });
+    } catch (error) {
+      console.error("Error in addTestPoints:", error);
+    }
+  }, []);
+
+  // cleanup 추가
+  useEffect(() => {
+    return () => {
+      if (workerRef.current) {
+        workerRef.current.terminate();
+      }
+    };
   }, []);
 
   return (
@@ -664,13 +735,7 @@ export const Canvas = (options: IuseCanvas) => {
         Localization Outputs error message: - Map Matching: - Pose: (-, -) m;
         - °
       </div>
-      <Stage
-        width={width}
-        height={height}
-        options={{ backgroundColor: 0xffffff }}
-      >
-        <Graphics draw={drawPoints} />
-      </Stage>
+
       <canvas id="live" ref={canvasRef} style={{ boxSizing: "content-box" }} />
       <div
         style={{
@@ -744,6 +809,29 @@ export const Canvas = (options: IuseCanvas) => {
         >
           <img src={zin} height={20} width={20} />
         </div>
+      </div>
+
+      <div
+        style={{
+          position: "absolute",
+          bottom: "20px",
+          right: "20px",
+          zIndex: 50,
+        }}
+      >
+        <button
+          onClick={addTestPoints}
+          style={{
+            padding: "8px 16px",
+            backgroundColor: "#4CAF50",
+            color: "white",
+            border: "none",
+            borderRadius: "4px",
+            cursor: "pointer",
+          }}
+        >
+          Add 20K Test Points
+        </button>
       </div>
     </div>
   );
