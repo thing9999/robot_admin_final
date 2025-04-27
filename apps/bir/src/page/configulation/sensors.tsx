@@ -51,7 +51,7 @@ let index = 0;
 export default function Sensors() {
   const dispatch = useDispatch();
   const [messageApi, contextHolder] = message.useMessage();
-  const [form] = Form.useForm();
+  const [form_sensor] = Form.useForm();
   const [items, setItems] = useState(["nanoScan3", "tim771s", "etc ..."]);
   const [name, setName] = useState("");
   const inputRef = useRef<InputRef>(null);
@@ -98,10 +98,10 @@ export default function Sensors() {
   const [cameraList, setCameraList] = useState<Camera[]>([]);
 
   const onFormChange = () => {
-    console.log("sensors.onFormChange 실행");
+    // console.log("sensors.onFormChange 실행");
     // console.log("Form values after setFieldsValue:", form.getFieldsValue());
     const robotInfo = JSON.parse(JSON.stringify(robotData));
-    const robotForm = form.getFieldsValue();
+    const robotForm = form_sensor.getFieldsValue();
     robotInfo.sensors.cameras = robotForm.cameraItems;
     robotInfo.sensors.lidars = robotForm.lidarItems;
 
@@ -125,7 +125,7 @@ export default function Sensors() {
     // console.log("handleInputNumberChange 실행");
     const fieldPath = ["lidarItems", index, fieldName]; // 예: ["lidarItems", 0, "poseX"]
     if (module === "lidar") {
-      form.setFieldsValue({
+      form_sensor.setFieldsValue({
         lidarItems: {
           [index]: {
             [fieldName]: value,
@@ -133,7 +133,7 @@ export default function Sensors() {
         },
       });
     } else if (module === "camera") {
-      form.setFieldsValue({
+      form_sensor.setFieldsValue({
         cameraItems: {
           [index]: {
             [fieldName]: value,
@@ -202,7 +202,7 @@ export default function Sensors() {
     setCollapsedCamera(initialCollapsedCamera);
 
     // form 초기값 설정
-    form.setFieldsValue({
+    form_sensor.setFieldsValue({
       lidarItems: lidarsArray.map((lidar) => ({
         type: lidar.type,
         topic_name: lidar.topic_name,
@@ -255,8 +255,8 @@ export default function Sensors() {
         </div>
         <Form
           {...layout}
-          form={form}
-          name="dynamic_form_complex"
+          form={form_sensor}
+          name="sensor_form_complex"
           onFinish={onFinish}
           autoComplete="off"
           initialValues={{ lidarItems: [], cameraItems: [] }}
@@ -389,7 +389,7 @@ export default function Sensors() {
                                     value: item,
                                   }))}
                                   onChange={(value) => {
-                                    form.setFieldsValue({
+                                    form_sensor.setFieldsValue({
                                       lidarItems: {
                                         [field.name]: {
                                           type: value,

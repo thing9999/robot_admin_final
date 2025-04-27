@@ -1,9 +1,7 @@
 import React, { useState } from "react";
-import { Space, Button, Upload, Popconfirm, Tabs } from "antd";
+import { Space, Button, Popconfirm, Tabs } from "antd";
 import {
   CloudDownloadOutlined,
-  CloudOutlined,
-  MinusCircleFilled,
   PlusSquareOutlined,
   CheckOutlined,
 } from "@ant-design/icons";
@@ -13,74 +11,95 @@ import Odometry from "./odometry";
 import MicomManager from "./micomManager";
 import Robot from "./robot";
 
+// 고유 키 생성 함수 (예: 타임스탬프 또는 UUID 방식)
+const generateUniqueKey = (name: any) =>
+  `${name}-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+
 export default function Setup() {
-  const [activeTab, setActiveTab] = useState("1"); // 현재 활성화된 탭 상태 관리
-  const [activeTabName, setActiveTabName] = useState("sensors");
+  // 탭 데이터와 고유 키를 함께 관리
+  const [tabData, setTabData] = useState([
+    {
+      name: "sensors",
+      label: "Sensors",
+      component: Sensors,
+      key: generateUniqueKey("sensors"),
+    },
+    {
+      name: "vehicle",
+      label: "Vehicle",
+      component: Vehicle,
+      key: generateUniqueKey("vehicle"),
+    },
+    {
+      name: "odometry",
+      label: "Odometry",
+      component: Odometry,
+      key: generateUniqueKey("odometry"),
+    },
+    {
+      name: "mycomManager",
+      label: "Micom",
+      component: MicomManager,
+      key: generateUniqueKey("mycomManager"),
+    },
+  ]);
+  const [activeTab, setActiveTab] = useState(tabData[0].key); // 초기 활성화 탭 키
+  const [activeTabName, setActiveTabName] = useState(tabData[0].name);
 
   // 탭 변경 시 호출되는 이벤트 핸들러
-  const handleTabChange = (key: string) => {
-    setActiveTab(key); // 활성화된 탭 업데이트
-    // console.log(`탭이 변경되었습니다: ${key}`); // 콘솔에 이벤트 로그 출력
+  const handleTabChange = (key: any) => {
+    // 선택된 탭의 이름 찾기
+    const selectedTab = tabData.find((tab) => tab.key === key);
+    if (!selectedTab) return;
 
-    // 탭별 추가 이벤트 처리 (예: 특정 탭에서 데이터 로드)
-    switch (key) {
-      case "1":
-        // console.log("Sensors 탭이 활성화 되었습니다. 센서 데이터 로드...");
-        setActiveTabName("sensors");
-        break;
-      case "2":
-        // console.log("Vehicle 탭이 활성화 되었습니다. 차량 설정 로드...");
-        setActiveTabName("vehicle");
-        break;
-      case "3":
-        // console.log(
-        //   "Odometry 탭이 활성화 되었습니다. 오도메트리 데이터 로드..."
-        // );
-        setActiveTabName("odometry");
-        break;
-      case "4":
-        // console.log("MicomManager 탭이 활성화 되었습니다. Mycom 설정 로드...");
-        setActiveTabName("mycomManager");
-        break;
-      default:
-        setActiveTabName("sensors");
-        break;
-    }
+    // 새로운 키 생성
+    const newKey = generateUniqueKey(selectedTab.name);
+
+    // 선택된 탭의 키를 새로운 키로 갱신
+    setTabData((prev) =>
+      prev.map((tab) => (tab.key === key ? { ...tab, key: newKey } : tab))
+    );
+
+    // 활성화된 탭과 이름 업데이트
+    setActiveTab(newKey);
+    setActiveTabName(selectedTab.name);
+
+    // 탭별 추가 이벤트 처리
+    // switch (selectedTab.name) {
+    //   case "sensors":
+    //     console.log("Sensors 탭이 활성화 되었습니다. 센서 데이터 로드...");
+    //     break;
+    //   case "vehicle":
+    //     console.log("Vehicle 탭이 활성화 되었습니다. 차량 설정 로드...");
+    //     break;
+    //   case "odometry":
+    //     console.log(
+    //       "Odometry 탭이 활성화 되었습니다. 오도메트리 데이터 로드..."
+    //     );
+    //     break;
+    //   case "mycomManager":
+    //     console.log("MicomManager 탭이 활성화 되었습니다. Mycom 설정 로드...");
+    //     break;
+    //   default:
+    //     setActiveTabName("sensors");
+    //     break;
+    // }
   };
 
-  const subItems = [
-    {
-      key: "1",
-      label: "Sensors",
-      children: <Sensors />,
-      icon: <PlusSquareOutlined />,
-    },
-    {
-      key: "2",
-      label: "Vehicle",
-      children: <Vehicle />,
-      icon: <PlusSquareOutlined />,
-    },
-    {
-      key: "3",
-      label: "Odometry",
-      children: <Odometry />,
-      icon: <PlusSquareOutlined />,
-    },
-    {
-      key: "4",
-      label: "Micom",
-      children: <MicomManager />,
-      icon: <PlusSquareOutlined />,
-    },
-  ];
+  // subItems 동적 생성
+  const subItems = tabData.map((tab) => ({
+    key: tab.key,
+    label: tab.label,
+    children: <tab.component key={`${tab.name}-${tab.key}`} />,
+    icon: <PlusSquareOutlined />,
+  }));
 
   return (
     <>
       <Space
         style={{
-          justifyContent: "space-between", // 좌우로 요소 분리
-          alignItems: "flex-start", // 상단 정렬
+          justifyContent: "space-between",
+          alignItems: "flex-start",
         }}
       >
         <Space direction="vertical" size="middle" style={{ display: "flex" }}>

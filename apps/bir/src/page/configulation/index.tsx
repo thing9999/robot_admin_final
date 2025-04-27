@@ -16,13 +16,11 @@ export const Configulation = () => {
 
   // FloatButton 클릭 시 호출될 함수
   const handleAutoTestClick = () => {
-    console.log("FloatButton clicked");
     setIsModalVisible(true); // 모달 열기
   };
 
   // AutoTestmodal에서 호출할 함수
   const handleModalAction = () => {
-    console.log("Action triggered from AutoTestmodal");
     // 여기에 모달에서 실행할 로직 추가 (예: 테스트 실행, 데이터 처리 등)
     setIsModalVisible(false); // 예시로 모달 닫기
   };

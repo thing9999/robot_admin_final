@@ -26,7 +26,11 @@ export interface Wheel {
   frame_id: string;
   ip_address: string;
   radius: number;
-  pose: Pose;
+  pose: {
+    x: number;
+    y: number;
+    yaw: number;
+  };
   topic_name: string;
   type: string;
 }

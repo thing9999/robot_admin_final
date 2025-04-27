@@ -155,30 +155,6 @@
       "topic_name": "middle_left",
       "type": "Differencial"
     },
-    "wheel5": {
-      "frame_id": "rear_right",
-      "ip_address": "192.168.0.102",
-      "radius": 0.001,
-      "pose": {
-        "x": 0.5600000023841858,
-        "y": 0.0,
-        "yaw": 0.0
-      },
-      "topic_name": "rear_right",
-      "type": "Differencial"
-    },
-    "wheel6": {
-      "frame_id": "rear_left",
-      "ip_address": "192.168.0.102",
-      "radius": 0.001,
-      "pose": {
-        "x": 0.5600000023841858,
-        "y": 0.0,
-        "yaw": 0.0
-      },
-      "topic_name": "rear_left",
-      "type": "Differencial"
-    },
     "status": {
       "camera": {
         "front_camera": false,

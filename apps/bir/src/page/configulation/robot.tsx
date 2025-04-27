@@ -95,7 +95,11 @@ export default function Robot({ activeTabName }: { activeTabName: string }) {
 
     // console.log("geometryInfo :::: ", geometryInfo);
 
-    if (focusInfo.tab === "sensors") {
+    if (
+      focusInfo.tab === "sensors" ||
+      focusInfo.tab === "odometry" ||
+      focusInfo.tab === "vehicle"
+    ) {
       if (geometryInfo.type === ROBOT_TYPE_CIRCULAR) {
         /** 원형 */
         // 로봇 크기 세팅
@@ -131,13 +135,20 @@ export default function Robot({ activeTabName }: { activeTabName: string }) {
       // console.log("cenRectX ::: ", cenRectX);
       // console.log("cenRectY ::: ", cenRectY);
 
+      // console.log("activeTabName ;;;;;; ", activeTabName);
+
       if (focusInfo.module === "lidar") {
         setModuleInfoList(Object.values(robotInfo?.sensors?.lidars || {}));
       } else if (focusInfo.module === "camera") {
         setModuleInfoList(Object.values(robotInfo?.sensors?.cameras || {}));
-      } else if (focusInfo.module == "wheel") {
+      } else if (activeTabName == "odometry") {
+        // console.log("activeTabName.wheels ::: ", robotInfo?.sensors);
         setModuleInfoList(Object.values(robotInfo?.sensors?.wheels || {}));
+      } else if (activeTabName === "vehicle") {
+        setModuleInfoList([]);
       }
+
+      // console.log("focusInfo.module :::::::::::::: ", focusInfo.module);
     }
 
     setRectPosition({ x: newRectX, y: newRectY });
@@ -195,11 +206,13 @@ export default function Robot({ activeTabName }: { activeTabName: string }) {
       }
     }
 
-    console.log("activeTabName ::: ", activeTabName);
-    console.log("focusInfo ::: ", focusInfo);
+    // console.log("activeTabName ::: ", activeTabName);
+    // console.log("focusInfo ::: ", focusInfo);
   }, [focusInfo, robotInfo]);
 
-  return activeTabName === "sensors" ? (
+  return activeTabName === "sensors" ||
+    activeTabName === "odometry" ||
+    activeTabName === "vehicle" ? (
     <div
       ref={containerRef}
       style={{
@@ -237,32 +250,35 @@ export default function Robot({ activeTabName }: { activeTabName: string }) {
         />
       )}
       {/* 모듈 원들 */}
-      {moduleInfoList.map((module: any, index: number) => {
-        const circleKey = `circle${index + 1}`;
-        const scale = circleStates[circleKey]?.scale || ORIGIN_SHAPE_SCALE;
-        const fill = circleStates[circleKey]?.fill || DEFAULT_CIRCLE_COLOR;
+      {(activeTabName === "sensors" || activeTabName === "odometry") &&
+        moduleInfoList.map((module: any, index: number) => {
+          // console.log("module ::: ", module);
+          // console.log("");
+          const circleKey = `circle${index + 1}`;
+          const scale = circleStates[circleKey]?.scale || ORIGIN_SHAPE_SCALE;
+          const fill = circleStates[circleKey]?.fill || DEFAULT_CIRCLE_COLOR;
 
-        return (
-          <div
-            key={index}
-            className="module-circle"
-            style={{
-              left:
-                centerPosition.x +
-                module.poseX * DEFAULT_STAGE_RATIO -
-                CIRCLE_RADIUS,
-              bottom:
-                centerPosition.y +
-                module.poseY * DEFAULT_STAGE_RATIO -
-                CIRCLE_RADIUS,
-              width: CIRCLE_RADIUS * 2,
-              height: CIRCLE_RADIUS * 2,
-              backgroundColor: fill,
-              transform: `scale(${scale})`,
-            }}
-          />
-        );
-      })}
+          return (
+            <div
+              key={index}
+              className="module-circle"
+              style={{
+                left:
+                  centerPosition.x +
+                  module.poseX * DEFAULT_STAGE_RATIO -
+                  CIRCLE_RADIUS,
+                bottom:
+                  centerPosition.y +
+                  module.poseY * DEFAULT_STAGE_RATIO -
+                  CIRCLE_RADIUS,
+                width: CIRCLE_RADIUS * 2,
+                height: CIRCLE_RADIUS * 2,
+                backgroundColor: fill,
+                transform: `scale(${scale})`,
+              }}
+            />
+          );
+        })}
     </div>
   ) : (
     <div></div>

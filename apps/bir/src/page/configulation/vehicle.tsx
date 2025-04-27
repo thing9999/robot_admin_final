@@ -13,6 +13,7 @@ import {
   Divider,
   Select,
   Tag,
+  Alert,
   Popconfirm,
 } from "antd";
 import {
@@ -180,6 +181,10 @@ export default function Vehicle() {
     onFormChange();
   }, []);
 
+  const info = () => {
+    messageApi.info("적용될 예정 입니다");
+  };
+
   return (
     <>
       {contextHolder}
@@ -296,19 +301,21 @@ export default function Vehicle() {
                                   label: item,
                                   value: item,
                                 }))}
-                                onChange={(value) => {
-                                  form.setFieldsValue({
-                                    geometryItems: {
-                                      [field.name]: {
-                                        type: value,
-                                      },
-                                    },
-                                  });
-                                  console.log(
-                                    "Form Values:",
-                                    form.getFieldsValue()
-                                  ); // 전체 폼 값
-                                }}
+                                onChange={
+                                  info
+
+                                  // form.setFieldsValue({
+                                  //   geometryItems: {
+                                  //     [field.name]: {
+                                  //       type: value,
+                                  //     },
+                                  //   },
+                                  // });
+                                  // console.log(
+                                  //   "Form Values:",
+                                  //   form.getFieldsValue()
+                                  // ); // 전체 폼 값
+                                }
                               />
                               <Tooltip title="Robot Shape">
                                 <MdHelp
