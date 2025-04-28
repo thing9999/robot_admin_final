@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
-import { Button, ConfigProvider, Modal, Space } from "antd";
+import { Button, ConfigProvider, Modal } from "antd";
 import {
   WarningTwoTone,
   CheckCircleTwoTone,
@@ -7,6 +7,7 @@ import {
   ReloadOutlined,
   StopTwoTone,
   PlayCircleTwoTone,
+  SyncOutlined,
 } from "@ant-design/icons";
 
 // 스타일을 객체로 정의
@@ -35,7 +36,24 @@ const globalStyles = `
   }
   .my-modal-content {
     border: 1px solid #333;
-    height: 420px !important; /* 모달 높이 고정 */
+    height: 420px !important; /* 메인 모달 높이 고정 */
+  }
+  .small-modal-content {
+    border: 1px solid #333;
+    padding: 16px;
+    height: 240px !important; /* 작은 모달 전체 높이 */
+  }
+  .small-modal-body {
+    height: 100px !important; /* 작은 모달 body 높이 */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+  }
+  .small-modal-footer {
+    display: flex;
+    justify-content: center;
+    padding: 10px 0;
   }
 `;
 
@@ -78,7 +96,11 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
   };
 
   const [msg, setMsg] = useState<JSX.Element | string>("");
+  const [isSmallModalOpen, setIsSmallModalOpen] = useState(false); // 작은 모달 상태
   const intervalIds = useRef<NodeJS.Timeout[]>([]); // 인터벌 ID 저장
+  const resolveRef = useRef<(value: unknown) => void>(); // Promise 해결 함수 저장
+  const currentStepIndexRef = useRef<number>(0); // 현재 단계 인덱스 저장
+  const updatedMsgRef = useRef<JSX.Element[]>([]); // 메시지 배열 저장
 
   const stepList = [
     {
@@ -116,33 +138,61 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
     intervalIds.current.forEach(clearInterval);
     intervalIds.current = [];
 
-    let currentStepIndex = 0;
-    const updatedMsg: JSX.Element[] = [];
+    currentStepIndexRef.current = 0;
+    updatedMsgRef.current = [];
 
-    const processStep = (stepIndex: number) => {
+    const processStep = async (stepIndex: number) => {
       if (stepIndex >= stepList.length) return; // 모든 단계 완료
 
       const step = stepList[stepIndex];
-      let dotCount = 0;
-      let isSuccess = false; // 성공 메시지 표시 여부
 
       // 초기 단계 메시지 설정
-      updatedMsg[stepIndex] = (
+      updatedMsgRef.current[stepIndex] = (
         <div key={step.no}>
           <WarningTwoTone style={{ marginRight: 8 }} twoToneColor="#f5cb42" />
           {step.title}
         </div>
       );
-      setMsg([...updatedMsg]);
+      setMsg([...updatedMsgRef.current]);
 
-      // 0.5초마다 점 추가
+      // step.no === 3인 경우 작은 모달 띄우기
+      if (step.no === 3) {
+        // 모든 인터벌 정지
+        intervalIds.current.forEach(clearInterval);
+        intervalIds.current = [];
+
+        setIsSmallModalOpen(true);
+
+        // 모달이 닫힐 때까지 기다리기
+        await new Promise((resolve) => {
+          resolveRef.current = resolve;
+        });
+
+        // 성공 메시지 표시
+        updatedMsgRef.current[stepIndex] = (
+          <div key={step.no}>
+            <WarningTwoTone style={{ marginRight: 8 }} twoToneColor="#f5cb42" />
+            {step.title} {step.success}
+            <br />
+          </div>
+        );
+        setMsg([...updatedMsgRef.current]);
+        currentStepIndexRef.current++;
+        processStep(currentStepIndexRef.current);
+        return;
+      }
+
+      // 그 외 단계는 점 추가 로직 수행
+      let dotCount = 0;
+      let isSuccess = false;
+
       const dotInterval = setInterval(() => {
         if (dotCount < 30) {
           dotCount++;
           if (dotCount === 29) {
-            isSuccess = true; // dotCount가 12일 때 성공 메시지 표시 플래그 설정
+            isSuccess = true;
           }
-          updatedMsg[stepIndex] = (
+          updatedMsgRef.current[stepIndex] = (
             <div key={step.no}>
               <WarningTwoTone
                 style={{ marginRight: 8 }}
@@ -151,30 +201,36 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
               {step.title} {" . ".repeat(dotCount)}
             </div>
           );
-          setMsg([...updatedMsg]);
+          setMsg([...updatedMsgRef.current]);
         } else {
-          // 29개 점 추가 후 성공 메시지 유지 및 다음 단계로 이동
           clearInterval(dotInterval);
-          updatedMsg[stepIndex] = (
+          updatedMsgRef.current[stepIndex] = (
             <div key={step.no}>
               <WarningTwoTone
                 style={{ marginRight: 8 }}
                 twoToneColor="#f5cb42"
               />
-              {step.title} {" . ".repeat(29)} {/* 최종 상태에서 29개 점 유지 */}
-              {step.success}
+              {step.title} {" . ".repeat(29)} {step.success}
               <br />
             </div>
           );
-          setMsg([...updatedMsg]);
-          currentStepIndex++;
-          processStep(currentStepIndex);
+          setMsg([...updatedMsgRef.current]);
+          currentStepIndexRef.current++;
+          processStep(currentStepIndexRef.current);
         }
-      }, 130); // 0.5초마다 실행
-      intervalIds.current.push(dotInterval); // 인터벌 ID 저장
+      }, 130);
+      intervalIds.current.push(dotInterval);
     };
 
-    processStep(currentStepIndex);
+    processStep(currentStepIndexRef.current);
+  };
+
+  // 작은 모달 확인 버튼 핸들러
+  const handleSmallModalOk = () => {
+    setIsSmallModalOpen(false);
+    if (resolveRef.current) {
+      resolveRef.current(true); // Promise 해결
+    }
   };
 
   useEffect(() => {
@@ -198,6 +254,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
           styles: modalStyles,
         }}
       >
+        {/* 메인 모달 */}
         <Modal
           title="AUTO TEST"
           open={open}
@@ -222,27 +279,37 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
             </>
           )}
         >
-          <span>
-            {msg}
-            {/* <PlayCircleTwoTone style={{ marginRight: 8 }} />
-            Loading user config successful
-            <br />
-            <PlayCircleTwoTone style={{ marginRight: 8 }} />
-            Configuration is saved permanently.
-            <br />
-            <WarningTwoTone style={{ marginRight: 8 }} twoToneColor="#f5cb42" />
-            Sensor setup validated
-            <br />
-            <WarningTwoTone style={{ marginRight: 8 }} twoToneColor="#f5cb42" />
-            Connected to scanner lidar_1
-            <br />
-            <StopTwoTone style={{ marginRight: 8 }} twoToneColor="#f70000" />
-            Could not load map public/maps/none
-            <br />
-            <StopTwoTone style={{ marginRight: 8 }} twoToneColor="#f70000" />
-            Configuration specifies sensors/codeReader but the required
-            functionality is not active because no license was found. */}
-          </span>
+          <span>{msg}</span>
+        </Modal>
+
+        {/* 작은 모달 (step.no === 3) */}
+        <Modal
+          title="Ems Signal Check"
+          open={isSmallModalOpen}
+          onOk={handleSmallModalOk}
+          onCancel={handleSmallModalOk} // 취소 버튼도 동일하게 동작
+          width={400}
+          footer={[
+            <div key="footer" className="small-modal-footer">
+              <Button
+                key="ok"
+                type="primary"
+                onClick={handleSmallModalOk}
+                icon={<SyncOutlined spin />}
+              >
+                ems 버튼을 눌러주세요
+              </Button>
+            </div>,
+          ]}
+          classNames={{
+            content: "small-modal-content",
+            body: "small-modal-body",
+          }}
+        >
+          <p style={{ fontWeight: "bold" }}>
+            {stepList[2]?.title} 단계에서 확인이 필요합니다!<br></br>3초 안에
+            눌려주세요
+          </p>
         </Modal>
       </ConfigProvider>
     </>
