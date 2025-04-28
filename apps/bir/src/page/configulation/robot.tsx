@@ -80,6 +80,8 @@ export default function Robot({ activeTabName }: { activeTabName: string }) {
     circle2: { scale: ORIGIN_SHAPE_SCALE, fill: DEFAULT_CIRCLE_COLOR },
     circle3: { scale: ORIGIN_SHAPE_SCALE, fill: DEFAULT_CIRCLE_COLOR },
     circle4: { scale: ORIGIN_SHAPE_SCALE, fill: DEFAULT_CIRCLE_COLOR },
+    circle5: { scale: ORIGIN_SHAPE_SCALE, fill: DEFAULT_CIRCLE_COLOR },
+    circle6: { scale: ORIGIN_SHAPE_SCALE, fill: DEFAULT_CIRCLE_COLOR },
   });
 
   // 로봇 모양 및 모듈 위치 계산
@@ -208,7 +210,7 @@ export default function Robot({ activeTabName }: { activeTabName: string }) {
 
     // console.log("activeTabName ::: ", activeTabName);
     // console.log("focusInfo ::: ", focusInfo);
-  }, [focusInfo, robotInfo]);
+  }, [focusInfo, robotInfo, windowSize]);
 
   return activeTabName === "sensors" ||
     activeTabName === "odometry" ||
