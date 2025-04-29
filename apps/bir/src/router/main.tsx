@@ -8,6 +8,7 @@ import { MapsMain } from "../page/maps";
 import { DotMap } from "../page/dotmap";
 import { Playground } from "../page/playground";
 import { Home } from "../page/home";
+import { Slam } from "../page/slam";
 
 export const routes = createBrowserRouter([
   {
@@ -18,6 +19,11 @@ export const routes = createBrowserRouter([
         path: "/",
         element: <App />,
         children: [{ path: "/" }],
+      },
+      {
+        path: "slam",
+        element: <App />,
+        children: [{ path: "", element: <Slam /> }],
       },
       {
         path: "topic",
