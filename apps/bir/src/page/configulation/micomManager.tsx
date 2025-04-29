@@ -126,7 +126,7 @@ export default function MicomManager() {
       {contextHolder}
       <Space direction="vertical" size="middle" style={{ display: "flex" }}>
         <div style={{ paddingLeft: "0px", color: "#ed2432" }}>
-          <InfoCircleTwoTone twoToneColor="#ed2432" /> MycomManager
+          <InfoCircleTwoTone twoToneColor="#ed2432" /> MicomManager
         </div>
         <Form
           form={form}
