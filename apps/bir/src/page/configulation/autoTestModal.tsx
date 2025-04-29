@@ -162,8 +162,12 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
     console.log("handleGet 실행");
     try {
       // const response = await fetch(`http://10.231.181.246:3000/status`);
-      const response = await fetch(`http://localhost:3000/status`);
+      const response = await fetch(
+        `http://localhost:3000/get/estop_switch_status`
+      );
       const data = await response.json();
+
+      console.log("data :::: ", data);
 
       if (response.ok) {
         const estop_switch_status = data.estop_switch_status;
