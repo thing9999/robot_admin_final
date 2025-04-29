@@ -165,19 +165,17 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       const data = await response.json();
 
       if (response.ok) {
-        // if (true) {
-        // console.log("response.data ", data);
         const estop_switch_status = data.estop_switch_status;
         console.log("estop_switch_status :::::::::::: ", estop_switch_status);
-        // const estop_switch_status: string = "1";
         if (estop_switch_status === "0") {
           stepList[2].success = "fail";
-        } else {
+        } else if (estop_switch_status === "1") {
           stepList[2].success = "ok";
+        } else {
+          stepList[2].success = "fail";
         }
 
         setStepList(stepList);
-        // console.log("stepList ::: ", stepList);
       }
     } catch (error: any) {
       stepList[2].success = "fail";
