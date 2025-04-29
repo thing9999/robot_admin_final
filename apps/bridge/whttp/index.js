@@ -4,7 +4,7 @@ const cors = require("cors");
 const uploader = require("./router/upload");
 
 // 명령과 구독을 위해 별도의 Valkey 클라이언트 생성
-const redis = new Valkey({ host: "10.231.181.187", port: 6379 }); // SET, GET 등 명령용
+const redis = new Valkey({ host: "10.231.181.246", port: 6379 }); // SET, GET 등 명령용
 
 const app = express();
 const port = 3000;

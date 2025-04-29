@@ -101,7 +101,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
   const resolveRef = useRef<(value: unknown) => void>(); // Promise 해결 함수 저장
   const currentStepIndexRef = useRef<number>(0); // 현재 단계 인덱스 저장
   const updatedMsgRef = useRef<JSX.Element[]>([]); // 메시지 배열 저장
-  const [estopSwitchStatus, setEstopSwitchStatus] = useState("");
+  const [estopSwitchStatus, setStopSwitchStatus] = useState("");
 
   const stepListOrgin = [
     {
@@ -121,7 +121,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
     {
       no: 3,
       title: "ems signal check",
-      success: "ok",
+      success: "",
       fail: "fail",
       rtnMsg: "0",
     },
@@ -160,48 +160,75 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
   };
 
   const handleGet = async (key: string) => {
-    console.log("handleGet 실행");
     try {
-      // const response = await fetch(`http://10.231.181.246:3000/status`);
       const response = await fetch(
         `http://localhost:3000/get/estop_switch_status`
       );
       const data = await response.json();
 
-      console.log("data :::: ", data);
-
       if (response.ok) {
-        setEstopSwitchStatus(data.value);
-        setStepList((prevStepList) =>
-          prevStepList.map((step, index) =>
+        setStopSwitchStatus(data.value);
+        setStepList((prevStepList) => {
+          const updatedList = prevStepList.map((step, index) =>
             index === 2
               ? {
                   ...step,
-                  success: data.value === "1" ? "ok" : "fail",
+                  success: String(data.value) === "1" ? "ok" : "fail",
                 }
               : step
-          )
-        );
-        // console.log("estop_switch_status :::::::::::: ", estopSwitchStatus);
-        // if (estopSwitchStatus === "0") {
-        //   stepList[2].success = "fail";
-        // } else if (estopSwitchStatus === "1") {
-        //   stepList[2].success = "ok";
-        // } else {
-        //   stepList[2].success = "fail";
-        // }
-
-        // setStepList(stepList);
+          );
+          console.log("New stepList :::: ", updatedList);
+          // 상태 업데이트 후 즉시 렌더링에 사용할 수 있도록 메시지 업데이트
+          updatedMsgRef.current[2] = (
+            <div key={updatedList[2].no}>
+              <WarningTwoTone
+                style={{ marginRight: 8 }}
+                twoToneColor="#f5cb42"
+              />
+              {updatedList[2].title} {updatedList[2].success}
+              <br />
+            </div>
+          );
+          setMsg([...updatedMsgRef.current]);
+          return [...updatedList];
+        });
       } else {
-        setStepList((prevStepList) =>
-          prevStepList.map((step, index) =>
+        setStepList((prevStepList) => {
+          const updatedList = prevStepList.map((step, index) =>
             index === 2 ? { ...step, success: "fail" } : step
-          )
-        );
+          );
+          console.log("New stepList (else) :::: ", updatedList);
+          updatedMsgRef.current[2] = (
+            <div key={updatedList[2].no}>
+              <WarningTwoTone
+                style={{ marginRight: 8 }}
+                twoToneColor="#f5cb42"
+              />
+              {updatedList[2].title} {updatedList[2].success}
+              <br />
+            </div>
+          );
+          setMsg([...updatedMsgRef.current]);
+          return updatedList;
+        });
       }
     } catch (error: any) {
-      stepList[2].success = "fail";
-      alert("Error: " + error.message);
+      console.error("Error: ", error.message);
+      setStepList((prevStepList) => {
+        const updatedList = prevStepList.map((step, index) =>
+          index === 2 ? { ...step, success: "fail" } : step
+        );
+        console.log("New stepList (error) :::: ", updatedList);
+        updatedMsgRef.current[2] = (
+          <div key={updatedList[2].no}>
+            <WarningTwoTone style={{ marginRight: 8 }} twoToneColor="#f5cb42" />
+            {updatedList[2].title} {updatedList[2].success}
+            <br />
+          </div>
+        );
+        setMsg([...updatedMsgRef.current]);
+        return updatedList;
+      });
     }
   };
 
@@ -225,7 +252,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
     const processStep = async (stepIndex: number) => {
       if (stepIndex >= stepList.length) return; // 모든 단계 완료
 
-      const step = stepList[stepIndex];
+      const step = { ...stepList[stepIndex] };
 
       // 초기 단계 메시지 설정
       updatedMsgRef.current[stepIndex] = (
@@ -305,14 +332,6 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
 
     processStep(currentStepIndexRef.current);
   };
-
-  // 작은 모달 확인 버튼 핸들러
-  // const handleSmallModalOk = () => {
-  //   setIsSmallModalOpen(false);
-  //   if (resolveRef.current) {
-  //     resolveRef.current(true); // Promise 해결
-  //   }
-  // };
 
   useEffect(() => {
     if (open) {
