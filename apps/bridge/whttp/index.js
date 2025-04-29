@@ -5,7 +5,6 @@ const uploader = require("./router/upload");
 
 // 명령과 구독을 위해 별도의 Valkey 클라이언트 생성
 const redis = new Valkey({ host: "10.231.181.187", port: 6379 }); // SET, GET 등 명령용
-const subscriber = new Valkey({ host: "10.231.181.187", port: 6379 }); // pub/sub용
 
 const app = express();
 const port = 3000;
@@ -45,20 +44,6 @@ app.get("/get/:key", async (req, res) => {
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
-});
-
-// Redis 채널 구독 (subscriber 클라이언트 사용)
-subscriber.subscribe("updates", (err, count) => {
-  if (err) {
-    console.error("구독 실패: ", err.message);
-  } else {
-    console.log(`${count}개의 채널에 구독했습니다`);
-  }
-});
-
-// 수신된 메시지 처리
-subscriber.on("message", (channel, message) => {
-  console.log(`${channel}에서 메시지 수신: ${message}`);
 });
 
 // 서버 시작
