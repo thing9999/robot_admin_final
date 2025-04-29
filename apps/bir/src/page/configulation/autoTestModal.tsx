@@ -161,8 +161,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
   const handleGet = async (key: string) => {
     console.log("handleGet 실행");
     try {
-      // const response = await fetch(`http://10.231.181.246:3000/status`);
-      const response = await fetch(`http://localhost:3000/status`);
+      const response = await fetch(`http://10.231.181.246:3000/status`);
       const data = await response.json();
 
       if (response.ok) {
