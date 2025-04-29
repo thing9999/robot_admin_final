@@ -170,7 +170,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       console.log("data :::: ", data);
 
       if (response.ok) {
-        const estop_switch_status = data.estop_switch_status;
+        const estop_switch_status = data.value;
         console.log("estop_switch_status :::::::::::: ", estop_switch_status);
         if (estop_switch_status === "0") {
           stepList[2].success = "fail";
