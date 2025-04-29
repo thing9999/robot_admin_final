@@ -102,7 +102,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
   const currentStepIndexRef = useRef<number>(0); // 현재 단계 인덱스 저장
   const updatedMsgRef = useRef<JSX.Element[]>([]); // 메시지 배열 저장
 
-  const stepList = [
+  const stepListOrgin = [
     {
       no: 1,
       title: "lidar data connection",
@@ -133,10 +133,12 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
     },
   ];
 
+  const [stepList, setStepList] = useState(stepListOrgin);
+
   // handleSet을 컴포넌트 스코프에서 정의
   const handleSet = async () => {
     const key = "estop_switch_status";
-    const value = "1";
+    const value = "0";
     try {
       const response = await fetch("http://localhost:3000/set", {
         method: "POST",
@@ -157,11 +159,25 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
   };
 
   const handleGet = async (key: string) => {
+    console.log("handleGet 실행");
     try {
-      const response = await fetch(`http://localhost:3000/get/${key}`);
+      const response = await fetch(`http://10.231.181.246:3000/status`);
       const data = await response.json();
+
       if (response.ok) {
-        console.log("response.data ", data);
+        // if (true) {
+        // console.log("response.data ", data);
+        const estop_switch_status = data.estop_switch_status;
+        console.log("estop_switch_status :::::::::::: ", estop_switch_status);
+        // const estop_switch_status: string = "1";
+        if (estop_switch_status === "0") {
+          stepList[2].success = "fail";
+        } else {
+          stepList[2].success = "ok";
+        }
+
+        setStepList(stepList);
+        // console.log("stepList ::: ", stepList);
       }
     } catch (error: any) {
       alert("Error: " + error.message);
@@ -171,7 +187,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
   // handleSmallModalOk 수정
   const handleSmallModalOk = async () => {
     setIsSmallModalOpen(false); // 작은 모달 닫기
-    const res = await handleSet(); // handleSet 실행 및 완료 대기
+    const res = await handleGet("estop_switch_status"); // handleSet 실행 및 완료 대기
     console.log("res ::::: ", res);
     if (resolveRef.current) {
       resolveRef.current(true); // Promise 해결
@@ -257,7 +273,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
         updatedMsgRef.current[stepIndex] = (
           <div key={step.no}>
             <WarningTwoTone style={{ marginRight: 8 }} twoToneColor="#f5cb42" />
-            {step.title} {step.success}
+            {step.title} {stepList[stepIndex].success}
             <br />
           </div>
         );
@@ -392,8 +408,8 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
           }}
         >
           <p style={{ fontWeight: "bold" }}>
-            {stepList[2]?.title} 단계에서 확인이 필요합니다!<br></br>3초 안에
-            눌려주세요
+            {stepList[2]?.title} 단계에서 확인이 필요합니다<br></br>Estop을
+            누르고 확인버튼을 눌러주세요
           </p>
         </Modal>
       </ConfigProvider>
