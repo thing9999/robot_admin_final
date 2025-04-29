@@ -133,7 +133,92 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
     },
   ];
 
+  // handleSet을 컴포넌트 스코프에서 정의
+  const handleSet = async () => {
+    const key = "estop_switch_status";
+    const value = "1";
+    try {
+      const response = await fetch("http://localhost:3000/set", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ key, value }),
+      });
+      const data = await response.json();
+      if (response.ok) {
+        console.log(data.message);
+      } else {
+        console.log("Error: " + data.error);
+      }
+    } catch (error: any) {
+      console.log("Error: " + error.message);
+    }
+  };
+
+  const handleGet = async (key: string) => {
+    try {
+      const response = await fetch(`http://localhost:3000/get/${key}`);
+      const data = await response.json();
+      if (response.ok) {
+        console.log("response.data ", data);
+      }
+    } catch (error: any) {
+      alert("Error: " + error.message);
+    }
+  };
+
+  // handleSmallModalOk 수정
+  const handleSmallModalOk = async () => {
+    setIsSmallModalOpen(false); // 작은 모달 닫기
+    const res = await handleSet(); // handleSet 실행 및 완료 대기
+    console.log("res ::::: ", res);
+    if (resolveRef.current) {
+      resolveRef.current(true); // Promise 해결
+    }
+  };
+
   const autoTestStep = () => {
+    // const [key, setKey] = useState("");
+    // const [value, setValue] = useState("");
+    // const [retrievedValue, setRetrievedValue] = useState("");
+
+    // 데이터 저장
+    // const handleSet = async () => {
+    //   const key = "estop_switch_status";
+    //   const value = "1";
+    //   try {
+    //     const response = await fetch("http://localhost:3000/set", {
+    //       method: "POST",
+    //       headers: {
+    //         "Content-Type": "application/json",
+    //       },
+    //       body: JSON.stringify({ key, value }),
+    //     });
+    //     const data = await response.json();
+    //     if (response.ok) {
+    //       alert(data.message);
+    //     } else {
+    //       alert("Error: " + data.error);
+    //     }
+    //   } catch (error: any) {
+    //     alert("Error: " + error.message);
+    //   }
+    // };
+
+    // 데이터 조회
+    // const handleGet = async () => {
+    //   try {
+    //     const response = await fetch(`http://localhost:3000/get/${key}`);
+    //     const data = await response.json();
+    //     if (response.ok) {
+    //       console.log("response.data ", data);
+    //     }
+    //   } catch (error: any) {
+    //     alert("Error: " + error.message);
+    //   }
+    // };
+
     // 기존 인터벌 정리
     intervalIds.current.forEach(clearInterval);
     intervalIds.current = [];
@@ -226,12 +311,12 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
   };
 
   // 작은 모달 확인 버튼 핸들러
-  const handleSmallModalOk = () => {
-    setIsSmallModalOpen(false);
-    if (resolveRef.current) {
-      resolveRef.current(true); // Promise 해결
-    }
-  };
+  // const handleSmallModalOk = () => {
+  //   setIsSmallModalOpen(false);
+  //   if (resolveRef.current) {
+  //     resolveRef.current(true); // Promise 해결
+  //   }
+  // };
 
   useEffect(() => {
     if (open) {
