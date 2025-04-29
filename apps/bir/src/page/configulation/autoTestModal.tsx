@@ -101,6 +101,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
   const resolveRef = useRef<(value: unknown) => void>(); // Promise 해결 함수 저장
   const currentStepIndexRef = useRef<number>(0); // 현재 단계 인덱스 저장
   const updatedMsgRef = useRef<JSX.Element[]>([]); // 메시지 배열 저장
+  const [estopSwitchStatus, setEstopSwitchStatus] = useState("");
 
   const stepListOrgin = [
     {
@@ -170,17 +171,33 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       console.log("data :::: ", data);
 
       if (response.ok) {
-        const estop_switch_status = data.value;
-        console.log("estop_switch_status :::::::::::: ", estop_switch_status);
-        if (estop_switch_status === "0") {
-          stepList[2].success = "fail";
-        } else if (estop_switch_status === "1") {
-          stepList[2].success = "ok";
-        } else {
-          stepList[2].success = "fail";
-        }
+        setEstopSwitchStatus(data.value);
+        setStepList((prevStepList) =>
+          prevStepList.map((step, index) =>
+            index === 2
+              ? {
+                  ...step,
+                  success: data.value === "1" ? "ok" : "fail",
+                }
+              : step
+          )
+        );
+        // console.log("estop_switch_status :::::::::::: ", estopSwitchStatus);
+        // if (estopSwitchStatus === "0") {
+        //   stepList[2].success = "fail";
+        // } else if (estopSwitchStatus === "1") {
+        //   stepList[2].success = "ok";
+        // } else {
+        //   stepList[2].success = "fail";
+        // }
 
-        setStepList(stepList);
+        // setStepList(stepList);
+      } else {
+        setStepList((prevStepList) =>
+          prevStepList.map((step, index) =>
+            index === 2 ? { ...step, success: "fail" } : step
+          )
+        );
       }
     } catch (error: any) {
       stepList[2].success = "fail";
@@ -191,8 +208,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
   // handleSmallModalOk 수정
   const handleSmallModalOk = async () => {
     setIsSmallModalOpen(false); // 작은 모달 닫기
-    const res = await handleGet("estop_switch_status"); // handleSet 실행 및 완료 대기
-    console.log("res ::::: ", res);
+    await handleGet("estop_switch_status"); // handleGet 실행 및 완료 대기
     if (resolveRef.current) {
       resolveRef.current(true); // Promise 해결
     }
