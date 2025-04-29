@@ -39,9 +39,9 @@ app.post("/set", async (req, res) => {
 app.get("/get/:key", async (req, res) => {
   const { key } = req.params;
   try {
-    const value1 = await redis.get(key);
-    console.log("value1 ::: ", value1);
-    const value = "1";
+    const value = await redis.get(key);
+    console.log("value ::::: ", value);
+
     res.json({ key, value });
   } catch (error) {
     res.status(500).json({ error: error.message });
