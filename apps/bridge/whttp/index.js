@@ -3,7 +3,7 @@ const Valkey = require("ioredis");
 const cors = require("cors");
 const uploader = require("./router/upload");
 
-const redis = new Valkey({ host: "10.231.181.246", port: 6379 });
+const redis = new Valkey({ host: "10.231.181.187", port: 6379 });
 
 const app = express();
 const port = 3000;
