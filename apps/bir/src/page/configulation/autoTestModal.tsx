@@ -162,7 +162,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
     console.log("handleGet 실행");
     try {
       // const response = await fetch(`http://10.231.181.246:3000/status`);
-      const response = await fetch(`http://127.0.0.1:3000/status`);
+      const response = await fetch(`http://localhost:3000/status`);
       const data = await response.json();
 
       if (response.ok) {
