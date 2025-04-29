@@ -180,6 +180,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
         // console.log("stepList ::: ", stepList);
       }
     } catch (error: any) {
+      stepList[2].success = "fail";
       alert("Error: " + error.message);
     }
   };
@@ -195,46 +196,6 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
   };
 
   const autoTestStep = () => {
-    // const [key, setKey] = useState("");
-    // const [value, setValue] = useState("");
-    // const [retrievedValue, setRetrievedValue] = useState("");
-
-    // 데이터 저장
-    // const handleSet = async () => {
-    //   const key = "estop_switch_status";
-    //   const value = "1";
-    //   try {
-    //     const response = await fetch("http://localhost:3000/set", {
-    //       method: "POST",
-    //       headers: {
-    //         "Content-Type": "application/json",
-    //       },
-    //       body: JSON.stringify({ key, value }),
-    //     });
-    //     const data = await response.json();
-    //     if (response.ok) {
-    //       alert(data.message);
-    //     } else {
-    //       alert("Error: " + data.error);
-    //     }
-    //   } catch (error: any) {
-    //     alert("Error: " + error.message);
-    //   }
-    // };
-
-    // 데이터 조회
-    // const handleGet = async () => {
-    //   try {
-    //     const response = await fetch(`http://localhost:3000/get/${key}`);
-    //     const data = await response.json();
-    //     if (response.ok) {
-    //       console.log("response.data ", data);
-    //     }
-    //   } catch (error: any) {
-    //     alert("Error: " + error.message);
-    //   }
-    // };
-
     // 기존 인터벌 정리
     intervalIds.current.forEach(clearInterval);
     intervalIds.current = [];
