@@ -6,7 +6,7 @@ const wss = new WebSocket.Server({ port: 3001 });
 const clients = []; // 연결된 클라이언트 저장
 
 // Valkey 클라이언트 설정
-const subscriber = new Valkey({ host: "10.231.181.187", port: 6379 });
+const subscriber = new Valkey({ host: "10.231.181.246", port: 6379 });
 
 // WebSocket 연결 처리
 wss.on("connection", (ws) => {
