@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
-import { Button, ConfigProvider, Modal } from "antd";
+import { Button, ConfigProvider, Modal, Tooltip } from "antd";
 import {
   WarningTwoTone,
   CheckCircleTwoTone,
@@ -9,6 +9,8 @@ import {
   PlayCircleTwoTone,
   SyncOutlined,
 } from "@ant-design/icons";
+import styled, { createGlobalStyle } from "styled-components";
+import { getStatus } from "../../api/api";
 
 // 스타일을 객체로 정의
 const modalClassNames = {
@@ -24,6 +26,8 @@ const globalStyles = `
   .my-modal-body {
     background: #e6f7ff;
     padding: 12px; 
+    max-height: 300px; /* 최대 높이 설정 */
+    overflow-y: auto; /* 세로 스크롤 활성화 */
   }
   .my-modal-mask {
     box-shadow: inset 0 0 15px #fff;
@@ -41,10 +45,10 @@ const globalStyles = `
   .small-modal-content {
     border: 1px solid #333;
     padding: 16px;
-    height: 240px !important; /* 작은 모달 전체 높이 */
+    height: 200px !important; /* 작은 모달 전체 높이 */
   }
   .small-modal-body {
-    height: 100px !important; /* 작은 모달 body 높이 */
+    height: 120px !important; /* 작은 모달 body 높이 */
     display: flex;
     align-items: center;
     justify-content: center;
@@ -55,6 +59,20 @@ const globalStyles = `
     justify-content: center;
     padding: 10px 0;
   }
+`;
+
+const SmallButton = styled.button`
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: bold;
+  text-align: center;
+  text-decoration: none;
+  color: #000;
+  background-color: "#E4EAF7";
+  border: solid 1px #ccc;
+  border-radius: 0px;
+  cursor: pointer;
+  transition: background-color 0.3s;
 `;
 
 interface AutoTestmodalProps {
@@ -81,6 +99,8 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       boxShadow: "inset 0 0 5px #999",
       borderRadius: 5,
       height: "300px",
+      maxHeight: "300px", // 높이 대신 최대 높이 설정
+      overflowY: "auto", // 세로 스크롤 활성화
       padding: "10px 10px",
     },
     mask: {
@@ -97,6 +117,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
 
   const [msg, setMsg] = useState<JSX.Element | string>("");
   const [isSmallModalOpen, setIsSmallModalOpen] = useState(false); // 작은 모달 상태
+  const [remainingTime, setRemainingTime] = useState(5); // 남은 시간 상태 추가
   const intervalIds = useRef<NodeJS.Timeout[]>([]); // 인터벌 ID 저장
   const resolveRef = useRef<(value: unknown) => void>(); // Promise 해결 함수 저장
   const currentStepIndexRef = useRef<number>(0); // 현재 단계 인덱스 저장
@@ -106,237 +127,307 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
   const stepListOrgin = [
     {
       no: 1,
-      title: "lidar data connection",
-      success: "ok",
-      fail: "fail",
-      rtnMsg: "0",
+      title: "로봇 상태",
+      key: "robot_status",
+      desc: "로봇 상태 확인",
+      sucessMsg: "",
+      failMsg: "",
+      active: true,
     },
     {
       no: 2,
-      title: "motor driver connection",
-      success: "ok",
-      fail: "fail",
-      rtnMsg: "0",
+      title: "스타트 버튼 신호",
+      key: "start_switch",
+      desc: "리셋 버튼 동작 여부 확인",
+      sucessMsg: "",
+      failMsg: "",
+      active: true,
     },
     {
       no: 3,
-      title: "ems signal check",
-      success: "",
-      fail: "fail",
-      rtnMsg: "0",
+      title: "비상 정지(EMS) 버튼1 신호",
+      key: "estop_switch_status",
+      desc: "비상정지 버튼 누를 경우 신호 확인",
+      sucessMsg: "",
+      failMsg: "",
+      active: true,
     },
     {
       no: 4,
-      title: "robot status",
-      success: "0",
-      fail: "fail",
-      rtnMsg: "0",
+      title: "브레이크 확인",
+      key: "start_switch",
+      desc: "비상정지 버튼 누른 후 brake 걸림 확인",
+      sucessMsg: "",
+      failMsg:
+        "비상정지를 눌렀으나 Brake가 체결되지 않았습니다\nBrake 설정을 확인해 주세요",
+      active: false,
+    },
+    {
+      no: 5,
+      title: "브레이크 릴리즈 버튼",
+      key: "",
+      desc: "브레이크 릴리즈 버튼 누른 후 brake 풀림 확인",
+      sucessMsg: "",
+      failMsg: "",
+      active: false,
+    },
+    {
+      no: 6,
+      title: "IMU",
+      key: "",
+      desc: "IMU Sensor 동작 확인",
+      sucessMsg: "",
+      failMsg: "",
+      active: false,
+    },
+    {
+      no: 7,
+      title: "CAN 통신",
+      key: "",
+      desc: "CAN 통신 동작 확인",
+      sucessMsg: "",
+      failMsg: "",
+      active: false,
+    },
+    {
+      no: 8,
+      title: "전방 라이다",
+      key: "",
+      desc: "전진 시 장애물에 의한 정지 확인(Protection?)",
+      sucessMsg: "",
+      failMsg: "",
+      active: false,
+    },
+    {
+      no: 9,
+      title: "후방 라이다",
+      key: "",
+      desc: "후진 시 장애물에 의한 정지 확인(Protection?)",
+      sucessMsg: "",
+      failMsg: "",
+      active: false,
+    },
+    {
+      no: 10,
+      title: "범퍼 신호",
+      key: "",
+      desc: "주행 중 범퍼 신호 및 정지 확인",
+      sucessMsg: "",
+      failMsg: "",
+      active: false,
+    },
+    {
+      no: 11,
+      title: "FAN 동작",
+      key: "",
+      desc: "FAN 동작 여부 확인",
+      sucessMsg: "",
+      failMsg: "",
+      active: false,
+    },
+    {
+      no: 12,
+      title: "LED 동작",
+      key: "",
+      desc: "LED 동작 여부 확인",
+      sucessMsg: "",
+      failMsg: "",
+      active: false,
+    },
+    {
+      no: 13,
+      title: "주행메뉴얼/오토스위치",
+      key: "",
+      desc: "스위치 버튼 신호 확인(수동/자동)",
+      sucessMsg: "",
+      failMsg: "",
+      active: false,
+    },
+    {
+      no: 14,
+      title: "Relay Out Port 1",
+      key: "",
+      desc: "Port 1 신호 확인",
+      sucessMsg: "",
+      failMsg: "",
+      active: false,
+    },
+    {
+      no: 15,
+      title: "Relay Out Port 2",
+      key: "",
+      desc: "Port 2 신호 확인",
+      sucessMsg: "",
+      failMsg: "",
+      active: false,
+    },
+    {
+      no: 16,
+      title: "모터 동작",
+      key: "",
+      desc: "전진/후진/회전 동작 확인",
+      sucessMsg: "",
+      failMsg: "",
+      active: false,
     },
   ];
 
   const [stepList, setStepList] = useState(stepListOrgin);
 
-  // handleSet을 컴포넌트 스코프에서 정의
-  const handleSet = async () => {
-    const key = "estop_switch_status";
-    const value = "0";
+  // axios로 서버에 요청 보내는 함수
+  const fetchStepStatus = async (key: string) => {
+    // setLoading(true);
     try {
-      const response = await fetch("http://localhost:3000/set", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ key, value }),
-      });
-      const data = await response.json();
-      if (response.ok) {
-        console.log(data.message);
-      } else {
-        console.log("Error: " + data.error);
+      const data = await getStatus(key);
+      if (data === undefined || data === null) {
+        console.log("에러");
+        return;
       }
-    } catch (error: any) {
-      console.log("Error: " + error.message);
+      return data;
+    } catch (err) {
+      // setError('Error loading users');
+    } finally {
+      // setLoading(false);
     }
   };
 
-  const handleGet = async (key: string) => {
-    try {
-      const response = await fetch(
-        `http://localhost:3000/get/estop_switch_status`
-      );
-      const data = await response.json();
-
-      if (response.ok) {
-        setStopSwitchStatus(data.value);
-        setStepList((prevStepList) => {
-          const updatedList = prevStepList.map((step, index) =>
-            index === 2
-              ? {
-                  ...step,
-                  success: String(data.value) === "1" ? "ok" : "fail",
-                }
-              : step
-          );
-          console.log("New stepList :::: ", updatedList);
-          // 상태 업데이트 후 즉시 렌더링에 사용할 수 있도록 메시지 업데이트
-          updatedMsgRef.current[2] = (
-            <div key={updatedList[2].no}>
-              <WarningTwoTone
-                style={{ marginRight: 8 }}
-                twoToneColor="#f5cb42"
-              />
-              {updatedList[2].title} {updatedList[2].success}
-              <br />
-            </div>
-          );
-          setMsg([...updatedMsgRef.current]);
-          return [...updatedList];
-        });
-      } else {
-        setStepList((prevStepList) => {
-          const updatedList = prevStepList.map((step, index) =>
-            index === 2 ? { ...step, success: "fail" } : step
-          );
-          console.log("New stepList (else) :::: ", updatedList);
-          updatedMsgRef.current[2] = (
-            <div key={updatedList[2].no}>
-              <WarningTwoTone
-                style={{ marginRight: 8 }}
-                twoToneColor="#f5cb42"
-              />
-              {updatedList[2].title} {updatedList[2].success}
-              <br />
-            </div>
-          );
-          setMsg([...updatedMsgRef.current]);
-          return updatedList;
-        });
-      }
-    } catch (error: any) {
-      console.error("Error: ", error.message);
-      setStepList((prevStepList) => {
-        const updatedList = prevStepList.map((step, index) =>
-          index === 2 ? { ...step, success: "fail" } : step
-        );
-        console.log("New stepList (error) :::: ", updatedList);
-        updatedMsgRef.current[2] = (
-          <div key={updatedList[2].no}>
-            <WarningTwoTone style={{ marginRight: 8 }} twoToneColor="#f5cb42" />
-            {updatedList[2].title} {updatedList[2].success}
-            <br />
-          </div>
-        );
-        setMsg([...updatedMsgRef.current]);
-        return updatedList;
-      });
-    }
-  };
-
-  // handleSmallModalOk 수정
-  const handleSmallModalOk = async () => {
-    setIsSmallModalOpen(false); // 작은 모달 닫기
-    await handleGet("estop_switch_status"); // handleGet 실행 및 완료 대기
-    if (resolveRef.current) {
-      resolveRef.current(true); // Promise 해결
-    }
-  };
-
-  const autoTestStep = () => {
-    // 기존 인터벌 정리
-    intervalIds.current.forEach(clearInterval);
-    intervalIds.current = [];
-
+  const autoTestStep = async () => {
+    setMsg([]); // 메시지 초기화
     currentStepIndexRef.current = 0;
-    updatedMsgRef.current = [];
+    const newMessages: JSX.Element[] = [];
 
-    const processStep = async (stepIndex: number) => {
-      if (stepIndex >= stepList.length) return; // 모든 단계 완료
+    // stepList를 순회하며 axios 요청
+    for (const step of stepList) {
+      // if (!step.active) continue; // 비활성 단계는 건너뜀
 
-      const step = { ...stepList[stepIndex] };
-
-      // 초기 단계 메시지 설정
-      updatedMsgRef.current[stepIndex] = (
-        <div key={step.no}>
-          <WarningTwoTone style={{ marginRight: 8 }} twoToneColor="#f5cb42" />
-          {step.title}
-        </div>
-      );
-      setMsg([...updatedMsgRef.current]);
-
-      // step.no === 3인 경우 작은 모달 띄우기
+      // no: 3일 때 작은 모달 띄우기
       if (step.no === 3) {
-        // 모든 인터벌 정지
-        intervalIds.current.forEach(clearInterval);
-        intervalIds.current = [];
-
         setIsSmallModalOpen(true);
+        setRemainingTime(5); // 모달이 열릴 때 타이머 초기화
 
-        // 모달이 닫힐 때까지 기다리기
+        // 작은 모달에서 확인 버튼을 누를 때까지 대기
         await new Promise((resolve) => {
           resolveRef.current = resolve;
         });
-
-        // 성공 메시지 표시
-        updatedMsgRef.current[stepIndex] = (
-          <div key={step.no}>
-            <WarningTwoTone style={{ marginRight: 8 }} twoToneColor="#f5cb42" />
-            {step.title} {stepList[stepIndex].success}
-            <br />
-          </div>
-        );
-        setMsg([...updatedMsgRef.current]);
-        currentStepIndexRef.current++;
-        processStep(currentStepIndexRef.current);
-        return;
+        setIsSmallModalOpen(false);
       }
 
-      // 그 외 단계는 점 추가 로직 수행
-      let dotCount = 0;
-      let isSuccess = false;
+      // 서버에 상태 요청
+      const result = await fetchStepStatus(step.key);
 
-      const dotInterval = setInterval(() => {
-        if (dotCount < 30) {
-          dotCount++;
-          if (dotCount === 29) {
-            isSuccess = true;
+      // result.value에 따라 OK/NG 버튼의 배경색 설정
+      const isOk = result?.value !== "0";
+
+      let okButtonColor = "";
+      let ngButtonColor = "";
+      // 임시
+      if (step.no < 5) {
+        console.log("result :::::::::::::::::::: ", result);
+        okButtonColor = isOk ? "#ff0000" : "#e4eaf7"; // 빨간색 또는 기본
+        ngButtonColor = !isOk ? "#ff0000" : "#e4eaf7"; // 빨간색 또는 기본
+      }
+
+      let statusIcon = isOk ? (
+        <CheckCircleTwoTone />
+      ) : (
+        <WarningTwoTone twoToneColor="#eb2f96" />
+      );
+
+      // 임시
+      if (step.no >= 5) {
+        statusIcon = <WarningTwoTone twoToneColor="#FFEB3B" />;
+      }
+
+      // failMsg가 비어 있지 않을 때만 Tooltip 적용, \n을 줄바꿈으로 처리
+      const ngButton = step.failMsg ? (
+        <Tooltip
+          placement="topLeft"
+          title={
+            <div>
+              {step.failMsg.split("\n").map((line, index) => (
+                <React.Fragment key={index}>
+                  {line}
+                  {index < step.failMsg.split("\n").length - 1 && <br />}
+                </React.Fragment>
+              ))}
+            </div>
           }
-          updatedMsgRef.current[stepIndex] = (
-            <div key={step.no}>
-              <WarningTwoTone
-                style={{ marginRight: 8 }}
-                twoToneColor="#f5cb42"
-              />
-              {step.title} {" . ".repeat(dotCount)}
-            </div>
-          );
-          setMsg([...updatedMsgRef.current]);
-        } else {
-          clearInterval(dotInterval);
-          updatedMsgRef.current[stepIndex] = (
-            <div key={step.no}>
-              <WarningTwoTone
-                style={{ marginRight: 8 }}
-                twoToneColor="#f5cb42"
-              />
-              {step.title} {" . ".repeat(29)} {step.success}
-              <br />
-            </div>
-          );
-          setMsg([...updatedMsgRef.current]);
-          currentStepIndexRef.current++;
-          processStep(currentStepIndexRef.current);
-        }
-      }, 130);
-      intervalIds.current.push(dotInterval);
-    };
+        >
+          <SmallButton style={{ backgroundColor: ngButtonColor }}>
+            NG
+          </SmallButton>
+        </Tooltip>
+      ) : (
+        <SmallButton style={{ backgroundColor: ngButtonColor }}>NG</SmallButton>
+      );
 
-    processStep(currentStepIndexRef.current);
+      newMessages.push(
+        <div
+          key={step.no}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            marginBottom: "10px",
+          }}
+        >
+          <span>
+            {statusIcon} {step.title}
+          </span>
+          <div>
+            <SmallButton
+              style={{ backgroundColor: okButtonColor, marginRight: "10px" }}
+            >
+              OK
+            </SmallButton>
+            {ngButton}
+          </div>
+        </div>
+      );
+
+      // 상태 업데이트
+      setMsg([...newMessages]);
+
+      console.log("step.key === ", step.key);
+      console.log("step.status === ", result);
+    }
   };
+
+  // 작은 모달 타이머 설정
+  useEffect(() => {
+    let timer: NodeJS.Timeout | null = null;
+    let countdown: NodeJS.Timeout | null = null;
+
+    if (isSmallModalOpen) {
+      // 5초 후 모달 닫기
+      timer = setTimeout(() => {
+        setIsSmallModalOpen(false);
+        resolveRef.current?.(false);
+      }, 5000);
+
+      // 1초마다 남은 시간 갱신
+      countdown = setInterval(() => {
+        setRemainingTime((prev) => {
+          if (prev <= 1) {
+            clearInterval(countdown!);
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    }
+
+    // 정리 함수
+    return () => {
+      if (timer) clearTimeout(timer);
+      if (countdown) clearInterval(countdown);
+    };
+  }, [isSmallModalOpen]);
 
   useEffect(() => {
     if (open) {
       setMsg([]); // 모달이 열릴 때 메시지 초기화
-      autoTestStep();
+      autoTestStep(); // 모달이 열리면 테스트 시작
     }
     return () => {
       // 모달이 닫힐 때 인터벌 정리
@@ -379,28 +470,16 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
             </>
           )}
         >
-          <span>{msg}</span>
+          <div>{msg}</div>
         </Modal>
 
         {/* 작은 모달 (step.no === 3) */}
         <Modal
           title="Ems Signal Check"
           open={isSmallModalOpen}
-          onOk={handleSmallModalOk}
-          onCancel={handleSmallModalOk} // 취소 버튼도 동일하게 동작
           width={400}
-          footer={[
-            <div key="footer" className="small-modal-footer">
-              <Button
-                key="ok"
-                type="primary"
-                onClick={handleSmallModalOk}
-                icon={<SyncOutlined spin />}
-              >
-                ems 버튼을 눌러주세요
-              </Button>
-            </div>,
-          ]}
+          closable={false}
+          footer={null}
           classNames={{
             content: "small-modal-content",
             body: "small-modal-body",
@@ -408,7 +487,11 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
         >
           <p style={{ fontWeight: "bold" }}>
             {stepList[2]?.title} 단계에서 확인이 필요합니다<br></br>Estop을
-            누르고 확인버튼을 눌러주세요
+            누르고 확인 버튼을 눌러주세요
+            <span style={{ color: "#ff0000" }}>
+              <br />
+              <center>{remainingTime}초 후 자동으로 닫힙니다</center>
+            </span>
           </p>
         </Modal>
       </ConfigProvider>

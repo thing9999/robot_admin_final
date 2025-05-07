@@ -24,10 +24,10 @@ import {
 import { savedOdomStatus } from "../../reducer/odomReducer";
 import { savedModuleStatus } from "../../reducer/moduleReducer";
 import robotData from "./data/robotData_Origin.json";
-import { Wheel } from "./model/robotData";
 import { MdHelp } from "react-icons/md";
 import styled from "styled-components";
 import { savedRobotStatus } from "../../reducer/configReducer";
+import { to2Fix } from "../../utils/common";
 
 const layout = {
   labelCol: { span: 5 },
@@ -42,7 +42,7 @@ const HorizonDiv = styled.div`
   display: flex;
   align-items: center;
   gap: 8px;
-  width: 100%; /* 부모 너비를 모두 사용 */
+  width: 100%;
   justify-content: space-between;
 `;
 
@@ -53,234 +53,141 @@ export default function Odometry() {
   const [messageApi, contextHolder] = message.useMessage();
   const [form_odom] = Form.useForm();
 
-  const [typeItems, setTypeItems] = useState([
-    "Differencial",
-    "Mecanum",
-    "etc ...",
-  ]);
-  const [wheelPositionItems, setWheelPositionItems] = useState([
+  // Form 초기 wheels 데이터
+  const wheelsArray = [
+    {
+      frame_id: "middle_right",
+      ip_address: "192.168.0.102",
+      radius: 0.001,
+      pose: {
+        x: 0.0,
+        y: 0.56,
+        yaw: 0.0,
+      },
+      topic_name: "front_right",
+      type: "Differencial",
+    },
+    {
+      frame_id: "middle_left",
+      ip_address: "192.168.0.102",
+      radius: 0.001,
+      pose: {
+        x: 0.0,
+        y: -0.56,
+        yaw: 0.0,
+      },
+      topic_name: "front_left",
+      type: "Differencial",
+    },
+  ];
+
+  const initData = {
+    type: "Differencial",
+    distanceX: 0.002,
+    distanceY: 0.002,
+    wheelItems: wheelsArray.map((wheel) => ({
+      type: wheel.type,
+      topic_name: wheel.topic_name,
+      radius: wheel.radius,
+      frame_id: wheel.frame_id,
+      ip_address: wheel.ip_address,
+      poseX: wheel.pose.x,
+      poseY: wheel.pose.y,
+      poseYaw: wheel.pose.yaw,
+    })),
+  };
+
+  // 초기 데이터 상태 관리
+  const [wheelInfo, setWheelInfo] = useState(initData);
+
+  // Form 초기값 설정
+  useEffect(() => {
+    form_odom.setFieldsValue(wheelInfo);
+  }, [wheelInfo, form_odom]);
+
+  const typeItems = ["Differencial", "Mecanum", "etc ..."];
+  const wheelPositionItems = [
     "front_right",
     "front_left",
     "middle_right",
     "middle_left",
     "rear_right",
     "rear_left",
-  ]);
-  // const [typeName, setTypeName] = useState("");
-  // const [modelName, setModelName] = useState("");
-  // const [shapeName, setShapeName] = useState("");
-  // const inputTypeRef = useRef<InputRef>(null);
-  // const inputModelRef = useRef<InputRef>(null);
-  // const inputShapeRef = useRef<InputRef>(null);
+  ];
 
-  // 각 카드의 열림/닫힘 상태를 관리하는 상태 추가
+  // 각 카드의 열림/닫힘 상태 관리
   const [collapsedModule, setCollapsedModule] = useState<{
     [key: number]: boolean;
   }>({});
 
-  // const onFormChange = () => {
-  //   console.log("odometry.onFormChange 실행");
-  //   const odomInfo = {};
-  //   // dispatch(savedOdomStatus(odomInfo));
+  // Form 항목 변경 시 실행되는 함수
+  const handleFormChange = (changedValues: any, allValues: any) => {
+    console.log("Form Changed - Changed Values:", changedValues);
+    console.log("Form Changed - All Values:", allValues);
 
-  //   // const focusInfo = {
-  //   //   tab: "odometry",
-  //   //   module: "wheel",
-  //   //   index: 0,
-  //   // };
-  //   // dispatch(savedModuleStatus(focusInfo));
-  //   // const robotInfo = JSON.parse(JSON.stringify(robotData));
-  //   // console.log("robotInfo ::: ", robotInfo);
-  //   // const robotForm = form_odom.getFieldsValue();
-  //   // robotInfo.sensors.wheels = robotForm.wheelItems;
-  //   // dispatch(savedModuleStatus(robotInfo));
-  // };
+    // 상태 업데이트
+    setWheelInfo((prev) => ({
+      ...prev,
+      ...allValues,
+    }));
 
-  const [wheelsItemsState, setWheelsItemsState] = useState({});
+    // Redux에 로봇 데이터 업데이트
+    const robotInfo = JSON.parse(JSON.stringify(robotData));
+    robotInfo.sensors.wheels = allValues.wheelItems.map((item: any) => ({
+      frame_id: item.frame_id,
+      ip_address: item.ip_address,
+      radius: item.radius,
+      pose: {
+        x: item.poseX,
+        y: item.poseY,
+        yaw: item.poseYaw,
+      },
+      topic_name: item.topic_name,
+      type: item.type,
+    }));
 
-  // InputNumber 값 변경 시 Form 상태 업데이트
+    dispatch(savedRobotStatus(robotInfo));
+
+    console.log("allValues.wheelItems ::: ", allValues);
+  };
+
+  // InputNumber 값 변경 시 Form 상태 동기화
   const handleInputNumberChange = (
-    module: string,
-    fieldName: string,
-    index: number,
+    fieldPath: (string | number)[],
     value: number | null
   ) => {
-    const fieldPath = ["lidarItems", index, fieldName];
-    form_odom.setFieldsValue({
-      wheelItems: {
-        [index]: {
-          [fieldName]: value,
-        },
-      },
-    });
+    const currentValues = form_odom.getFieldsValue();
+    if (fieldPath.length === 1) {
+      form_odom.setFieldsValue({
+        [fieldPath[0]]: value,
+      });
+    } else if (fieldPath[0] === "wheelItems") {
+      const index = fieldPath[1] as number;
+      const fieldName = fieldPath[2] as string;
+      const updatedWheelItems = [...(currentValues.wheelItems || [])];
+      updatedWheelItems[index] = {
+        ...updatedWheelItems[index],
+        [fieldName]: value,
+      };
+      form_odom.setFieldsValue({
+        wheelItems: updatedWheelItems,
+      });
+    }
 
-    const robotInfo = JSON.parse(JSON.stringify(robotData));
-    const odomForm = form_odom.getFieldsValue();
-    robotInfo.sensors.wheels = odomForm.wheelItems;
-    dispatch(savedRobotStatus(robotInfo));
+    const allValues = form_odom.getFieldsValue();
+    handleFormChange({ [fieldPath.join(".")]: value }, allValues);
   };
 
   useLayoutEffect(() => {
-    // Robot Info 가져오기
-    const robotInfo = JSON.parse(JSON.stringify(robotData));
-
-    // "wheel"로 시작하는 키값을 가진 리스트 추출
-    const sensors: any = robotData.sensors;
-    // const wheelsArray: Wheel[] = Object.keys(sensors)
-    //   .filter((key) => key.startsWith("wheel"))
-    //   .map((key) => sensors[key] as Wheel);
-
-    // console.log("wheelsArray ::: ", wheelsArray);
-
-    // 상태 업데이트
-    // setWheelsItems(wheelsArray);
-
-    // console.log("wheelsItems ::: ", wheelsItems);
-
-    // console.log("wheelsArray[0] ::: ", wheelsArray[0]);
-
-    // Form 초기값 설정
-    // const formValues = {
-    //   type: "Differencial",
-    //   distanceX: 0.528,
-    //   distanceY: 0.9,
-    //   wheelItems: wheelsArray.map((wheel) => {
-    //     const wheelData = {
-    //       topic_name: wheel.topic_name,
-    //       radius: wheel.radius,
-    //       pose: {
-    //         x: wheel.pose.x,
-    //         y: wheel.pose.y,
-    //         yaw: wheel.pose.yaw,
-    //       },
-    //     };
-    //     console.log("wheelData:", wheelData);
-    //     return wheelData;
-    //   }),
-    // };
-    // const formValues = {
-    //   type: "Differencial",
-    //   distanceX: 0.528,
-    //   distanceY: 0.9,
-    //   wheelItems: wheelsArray.map((wheel) => ({
-    //     topic_name: wheel.topic_name,
-    //     radius: wheel.radius,
-    //     pose: {
-    //       x: wheel.pose.x,
-    //       y: wheel.pose.y,
-    //       yaw: wheel.pose.yaw,
-    //     },
-    //   })),
-    // };
-
-    // Form 초기값 설정
-    const wheelsArray = [
-      {
-        frame_id: "front_right",
-        ip_address: "192.168.0.102",
-        radius: 0.001,
-        pose: {
-          x: 0.5600000023841858,
-          y: 0.56,
-          yaw: 0.0,
-        },
-        topic_name: "front_right",
-        type: "Differencial",
-      },
-      {
-        frame_id: "front_left",
-        ip_address: "192.168.0.102",
-        radius: 0.001,
-        pose: {
-          x: -0.5600000023841858,
-          y: 0.56,
-          yaw: 0.0,
-        },
-        topic_name: "front_left",
-        type: "Differencial",
-      },
-      {
-        frame_id: "rear_right",
-        ip_address: "192.168.0.102",
-        radius: 0.001,
-        pose: {
-          x: 0.5600000023841858,
-          y: -0.56,
-          yaw: 0.0,
-        },
-        topic_name: "rear_right",
-        type: "Differencial",
-      },
-      {
-        frame_id: "rear_left",
-        ip_address: "192.168.0.102",
-        radius: 0.001,
-        pose: {
-          x: -0.5600000023841858,
-          y: -0.56,
-          yaw: 0.0,
-        },
-        topic_name: "rear_left",
-        type: "Differencial",
-      },
-    ];
-    const initialValues = {
-      type: "Differencial",
-      distanceX: 0.1,
-      distanceY: 0.1,
-      wheelItems: wheelsArray.map((wheel) => ({
-        type: wheel.type,
-        topic_name: wheel.topic_name,
-        frame_id: wheel.frame_id,
-        ip_address: wheel.ip_address,
-        poseX: wheel.pose.x,
-        poseY: wheel.pose.y,
-        poseYaw: wheel.pose.yaw,
-      })),
-    };
-
-    // 상태 업데이트
-    setWheelsItemsState(initialValues);
-
-    // form_odom.setFieldsValue(formValues);
-
-    // form.setFieldsValue({
-    //   wheelItems: wheelsArray.map((wheel) => {
-    //     const wheelData = {
-    //       topic_name: wheel.topic_name,
-    //       radius: wheel.radius,
-    //       pose: {
-    //         x: wheel.pose.x,
-    //         y: wheel.pose.y,
-    //         yaw: wheel.pose.yaw,
-    //       },
-    //     };
-    //     console.log("wheelData:", wheelData);
-    //     return wheelData;
-    //   }),
-    // });
-
-    // Form 초기화 후 값 설정
-    form_odom.setFieldsValue(initialValues);
-
-    // 렌더링 후 확인
-    // setTimeout(() => {
-    //   console.log("Form values after render:", form_odom.getFieldsValue());
-    // }, 0);
     // 최초 focus 정보를 store에 전달
     odometryModuleFocus("odometry", "wheel", 0);
 
-    // console.log("wheelsArray ::: ", wheelsArray);
-
+    // 최초 화면에서 wheel 정보를 reducer에 전달
+    const robotInfo = JSON.parse(JSON.stringify(robotData));
     const odomForm = form_odom.getFieldsValue();
     robotInfo.sensors.wheels = odomForm.wheelItems;
     dispatch(savedRobotStatus(robotInfo));
-  }, [form_odom]);
-
-  // useEffect(() => {
-  //   // wheelsItems 상태가 업데이트된 후 확인
-  //   console.log("wheelsItems updated ::: ", wheelsItems);
-  // }, [wheelsItems]); // wheelsItems가 변경될 때마다 로그 출력
+  }, []);
 
   const odometryModuleFocus = (tab: string, module: string, index: number) => {
     const focusInfo = { tab, module, index };
@@ -295,9 +202,22 @@ export default function Odometry() {
     }));
   };
 
+  // 새로운 wheel 항목의 초기값 정의
+  const newWheelItem = {
+    type: "Differencial",
+    topic_name: wheelPositionItems[0],
+    radius: 0.001,
+    frame_id: "",
+    ip_address: "192.168.0.100",
+    poseX: 0.0,
+    poseY: 0.0,
+    poseYaw: 0.0,
+  };
+
   return (
     <>
       {contextHolder}
+      <div>{wheelInfo.distanceY}</div>
       <Space direction="vertical" size="middle" style={{ display: "flex" }}>
         <div style={{ paddingLeft: "0px", color: "#ed2432" }}>
           <InfoCircleTwoTone twoToneColor="#ed2432" /> 로봇 바퀴 및 odometry
@@ -309,16 +229,8 @@ export default function Odometry() {
           name="odometry_form_complex"
           onFinish={onFinish}
           autoComplete="off"
-          initialValues={{
-            type: "Differential",
-            distanceX: 0.1,
-            distanceY: 0.1,
-            wheelItems: [], // 초기값 설정
-          }}
-          onValuesChange={(changedValues, allValues) => {
-            console.log("onValuesChange - Changed values:", changedValues);
-            console.log("onValuesChange - All values:", allValues);
-          }}
+          initialValues={initData}
+          onValuesChange={handleFormChange}
         >
           {/* Wheel Info 폼 제목 시작 */}
           <div
@@ -361,7 +273,7 @@ export default function Odometry() {
                         label: item,
                         value: item,
                       }))}
-                      defaultValue={`Differencial`}
+                      defaultValue={wheelInfo.type}
                     />
                     <Tooltip title="Wheel Type">
                       <MdHelp
@@ -382,15 +294,10 @@ export default function Odometry() {
                   <HorizonDiv>
                     <InputNumber
                       step={0.001}
-                      defaultValue={0.518} // 동적으로 기본값 설정
-                      // onChange={(value: any) =>
-                      //   handleInputNumberChange(
-                      //     "lidar",
-                      //     "poseX",
-                      //     field.name,
-                      //     value
-                      //   )
-                      // }
+                      value={wheelInfo.distanceX}
+                      onChange={(value) =>
+                        handleInputNumberChange(["distanceX"], value)
+                      }
                     />
                     <Tooltip title="X Distance between wheels">
                       <MdHelp
@@ -411,15 +318,10 @@ export default function Odometry() {
                   <HorizonDiv>
                     <InputNumber
                       step={0.001}
-                      defaultValue={0.0}
-                      // onChange={(value: any) =>
-                      //   handleInputNumberChange(
-                      //     "lidar",
-                      //     "poseX",
-                      //     field.name,
-                      //     value
-                      //   )
-                      // }
+                      value={wheelInfo.distanceY}
+                      onChange={(value) =>
+                        handleInputNumberChange(["distanceY"], value)
+                      }
                     />
                     <Tooltip title="Y Distance between wheels">
                       <MdHelp
@@ -473,7 +375,8 @@ export default function Odometry() {
                         );
                         return;
                       }
-                      add(); // Form.List의 add 함수 호출
+                      messageApi.warning("추가될 예정 입니다");
+                      // add(newWheelItem); // 초기값 제공
                     }}
                   />
                 )}
@@ -483,7 +386,7 @@ export default function Odometry() {
           {/* Wheel 폼 제목 종료 */}
           {/* Wheel 폼 리스트 시작 */}
           <div>
-            {/* <Form.List name="wheelItems">
+            <Form.List name="wheelItems">
               {(fields, { add, remove }) => (
                 <div
                   style={{
@@ -493,10 +396,9 @@ export default function Odometry() {
                   }}
                 >
                   {fields.map((field, index) => {
-                    console.log(
-                      `Field ${field.name} values:`,
-                      form_odom.getFieldValue(["wheelItems", field.name])
-                    );
+                    const wheelItem =
+                      form_odom.getFieldValue(["wheelItems", field.name]) ||
+                      newWheelItem; // 기본값 보장
                     return (
                       <Card
                         style={{ width: "100%" }}
@@ -546,13 +448,7 @@ export default function Odometry() {
                                 <Select
                                   style={{ width: 300 }}
                                   placeholder="Wheel Name"
-                                  // defaultValue={
-                                  //   form.getFieldValue([
-                                  //     "wheelItems",
-                                  //     field.name,
-                                  //     "topic_name",
-                                  //   ]) || wheelPositionItems[0]
-                                  // }
+                                  value={wheelItem.topic_name}
                                   options={wheelPositionItems.map((item) => ({
                                     label: item,
                                     value: item,
@@ -584,13 +480,13 @@ export default function Odometry() {
                               <HorizonDiv>
                                 <InputNumber
                                   step={0.001}
-                                  // defaultValue={
-                                  //   form.getFieldValue([
-                                  //     "wheelItems",
-                                  //     field.name,
-                                  //     "radius",
-                                  //   ]) || 0.152
-                                  // }
+                                  value={wheelItem.radius}
+                                  onChange={(value) =>
+                                    handleInputNumberChange(
+                                      ["wheelItems", field.name, "radius"],
+                                      value
+                                    )
+                                  }
                                 />
                                 <Tooltip title="Wheel radius in meter">
                                   <MdHelp
@@ -611,12 +507,18 @@ export default function Odometry() {
                               </HorizonDiv>
                             </Form.Item>
 
-                            <Form.Item
-                              label="X"
-                              name={[field.name, "pose", "x"]}
-                            >
+                            <Form.Item label="X" name={[field.name, "poseX"]}>
                               <HorizonDiv>
-                                <InputNumber step={0.1} />
+                                <InputNumber
+                                  step={0.01}
+                                  value={to2Fix(wheelItem.poseX)}
+                                  onChange={(value) =>
+                                    handleInputNumberChange(
+                                      ["wheelItems", field.name, "poseX"],
+                                      value
+                                    )
+                                  }
+                                />
                                 <Tooltip title="X axis of Wheel position">
                                   <MdHelp
                                     style={{
@@ -636,12 +538,18 @@ export default function Odometry() {
                               </HorizonDiv>
                             </Form.Item>
 
-                            <Form.Item
-                              label="Y"
-                              name={[field.name, "pose", "y"]}
-                            >
+                            <Form.Item label="Y" name={[field.name, "poseY"]}>
                               <HorizonDiv>
-                                <InputNumber step={0.1} />
+                                <InputNumber
+                                  step={0.01}
+                                  value={wheelItem.poseY}
+                                  onChange={(value) =>
+                                    handleInputNumberChange(
+                                      ["wheelItems", field.name, "poseY"],
+                                      value
+                                    )
+                                  }
+                                />
                                 <Tooltip title="Y axis of Wheel position">
                                   <MdHelp
                                     style={{
@@ -663,10 +571,19 @@ export default function Odometry() {
 
                             <Form.Item
                               label="Yaw"
-                              name={[field.name, "pose", "yaw"]}
+                              name={[field.name, "poseYaw"]}
                             >
                               <HorizonDiv>
-                                <InputNumber step={1} />
+                                <InputNumber
+                                  step={1}
+                                  value={wheelItem.poseYaw}
+                                  onChange={(value) =>
+                                    handleInputNumberChange(
+                                      ["wheelItems", field.name, "poseYaw"],
+                                      value
+                                    )
+                                  }
+                                />
                                 <Tooltip title="Angle of Wheel position">
                                   <MdHelp
                                     style={{
@@ -690,683 +607,6 @@ export default function Odometry() {
                       </Card>
                     );
                   })}
-                </div>
-              )}
-            </Form.List> */}
-
-            <Form.List name="wheelItems">
-              {(fields, { add, remove }) => (
-                <div
-                  style={{
-                    display: "flex",
-                    rowGap: 16,
-                    flexDirection: "column",
-                  }}
-                >
-                  <Card
-                    style={{ width: "100%" }}
-                    size="small"
-                    onFocus={() => {
-                      odometryModuleFocus("odometry", "wheel", 0);
-                    }}
-                    title={
-                      <span
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "8px",
-                        }}
-                      >
-                        wheel{0 + 1}
-                        {collapsedModule[0] ? (
-                          <DownOutlined
-                            onClick={() => toggleModuleCollapse(0)}
-                          />
-                        ) : (
-                          <UpOutlined onClick={() => toggleModuleCollapse(0)} />
-                        )}
-                      </span>
-                    }
-                    key={0}
-                    extra={
-                      <Popconfirm
-                        title="삭제 하시겠습니까?"
-                        okText="네"
-                        cancelText="아니요"
-                        onConfirm={() => remove(0)}
-                      >
-                        <CloseOutlined />
-                      </Popconfirm>
-                    }
-                  >
-                    {!collapsedModule[0] && (
-                      <>
-                        <Form.Item label="Name" name={[0, "topic_name"]}>
-                          <HorizonDiv>
-                            <Select
-                              style={{ width: 300 }}
-                              placeholder="Wheel Name"
-                              options={wheelPositionItems.map((item) => ({
-                                label: item,
-                                value: item,
-                              }))}
-                              defaultValue={`front_right`}
-                            />
-                            <Tooltip title="Wheel Name">
-                              <MdHelp
-                                style={{
-                                  fontSize: "20px",
-                                  color: "#000",
-                                  verticalAlign: "middle",
-                                  paddingBottom: "2px",
-                                }}
-                              />
-                            </Tooltip>
-                            <Button size="small" style={{ marginLeft: "auto" }}>
-                              초기화
-                            </Button>
-                          </HorizonDiv>
-                        </Form.Item>
-
-                        <Form.Item label="Radius" name={[0, "radius"]}>
-                          <HorizonDiv>
-                            <InputNumber step={0.001} defaultValue={0.001} />
-                            <Tooltip title="Wheel radius in meter">
-                              <MdHelp
-                                style={{
-                                  fontSize: "20px",
-                                  color: "#000",
-                                  verticalAlign: "middle",
-                                  paddingBottom: "2px",
-                                }}
-                              />
-                            </Tooltip>
-                            <Button size="small" style={{ marginLeft: "auto" }}>
-                              초기화
-                            </Button>
-                          </HorizonDiv>
-                        </Form.Item>
-
-                        <Form.Item label="X" name={[0, "poseX"]}>
-                          <HorizonDiv>
-                            <InputNumber
-                              step={0.01}
-                              defaultValue={0.56}
-                              onChange={(value: any) =>
-                                handleInputNumberChange(
-                                  "wheel",
-                                  "poseX",
-                                  0,
-                                  value
-                                )
-                              }
-                            />
-                            <Tooltip title="X axis of Wheel position">
-                              <MdHelp
-                                style={{
-                                  fontSize: "20px",
-                                  color: "#000",
-                                  verticalAlign: "middle",
-                                  paddingBottom: "2px",
-                                }}
-                              />
-                            </Tooltip>
-                            <Button size="small" style={{ marginLeft: "auto" }}>
-                              초기화
-                            </Button>
-                          </HorizonDiv>
-                        </Form.Item>
-
-                        <Form.Item label="Y" name={[0, "poseY"]}>
-                          <HorizonDiv>
-                            <InputNumber
-                              step={0.01}
-                              defaultValue={0.56}
-                              onChange={(value: any) =>
-                                handleInputNumberChange(
-                                  "wheel",
-                                  "poseY",
-                                  0,
-                                  value
-                                )
-                              }
-                            />
-                            <Tooltip title="Y axis of Wheel position">
-                              <MdHelp
-                                style={{
-                                  fontSize: "20px",
-                                  color: "#000",
-                                  verticalAlign: "middle",
-                                  paddingBottom: "2px",
-                                }}
-                              />
-                            </Tooltip>
-                            <Button size="small" style={{ marginLeft: "auto" }}>
-                              초기화
-                            </Button>
-                          </HorizonDiv>
-                        </Form.Item>
-
-                        <Form.Item label="Yaw" name={[0, "poseYaw"]}>
-                          <HorizonDiv>
-                            <InputNumber step={1} defaultValue={0.0} />
-                            <Tooltip title="Angle of Wheel position">
-                              <MdHelp
-                                style={{
-                                  fontSize: "20px",
-                                  color: "#000",
-                                  verticalAlign: "middle",
-                                  paddingBottom: "2px",
-                                }}
-                              />
-                            </Tooltip>
-                            <Button size="small" style={{ marginLeft: "auto" }}>
-                              초기화
-                            </Button>
-                          </HorizonDiv>
-                        </Form.Item>
-                      </>
-                    )}
-                  </Card>
-
-                  <Card
-                    style={{ width: "100%" }}
-                    size="small"
-                    onFocus={() => {
-                      odometryModuleFocus("odometry", "wheel", 1);
-                    }}
-                    title={
-                      <span
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "8px",
-                        }}
-                      >
-                        wheel{1 + 1}
-                        {collapsedModule[1] ? (
-                          <DownOutlined
-                            onClick={() => toggleModuleCollapse(1)}
-                          />
-                        ) : (
-                          <UpOutlined onClick={() => toggleModuleCollapse(1)} />
-                        )}
-                      </span>
-                    }
-                    key={1}
-                    extra={
-                      <Popconfirm
-                        title="삭제 하시겠습니까?"
-                        okText="네"
-                        cancelText="아니요"
-                        onConfirm={() => remove(1)}
-                      >
-                        <CloseOutlined />
-                      </Popconfirm>
-                    }
-                  >
-                    {!collapsedModule[1] && (
-                      <>
-                        <Form.Item label="Name" name={[1, "topic_name"]}>
-                          <HorizonDiv>
-                            <Select
-                              style={{ width: 300 }}
-                              placeholder="Wheel Name"
-                              options={wheelPositionItems.map((item) => ({
-                                label: item,
-                                value: item,
-                              }))}
-                              defaultValue={`front_left`}
-                            />
-                            <Tooltip title="Wheel Name">
-                              <MdHelp
-                                style={{
-                                  fontSize: "20px",
-                                  color: "#000",
-                                  verticalAlign: "middle",
-                                  paddingBottom: "2px",
-                                }}
-                              />
-                            </Tooltip>
-                            <Button size="small" style={{ marginLeft: "auto" }}>
-                              초기화
-                            </Button>
-                          </HorizonDiv>
-                        </Form.Item>
-
-                        <Form.Item label="Radius" name={[1, "radius"]}>
-                          <HorizonDiv>
-                            <InputNumber step={0.001} defaultValue={0.001} />
-                            <Tooltip title="Wheel radius in meter">
-                              <MdHelp
-                                style={{
-                                  fontSize: "20px",
-                                  color: "#000",
-                                  verticalAlign: "middle",
-                                  paddingBottom: "2px",
-                                }}
-                              />
-                            </Tooltip>
-                            <Button size="small" style={{ marginLeft: "auto" }}>
-                              초기화
-                            </Button>
-                          </HorizonDiv>
-                        </Form.Item>
-
-                        <Form.Item label="X" name={[1, "poseX"]}>
-                          <HorizonDiv>
-                            <InputNumber
-                              step={0.01}
-                              defaultValue={-0.56}
-                              onChange={(value: any) =>
-                                handleInputNumberChange(
-                                  "wheel",
-                                  "poseX",
-                                  1,
-                                  value
-                                )
-                              }
-                            />
-                            <Tooltip title="X axis of Wheel position">
-                              <MdHelp
-                                style={{
-                                  fontSize: "20px",
-                                  color: "#000",
-                                  verticalAlign: "middle",
-                                  paddingBottom: "2px",
-                                }}
-                              />
-                            </Tooltip>
-                            <Button size="small" style={{ marginLeft: "auto" }}>
-                              초기화
-                            </Button>
-                          </HorizonDiv>
-                        </Form.Item>
-
-                        <Form.Item label="Y" name={[1, "poseY"]}>
-                          {/* <Form.Item label="Y" name={[1, "pose", "y"]}> */}
-                          <HorizonDiv>
-                            <InputNumber
-                              step={0.01}
-                              defaultValue={0.56}
-                              onChange={(value: any) =>
-                                handleInputNumberChange(
-                                  "wheel",
-                                  "poseY",
-                                  1,
-                                  value
-                                )
-                              }
-                            />
-                            <Tooltip title="Y axis of Wheel position">
-                              <MdHelp
-                                style={{
-                                  fontSize: "20px",
-                                  color: "#000",
-                                  verticalAlign: "middle",
-                                  paddingBottom: "2px",
-                                }}
-                              />
-                            </Tooltip>
-                            <Button size="small" style={{ marginLeft: "auto" }}>
-                              초기화
-                            </Button>
-                          </HorizonDiv>
-                        </Form.Item>
-
-                        <Form.Item label="Yaw" name={[1, "poseYaw"]}>
-                          <HorizonDiv>
-                            <InputNumber step={1} defaultValue={0.0} />
-                            <Tooltip title="Angle of Wheel position">
-                              <MdHelp
-                                style={{
-                                  fontSize: "20px",
-                                  color: "#000",
-                                  verticalAlign: "middle",
-                                  paddingBottom: "2px",
-                                }}
-                              />
-                            </Tooltip>
-                            <Button size="small" style={{ marginLeft: "auto" }}>
-                              초기화
-                            </Button>
-                          </HorizonDiv>
-                        </Form.Item>
-                      </>
-                    )}
-                  </Card>
-
-                  <Card
-                    style={{ width: "100%" }}
-                    size="small"
-                    onFocus={() => {
-                      odometryModuleFocus("odometry", "wheel", 2);
-                    }}
-                    title={
-                      <span
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "8px",
-                        }}
-                      >
-                        wheel{2 + 1}
-                        {collapsedModule[2] ? (
-                          <DownOutlined
-                            onClick={() => toggleModuleCollapse(2)}
-                          />
-                        ) : (
-                          <UpOutlined onClick={() => toggleModuleCollapse(2)} />
-                        )}
-                      </span>
-                    }
-                    key={2}
-                    extra={
-                      <Popconfirm
-                        title="삭제 하시겠습니까?"
-                        okText="네"
-                        cancelText="아니요"
-                        onConfirm={() => remove(2)}
-                      >
-                        <CloseOutlined />
-                      </Popconfirm>
-                    }
-                  >
-                    {!collapsedModule[2] && (
-                      <>
-                        <Form.Item label="Name" name={[2, "topic_name"]}>
-                          <HorizonDiv>
-                            <Select
-                              style={{ width: 300 }}
-                              placeholder="Wheel Name"
-                              options={wheelPositionItems.map((item) => ({
-                                label: item,
-                                value: item,
-                              }))}
-                              defaultValue={`rear_right`}
-                            />
-                            <Tooltip title="Wheel Name">
-                              <MdHelp
-                                style={{
-                                  fontSize: "20px",
-                                  color: "#000",
-                                  verticalAlign: "middle",
-                                  paddingBottom: "2px",
-                                }}
-                              />
-                            </Tooltip>
-                            <Button size="small" style={{ marginLeft: "auto" }}>
-                              초기화
-                            </Button>
-                          </HorizonDiv>
-                        </Form.Item>
-
-                        <Form.Item label="Radius" name={[2, "radius"]}>
-                          <HorizonDiv>
-                            <InputNumber step={0.001} defaultValue={0.001} />
-                            <Tooltip title="Wheel radius in meter">
-                              <MdHelp
-                                style={{
-                                  fontSize: "20px",
-                                  color: "#000",
-                                  verticalAlign: "middle",
-                                  paddingBottom: "2px",
-                                }}
-                              />
-                            </Tooltip>
-                            <Button size="small" style={{ marginLeft: "auto" }}>
-                              초기화
-                            </Button>
-                          </HorizonDiv>
-                        </Form.Item>
-
-                        <Form.Item label="X" name={[2, "poseX"]}>
-                          <HorizonDiv>
-                            <InputNumber
-                              step={0.01}
-                              defaultValue={0.56}
-                              onChange={(value: any) =>
-                                handleInputNumberChange(
-                                  "wheel",
-                                  "poseX",
-                                  2,
-                                  value
-                                )
-                              }
-                            />
-                            <Tooltip title="X axis of Wheel position">
-                              <MdHelp
-                                style={{
-                                  fontSize: "20px",
-                                  color: "#000",
-                                  verticalAlign: "middle",
-                                  paddingBottom: "2px",
-                                }}
-                              />
-                            </Tooltip>
-                            <Button size="small" style={{ marginLeft: "auto" }}>
-                              초기화
-                            </Button>
-                          </HorizonDiv>
-                        </Form.Item>
-
-                        <Form.Item label="Y" name={[2, "poseY"]}>
-                          <HorizonDiv>
-                            <InputNumber
-                              step={0.01}
-                              defaultValue={-0.56}
-                              onChange={(value: any) =>
-                                handleInputNumberChange(
-                                  "wheel",
-                                  "poseY",
-                                  2,
-                                  value
-                                )
-                              }
-                            />
-                            <Tooltip title="Y axis of Wheel position">
-                              <MdHelp
-                                style={{
-                                  fontSize: "20px",
-                                  color: "#000",
-                                  verticalAlign: "middle",
-                                  paddingBottom: "2px",
-                                }}
-                              />
-                            </Tooltip>
-                            <Button size="small" style={{ marginLeft: "auto" }}>
-                              초기화
-                            </Button>
-                          </HorizonDiv>
-                        </Form.Item>
-
-                        <Form.Item label="Yaw" name={[2, "poseYaw"]}>
-                          <HorizonDiv>
-                            <InputNumber step={1} defaultValue={0.0} />
-                            <Tooltip title="Angle of Wheel position">
-                              <MdHelp
-                                style={{
-                                  fontSize: "20px",
-                                  color: "#000",
-                                  verticalAlign: "middle",
-                                  paddingBottom: "2px",
-                                }}
-                              />
-                            </Tooltip>
-                            <Button size="small" style={{ marginLeft: "auto" }}>
-                              초기화
-                            </Button>
-                          </HorizonDiv>
-                        </Form.Item>
-                      </>
-                    )}
-                  </Card>
-
-                  <Card
-                    style={{ width: "100%" }}
-                    size="small"
-                    onFocus={() => {
-                      odometryModuleFocus("odometry", "wheel", 3);
-                    }}
-                    title={
-                      <span
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "8px",
-                        }}
-                      >
-                        wheel{3 + 1}
-                        {collapsedModule[3] ? (
-                          <DownOutlined
-                            onClick={() => toggleModuleCollapse(3)}
-                          />
-                        ) : (
-                          <UpOutlined onClick={() => toggleModuleCollapse(3)} />
-                        )}
-                      </span>
-                    }
-                    key={3}
-                    extra={
-                      <Popconfirm
-                        title="삭제 하시겠습니까?"
-                        okText="네"
-                        cancelText="아니요"
-                        onConfirm={() => remove(3)}
-                      >
-                        <CloseOutlined />
-                      </Popconfirm>
-                    }
-                  >
-                    {!collapsedModule[3] && (
-                      <>
-                        <Form.Item label="Name" name={[3, "topic_name"]}>
-                          <HorizonDiv>
-                            <Select
-                              style={{ width: 300 }}
-                              placeholder="Wheel Name"
-                              options={wheelPositionItems.map((item) => ({
-                                label: item,
-                                value: item,
-                              }))}
-                              defaultValue={`rear_left`}
-                            />
-                            <Tooltip title="Wheel Name">
-                              <MdHelp
-                                style={{
-                                  fontSize: "20px",
-                                  color: "#000",
-                                  verticalAlign: "middle",
-                                  paddingBottom: "2px",
-                                }}
-                              />
-                            </Tooltip>
-                            <Button size="small" style={{ marginLeft: "auto" }}>
-                              초기화
-                            </Button>
-                          </HorizonDiv>
-                        </Form.Item>
-
-                        <Form.Item label="Radius" name={[3, "radius"]}>
-                          <HorizonDiv>
-                            <InputNumber step={0.001} defaultValue={0.001} />
-                            <Tooltip title="Wheel radius in meter">
-                              <MdHelp
-                                style={{
-                                  fontSize: "20px",
-                                  color: "#000",
-                                  verticalAlign: "middle",
-                                  paddingBottom: "2px",
-                                }}
-                              />
-                            </Tooltip>
-                            <Button size="small" style={{ marginLeft: "auto" }}>
-                              초기화
-                            </Button>
-                          </HorizonDiv>
-                        </Form.Item>
-
-                        <Form.Item label="X" name={[3, "poseX"]}>
-                          <HorizonDiv>
-                            <InputNumber
-                              step={0.01}
-                              defaultValue={-0.56}
-                              onChange={(value: any) =>
-                                handleInputNumberChange(
-                                  "wheel",
-                                  "poseX",
-                                  3,
-                                  value
-                                )
-                              }
-                            />
-                            <Tooltip title="X axis of Wheel position">
-                              <MdHelp
-                                style={{
-                                  fontSize: "20px",
-                                  color: "#000",
-                                  verticalAlign: "middle",
-                                  paddingBottom: "2px",
-                                }}
-                              />
-                            </Tooltip>
-                            <Button size="small" style={{ marginLeft: "auto" }}>
-                              초기화
-                            </Button>
-                          </HorizonDiv>
-                        </Form.Item>
-
-                        <Form.Item label="Y" name={[3, "poseY"]}>
-                          <HorizonDiv>
-                            <InputNumber
-                              step={0.01}
-                              defaultValue={-0.56}
-                              onChange={(value: any) =>
-                                handleInputNumberChange(
-                                  "wheel",
-                                  "poseY",
-                                  3,
-                                  value
-                                )
-                              }
-                            />
-                            <Tooltip title="Y axis of Wheel position">
-                              <MdHelp
-                                style={{
-                                  fontSize: "20px",
-                                  color: "#000",
-                                  verticalAlign: "middle",
-                                  paddingBottom: "2px",
-                                }}
-                              />
-                            </Tooltip>
-                            <Button size="small" style={{ marginLeft: "auto" }}>
-                              초기화
-                            </Button>
-                          </HorizonDiv>
-                        </Form.Item>
-
-                        <Form.Item label="Yaw" name={[3, "poseYaw"]}>
-                          <HorizonDiv>
-                            <InputNumber step={0.1} defaultValue={0.0} />
-                            <Tooltip title="Angle of Wheel position">
-                              <MdHelp
-                                style={{
-                                  fontSize: "20px",
-                                  color: "#000",
-                                  verticalAlign: "middle",
-                                  paddingBottom: "2px",
-                                }}
-                              />
-                            </Tooltip>
-                            <Button size="small" style={{ marginLeft: "auto" }}>
-                              초기화
-                            </Button>
-                          </HorizonDiv>
-                        </Form.Item>
-                      </>
-                    )}
-                  </Card>
                 </div>
               )}
             </Form.List>

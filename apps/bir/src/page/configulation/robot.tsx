@@ -15,6 +15,8 @@ const ROBOT_SIZE_WIDTH = 250; // 사각 로봇 가로 길이
 const ROBOT_SIZE_HEIGHT = 400; // 사각 로봇 세로 길이
 const ROBOT_SIZE_RADIUS = 240; // 원형 로봇 지름
 const CIRCLE_RADIUS = 15; // 모듈 원 지름
+const RECT_WIDTH = 15;
+const RECT_HEIGHT = 30;
 const DEFAULT_CIRCLE_COLOR = "#607D8B";
 const SELECTED_CIRCLE_COLOR = "#FF0000";
 const ORIGIN_SHAPE_SCALE = 1;
@@ -139,6 +141,8 @@ export default function Robot({ activeTabName }: { activeTabName: string }) {
 
       // console.log("activeTabName ;;;;;; ", activeTabName);
 
+      console.log("robotInfo?.sensors? ::::::::::: ", robotInfo?.sensors);
+
       if (focusInfo.module === "lidar") {
         setModuleInfoList(Object.values(robotInfo?.sensors?.lidars || {}));
       } else if (focusInfo.module === "camera") {
@@ -252,10 +256,8 @@ export default function Robot({ activeTabName }: { activeTabName: string }) {
         />
       )}
       {/* 모듈 원들 */}
-      {(activeTabName === "sensors" || activeTabName === "odometry") &&
+      {activeTabName === "sensors" &&
         moduleInfoList.map((module: any, index: number) => {
-          // console.log("module ::: ", module);
-          // console.log("");
           const circleKey = `circle${index + 1}`;
           const scale = circleStates[circleKey]?.scale || ORIGIN_SHAPE_SCALE;
           const fill = circleStates[circleKey]?.fill || DEFAULT_CIRCLE_COLOR;
@@ -267,14 +269,42 @@ export default function Robot({ activeTabName }: { activeTabName: string }) {
               style={{
                 left:
                   centerPosition.x +
-                  module.poseX * DEFAULT_STAGE_RATIO -
+                  module.poseY * DEFAULT_STAGE_RATIO -
                   CIRCLE_RADIUS,
                 bottom:
                   centerPosition.y +
-                  module.poseY * DEFAULT_STAGE_RATIO -
+                  module.poseX * DEFAULT_STAGE_RATIO -
                   CIRCLE_RADIUS,
                 width: CIRCLE_RADIUS * 2,
                 height: CIRCLE_RADIUS * 2,
+                backgroundColor: fill,
+                transform: `scale(${scale})`,
+              }}
+            />
+          );
+        })}
+
+      {activeTabName === "odometry" &&
+        moduleInfoList.map((module: any, index: number) => {
+          const circleKey = `circle${index + 1}`;
+          const scale = circleStates[circleKey]?.scale || ORIGIN_SHAPE_SCALE;
+          const fill = circleStates[circleKey]?.fill || DEFAULT_CIRCLE_COLOR;
+
+          return (
+            <div
+              key={index}
+              className="module-rectangle"
+              style={{
+                left:
+                  centerPosition.x +
+                  module.poseY * DEFAULT_STAGE_RATIO -
+                  CIRCLE_RADIUS,
+                bottom:
+                  centerPosition.y +
+                  module.poseX * DEFAULT_STAGE_RATIO -
+                  CIRCLE_RADIUS,
+                width: RECT_WIDTH * 2,
+                height: RECT_HEIGHT * 2,
                 backgroundColor: fill,
                 transform: `scale(${scale})`,
               }}
