@@ -161,9 +161,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
 
   const handleGet = async (key: string) => {
     try {
-      const response = await fetch(
-        `http://localhost:3000/get/estop_switch_status`
-      );
+      const response = await fetch(`http://localhost:3001/set`);
       const data = await response.json();
 
       if (response.ok) {
