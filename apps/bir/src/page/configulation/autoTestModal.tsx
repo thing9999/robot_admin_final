@@ -517,7 +517,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
           }}
         >
           <p style={{ fontWeight: "bold" }}>
-            {stepList[2]?.title} 단계에서 확인이 필요합니다<br></br>버튼을
+            {stepList[2]?.title} 단계에서 확인이 필요합니다<br></br>estop 버튼을
             눌러주세요
             <span style={{ color: "#ff0000" }}>
               <br />
