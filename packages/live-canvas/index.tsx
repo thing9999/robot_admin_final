@@ -5,11 +5,11 @@ import { OrbitControls } from "@react-three/drei";
 
 const MAX_POINTS = 100000;
 const WS_RECONNECT_INTERVAL = 5000;
-const POINT_SIZE = 0.1;
+const POINT_SIZE = 3.0; // Increased for better visibility
 const COLORS = {
-  submap: "#00dd6b", // Blue for submap points
-  rearScan: "#ff0d00",
-  frontScan: "#6e8bb9",
+  submap: "#00ccff", // Bright cyan for submap points
+  rearScan: "#ff6600", // Orange to distinguish from robot
+  frontScan: "#cc66ff", // Bright purple
 };
 
 // Static submap and robot data from provided JSON
@@ -27,14 +27,14 @@ const STATIC_SUBMAP = {
 
 // Create circular texture for points
 const createCircleTexture = () => {
-  const size = 64; // Texture size
+  const size = 128; // Increased texture size for sharper circles
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;
   const context = canvas.getContext("2d");
   if (!context) return null;
 
-  // Draw a white circle on a transparent background
+  // Draw a bright white circle on a transparent background
   context.beginPath();
   context.arc(size / 2, size / 2, size / 2 - 2, 0, Math.PI * 2);
   context.fillStyle = "white";
@@ -156,8 +156,15 @@ function RobotMarker() {
       0,
       STATIC_SUBMAP.origin.y
     );
-    const length = 5;
-    const arrow = new THREE.ArrowHelper(dir, origin, length, 0xff0000, 1, 1);
+    const length = 7; // Increased for visibility
+    const arrow = new THREE.ArrowHelper(
+      dir,
+      origin,
+      length,
+      0xff0000,
+      1.5,
+      1.5
+    );
     arrow.layers.set(1);
     scene.add(arrow);
     arrowRef.current = arrow;
@@ -174,7 +181,7 @@ function RobotMarker() {
     STATIC_SUBMAP.origin.y,
   ]);
 
-  return <Particles points={points} pointColor="red" pointSize={5} />;
+  return <Particles points={points} pointColor="red" pointSize={8} />; // Larger size
 }
 
 function Particles({
@@ -191,7 +198,7 @@ function Particles({
   const { camera, scene } = useThree();
   const pointCountRef = useRef<number>(0);
   const clickPosition = useRef(new THREE.Vector3());
-  const circleTexture = useRef(createCircleTexture()); // Create circular texture
+  const circleTexture = useRef(createCircleTexture());
 
   const pointCount = points.length / 3;
 
@@ -276,11 +283,11 @@ function Particles({
         size={pointSize}
         sizeAttenuation
         transparent
-        opacity={0.8}
+        opacity={1.0} // Increased for clarity
         depthWrite={false}
         vertexColors
-        map={circleTexture.current} // Apply circular texture
-        alphaTest={0.5} // Ensure transparent parts are not rendered
+        map={circleTexture.current}
+        alphaTest={0.5}
       />
     </points>
   );
@@ -368,8 +375,16 @@ function Slam() {
         style={{ background: "black" }}
         camera={{ position: [0, 100, 0], fov: 60, near: 0.1, far: 5000 }}
       >
-        <ambientLight intensity={0.25} />
-        <pointLight intensity={0.75} position={[500, 500, 1000]} />
+        <ambientLight intensity={0.5} /> {/* Increased intensity */}
+        <pointLight
+          intensity={1.0} // Increased intensity
+          position={[200, 200, 500]} // Closer position
+        />
+        <directionalLight
+          intensity={0.5} // Additional light for points
+          position={[0, 100, 0]}
+          color="white"
+        />
         <OrbitControls
           enableRotate
           enableZoom
