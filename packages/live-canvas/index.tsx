@@ -5,7 +5,7 @@ import { OrbitControls } from "@react-three/drei";
 
 const MAX_POINTS = 100000;
 const WS_RECONNECT_INTERVAL = 5000;
-const POINT_SIZE = 1.0;
+const POINT_SIZE = 0.7;
 const COLORS = {
   submap: "#00ff00",
   rearScan: "#ff0000",
@@ -111,7 +111,7 @@ function CameraSetup() {
     camera.up.set(0, 1, 0);
     camera.lookAt(0, 0, 0);
     if (camera instanceof THREE.PerspectiveCamera) {
-      camera.fov = 60;
+      // camera.fov = 60;
       camera.near = 0.1;
       camera.far = 5000;
       camera.updateProjectionMatrix();

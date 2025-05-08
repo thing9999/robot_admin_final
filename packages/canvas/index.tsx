@@ -55,7 +55,7 @@ export const Canvas = (options: IuseCanvas) => {
 
   // WebSocket 메시지 핸들러 내부 수정
   useEffect(() => {
-    const ws = new WebSocket("ws://localhost:8001/ws");
+    const ws = new WebSocket("ws://10.231.181.187:8001/ws");
     ws.onopen = () => {
       console.log("WebSocket connection opened");
       ws.send(
