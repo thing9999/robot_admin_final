@@ -86,7 +86,7 @@ export default function Vehicle() {
   const [messageApi, contextHolder] = message.useMessage();
   const [form] = Form.useForm();
 
-  const [typeItems, setTypeItems] = useState(["Lift", "Towed", "etc ..."]);
+  const [typeItems, setTypeItems] = useState(["LIFT", "TOW", "C/V", "etc"]);
   const [modelItems, setModelItems] = useState(["TN", "SY", "KS", "etc ..."]);
   const [shapeItems, setShapeItems] = useState([
     "원형",
@@ -191,7 +191,7 @@ export default function Vehicle() {
       <Space direction="vertical" size="middle" style={{ display: "flex" }}>
         <div style={{ paddingLeft: "0px", color: "#ed2432" }}>
           <InfoCircleTwoTone twoToneColor="#ed2432" /> The used vehicle type and
-          odometry input.
+          input.
         </div>
         <Form
           {...layout}
@@ -201,6 +201,134 @@ export default function Vehicle() {
           autoComplete="off"
           initialValues={{ geometryItems: [{}] }} // 초기값
         >
+          {/* Vehicle Info 폼 제목 시작 */}
+          <div
+            style={{
+              padding: "5px 10px 5px 10px",
+              border: "solid 0px #1677FF",
+              background: "#1677FF",
+              borderRadius: "8px 8px 0px 0px",
+            }}
+          >
+            <span style={{ color: "#FFF" }}>Vehicle Info. </span>
+            <Tooltip title="Wheel Base Information">
+              <MdHelp
+                style={{
+                  fontSize: "20px",
+                  color: "#FFF",
+                  verticalAlign: "middle",
+                  paddingBottom: "2px",
+                }}
+              />
+            </Tooltip>
+          </div>
+          {/* Vehicle Info 폼 제목 종료 */}
+          {/* Vehicle Info 폼 시작 */}
+          <div>
+            <div
+              style={{
+                display: "flex",
+                rowGap: 16,
+                flexDirection: "column",
+              }}
+            >
+              <Card style={{ width: "100%" }} size="small">
+                <Form.Item label="Type" name="type">
+                  <HorizonDiv>
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "8px",
+                      }}
+                    >
+                      <Select
+                        style={{ width: 300 }}
+                        placeholder="Wheel Type"
+                        options={typeItems.map((item) => ({
+                          label: item,
+                          value: item,
+                        }))}
+                        defaultValue={`LIFT`}
+                      />
+                      <Tooltip title="TYPE">
+                        <MdHelp
+                          style={{
+                            fontSize: "20px",
+                            color: "#000",
+                            verticalAlign: "middle",
+                            paddingBottom: "2px",
+                          }}
+                        />
+                      </Tooltip>
+                    </div>
+                    {/* <Button size="small" style={{ marginLeft: "auto" }}>
+                      초기화
+                    </Button> */}
+                  </HorizonDiv>
+                </Form.Item>
+                <Form.Item label="Site" name="site">
+                  <HorizonDiv>
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "8px",
+                      }}
+                    >
+                      <Input
+                        // value={wheelInfo.distanceX}
+                        // onChange={(value) =>
+                        //   handleInputNumberChange(["distanceX"], value)
+                        // }
+                        style={{ width: "300px" }}
+                        defaultValue={`TN`}
+                      />
+                      <Tooltip title="SITE">
+                        <MdHelp
+                          style={{
+                            fontSize: "20px",
+                            color: "#000",
+                            verticalAlign: "middle",
+                            paddingBottom: "2px",
+                          }}
+                        />
+                      </Tooltip>
+                    </div>
+                    {/* <Button size="small" style={{ marginLeft: "auto" }}>
+                      초기화
+                    </Button> */}
+                  </HorizonDiv>
+                </Form.Item>
+                <Form.Item label="Name" name="name">
+                  <HorizonDiv>
+                    <InputNumber
+                      // value={wheelInfo.distanceY}
+                      // onChange={(value) =>
+                      //   handleInputNumberChange(["distanceY"], value)
+                      // }
+                      style={{ width: "300px" }}
+                      defaultValue={`ARM01`}
+                    />
+                    <Tooltip title="NAME">
+                      <MdHelp
+                        style={{
+                          fontSize: "20px",
+                          color: "#000",
+                          verticalAlign: "middle",
+                          paddingBottom: "2px",
+                        }}
+                      />
+                    </Tooltip>
+                    <Button size="small" style={{ marginLeft: "auto" }}>
+                      초기화
+                    </Button>
+                  </HorizonDiv>
+                </Form.Item>
+              </Card>
+            </div>
+          </div>
+          {/* Vehicle Info 폼 종료 */}
           {/* Gerometry 폼 제목 시작 */}
           <div
             style={{
@@ -208,6 +336,7 @@ export default function Vehicle() {
               border: "solid 0px #1677FF",
               background: "#1677FF",
               borderRadius: "8px 8px 0px 0px",
+              marginTop: "16px",
             }}
           >
             <span style={{ color: "#FFF" }}>GEOMETRYs </span>
