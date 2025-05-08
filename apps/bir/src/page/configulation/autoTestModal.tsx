@@ -11,6 +11,7 @@ import {
 } from "@ant-design/icons";
 import styled, { createGlobalStyle } from "styled-components";
 import { getStatus } from "../../api/api";
+import { MdHelp } from "react-icons/md";
 
 // 스타일을 객체로 정의
 const modalClassNames = {
@@ -373,7 +374,19 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
         >
           <span>
             {statusIcon} {step.title}
+            <Tooltip title={step.desc}>
+              <MdHelp
+                style={{
+                  fontSize: "20px",
+                  color: "#8DC97B",
+                  verticalAlign: "middle",
+                  paddingBottom: "2px",
+                  marginLeft: "10px",
+                }}
+              />
+            </Tooltip>
           </span>
+
           <div>
             <SmallButton
               style={{ backgroundColor: okButtonColor, marginRight: "10px" }}
