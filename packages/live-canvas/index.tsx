@@ -5,11 +5,11 @@ import { OrbitControls } from "@react-three/drei";
 
 const MAX_POINTS = 100000;
 const WS_RECONNECT_INTERVAL = 5000;
-const POINT_SIZE = 0.7;
+const POINT_SIZE = 0.1;
 const COLORS = {
-  submap: "#00ff00",
-  rearScan: "#ff0000",
-  frontScan: "#7676d3",
+  submap: "#00dd6b", // Blue for submap points
+  rearScan: "#ff0d00",
+  frontScan: "#6e8bb9",
 };
 
 // Static submap and robot data from provided JSON
@@ -23,6 +23,26 @@ const STATIC_SUBMAP = {
     { x: -1.6008813381195068, y: 3.772658348083496 },
     { x: -1.5952335596084595, y: 3.6301448345184 },
   ],
+};
+
+// Create circular texture for points
+const createCircleTexture = () => {
+  const size = 64; // Texture size
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const context = canvas.getContext("2d");
+  if (!context) return null;
+
+  // Draw a white circle on a transparent background
+  context.beginPath();
+  context.arc(size / 2, size / 2, size / 2 - 2, 0, Math.PI * 2);
+  context.fillStyle = "white";
+  context.fill();
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.needsUpdate = true;
+  return texture;
 };
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -75,7 +95,7 @@ const setupWebSocket = (
   let reconnectTimeout: NodeJS.Timeout;
 
   const connect = () => {
-    ws = new WebSocket("ws://localhost:8001/ws");
+    ws = new WebSocket("ws://10.231.181.187:8001/ws");
     ws.onopen = () => {
       ws.send(JSON.stringify({ event: "events", data: "Connected" }));
       console.log("WebSocket connected");
@@ -111,7 +131,7 @@ function CameraSetup() {
     camera.up.set(0, 1, 0);
     camera.lookAt(0, 0, 0);
     if (camera instanceof THREE.PerspectiveCamera) {
-      // camera.fov = 60;
+      camera.fov = 60;
       camera.near = 0.1;
       camera.far = 5000;
       camera.updateProjectionMatrix();
@@ -120,7 +140,6 @@ function CameraSetup() {
   return null;
 }
 
-// New RobotMarker component to render robot's origin and yaw
 function RobotMarker() {
   const { scene } = useThree();
   const arrowRef = useRef<THREE.ArrowHelper>(null);
@@ -137,8 +156,9 @@ function RobotMarker() {
       0,
       STATIC_SUBMAP.origin.y
     );
-    const length = 5; // Arrow length
+    const length = 5;
     const arrow = new THREE.ArrowHelper(dir, origin, length, 0xff0000, 1, 1);
+    arrow.layers.set(1);
     scene.add(arrow);
     arrowRef.current = arrow;
 
@@ -147,12 +167,14 @@ function RobotMarker() {
     };
   }, [scene]);
 
-  return (
-    <mesh position={[STATIC_SUBMAP.origin.x, 0, STATIC_SUBMAP.origin.y]}>
-      <sphereGeometry args={[1, 32, 32]} />
-      <meshBasicMaterial color="red" />
-    </mesh>
-  );
+  // Render robot position as a single red circular point
+  const points = new Float32Array([
+    STATIC_SUBMAP.origin.x,
+    0,
+    STATIC_SUBMAP.origin.y,
+  ]);
+
+  return <Particles points={points} pointColor="red" pointSize={5} />;
 }
 
 function Particles({
@@ -169,6 +191,7 @@ function Particles({
   const { camera, scene } = useThree();
   const pointCountRef = useRef<number>(0);
   const clickPosition = useRef(new THREE.Vector3());
+  const circleTexture = useRef(createCircleTexture()); // Create circular texture
 
   const pointCount = points.length / 3;
 
@@ -256,6 +279,8 @@ function Particles({
         opacity={0.8}
         depthWrite={false}
         vertexColors
+        map={circleTexture.current} // Apply circular texture
+        alphaTest={0.5} // Ensure transparent parts are not rendered
       />
     </points>
   );
@@ -363,7 +388,7 @@ function Slam() {
         <Particles points={submapPoints} pointColor={COLORS.submap} />
         <Particles points={rearScanPoints} pointColor={COLORS.rearScan} />
         <Particles points={frontScanPoints} pointColor={COLORS.frontScan} />
-        <RobotMarker /> {/* Add RobotMarker component */}
+        <RobotMarker />
       </Canvas>
     </div>
   );
