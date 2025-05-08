@@ -378,7 +378,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
               <MdHelp
                 style={{
                   fontSize: "20px",
-                  color: "#8DC97B",
+                  color: "#AED694",
                   verticalAlign: "middle",
                   paddingBottom: "2px",
                   marginLeft: "10px",
