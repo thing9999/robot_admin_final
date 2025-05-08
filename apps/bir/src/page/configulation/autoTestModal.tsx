@@ -124,6 +124,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
   const currentStepIndexRef = useRef<number>(0); // 현재 단계 인덱스 저장
   const updatedMsgRef = useRef<JSX.Element[]>([]); // 메시지 배열 저장
   const [estopSwitchStatus, setStopSwitchStatus] = useState("");
+  const timerIds = useRef<NodeJS.Timeout[]>([]); // 타이머 ID 저장용 ref 추가
 
   const stepListOrgin = [
     {
@@ -292,15 +293,22 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
     }
   };
 
+  // 1초 지연을 위한 헬퍼 함수 (타이머 ID 저장)
+  const delay = (ms: number) =>
+    new Promise((resolve) => {
+      const timerId = setTimeout(resolve, ms);
+      timerIds.current.push(timerId); // 타이머 ID 저장
+    });
+
   const autoTestStep = async () => {
+    // 기존 타이머 정리
+    timerIds.current.forEach(clearTimeout);
+    timerIds.current = []; // 타이머 배열 초기화
+
     setMsg([]); // 메시지 초기화
 
     currentStepIndexRef.current = 0;
     const newMessages: JSX.Element[] = [];
-
-    // 1초 지연을 위한 헬퍼 함수
-    const delay = (ms: number) =>
-      new Promise((resolve) => setTimeout(resolve, ms));
 
     // stepList를 순회하며 axios 요청
     for (const step of stepList) {
@@ -451,9 +459,11 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       autoTestStep(); // 모달이 열리면 테스트 시작
     }
     return () => {
-      // 모달이 닫힐 때 인터벌 정리
+      // 모달이 닫힐 때 인터벌 및 타이머 정리
       intervalIds.current.forEach(clearInterval);
       intervalIds.current = [];
+      timerIds.current.forEach(clearTimeout);
+      timerIds.current = [];
     };
   }, [open]);
 
@@ -507,8 +517,8 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
           }}
         >
           <p style={{ fontWeight: "bold" }}>
-            {stepList[2]?.title} 단계에서 확인이 필요합니다<br></br>Estop을
-            누르고 확인 버튼을 눌러주세요
+            {stepList[2]?.title} 단계에서 확인이 필요합니다<br></br>버튼을
+            눌러주세요
             <span style={{ color: "#ff0000" }}>
               <br />
               <center>{remainingTime}초 후 자동으로 닫힙니다</center>
