@@ -5,10 +5,10 @@ import { OrbitControls } from "@react-three/drei";
 
 const MAX_POINTS = 100000;
 const WS_RECONNECT_INTERVAL = 5000;
-const POINT_SIZE = 3.0; // Increased for better visibility
+const POINT_SIZE = 0.1;
 const COLORS = {
-  submap: "#00ccff", // Bright cyan for submap points
-  rearScan: "#ff6600", // Orange to distinguish from robot
+  submap: "#00ccff", // Bright cyan
+  rearScan: "#ff6600", // Orange
   frontScan: "#cc66ff", // Bright purple
 };
 
@@ -27,14 +27,13 @@ const STATIC_SUBMAP = {
 
 // Create circular texture for points
 const createCircleTexture = () => {
-  const size = 128; // Increased texture size for sharper circles
+  const size = 128;
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;
   const context = canvas.getContext("2d");
   if (!context) return null;
 
-  // Draw a bright white circle on a transparent background
   context.beginPath();
   context.arc(size / 2, size / 2, size / 2 - 2, 0, Math.PI * 2);
   context.fillStyle = "white";
@@ -133,7 +132,7 @@ function CameraSetup() {
     if (camera instanceof THREE.PerspectiveCamera) {
       camera.fov = 60;
       camera.near = 0.1;
-      camera.far = 5000;
+      camera.far = 10000; // Increased far plane
       camera.updateProjectionMatrix();
     }
   }, [camera]);
@@ -145,7 +144,6 @@ function RobotMarker() {
   const arrowRef = useRef<THREE.ArrowHelper>(null);
 
   useEffect(() => {
-    // Create arrow for yaw
     const dir = new THREE.Vector3(
       Math.cos((STATIC_SUBMAP.origin.yaw * Math.PI) / 180),
       0,
@@ -156,7 +154,7 @@ function RobotMarker() {
       0,
       STATIC_SUBMAP.origin.y
     );
-    const length = 7; // Increased for visibility
+    const length = 7;
     const arrow = new THREE.ArrowHelper(
       dir,
       origin,
@@ -174,14 +172,13 @@ function RobotMarker() {
     };
   }, [scene]);
 
-  // Render robot position as a single red circular point
   const points = new Float32Array([
     STATIC_SUBMAP.origin.x,
     0,
     STATIC_SUBMAP.origin.y,
   ]);
 
-  return <Particles points={points} pointColor="red" pointSize={8} />; // Larger size
+  return <Particles points={points} pointColor="red" pointSize={8} />;
 }
 
 function Particles({
@@ -203,40 +200,45 @@ function Particles({
   const pointCount = points.length / 3;
 
   useEffect(() => {
-    if (pointCount === 0) return;
-
-    if (pointCount !== pointCountRef.current) {
-      const geometry = new THREE.BufferGeometry();
-      const colors = new Float32Array(pointCount * 3);
-
-      for (let i = 0; i < pointCount; i++) {
-        colors[i * 3] = Math.random();
-        colors[i * 3 + 1] = Math.random();
-        colors[i * 3 + 2] = Math.random();
-      }
-
-      geometry.setAttribute(
-        "position",
-        new THREE.BufferAttribute(points, 3).setUsage(THREE.DynamicDrawUsage)
-      );
-      geometry.setAttribute(
-        "color",
-        new THREE.BufferAttribute(colors, 3).setUsage(THREE.DynamicDrawUsage)
-      );
-
+    if (pointCount === 0) {
+      // Clear geometry if no points
       geometryRef.current.dispose();
-      geometryRef.current = geometry;
-      pointCountRef.current = pointCount;
-
+      geometryRef.current = new THREE.BufferGeometry();
+      pointCountRef.current = 0;
       if (pointsRef.current) {
-        pointsRef.current.geometry = geometry;
-        pointsRef.current.layers.set(1);
+        pointsRef.current.geometry = geometryRef.current;
       }
-    } else {
-      geometryRef.current.attributes.position.array = points;
-      geometryRef.current.attributes.position.needsUpdate = true;
+      return;
     }
-  }, [points, pointCount]);
+
+    // Always recreate geometry to ensure stability
+    const geometry = new THREE.BufferGeometry();
+    const colors = new Float32Array(pointCount * 3);
+
+    for (let i = 0; i < pointCount; i++) {
+      colors[i * 3] = Math.random();
+      colors[i * 3 + 1] = Math.random();
+      colors[i * 3 + 2] = Math.random();
+    }
+
+    geometry.setAttribute(
+      "position",
+      new THREE.BufferAttribute(points, 3).setUsage(THREE.DynamicDrawUsage)
+    );
+    geometry.setAttribute(
+      "color",
+      new THREE.BufferAttribute(colors, 3).setUsage(THREE.DynamicDrawUsage)
+    );
+
+    geometryRef.current.dispose();
+    geometryRef.current = geometry;
+    pointCountRef.current = pointCount;
+
+    if (pointsRef.current) {
+      pointsRef.current.geometry = geometry;
+      pointsRef.current.layers.set(1);
+    }
+  }, [points]);
 
   useEffect(() => {
     const raycaster = new THREE.Raycaster();
@@ -283,7 +285,7 @@ function Particles({
         size={pointSize}
         sizeAttenuation
         transparent
-        opacity={1.0} // Increased for clarity
+        opacity={1.0}
         depthWrite={false}
         vertexColors
         map={circleTexture.current}
@@ -308,7 +310,6 @@ function Slam() {
   // Load submap data and include static points
   useEffect(() => {
     const loadPages = async () => {
-      // Initialize with static submap points
       const staticPoints = new Float32Array(
         STATIC_SUBMAP.points
           .map((point) => transformPoint(point, STATIC_SUBMAP.origin))
@@ -317,7 +318,6 @@ function Slam() {
       accumulatedPointsRef.current.push(...staticPoints);
       setSubmapPoints(new Float32Array(accumulatedPointsRef.current));
 
-      // Fetch additional submap pages
       for (let i = 0; i < 2; i++) {
         const newPoints = await fetchSubmap(i);
         if (newPoints.length > 0) {
@@ -334,35 +334,62 @@ function Slam() {
   useEffect(() => {
     const handleMessage = (data: any) => {
       if (data.rear_scan?.length) {
+        const validPoints = data.rear_scan.filter(
+          (point: { x: number; y: number }) =>
+            Number.isFinite(point.x) &&
+            Number.isFinite(point.y) &&
+            Math.abs(point.x) < 1000 && // Limit coordinate range
+            Math.abs(point.y) < 1000
+        );
+        console.log(
+          `Received rear_scan: ${data.rear_scan.length} points, valid: ${validPoints.length}`
+        );
+
         const points = new Float32Array(
-          data.rear_scan
-            .filter(
-              (point: { x: number; y: number }) =>
-                Number.isFinite(point.x) && Number.isFinite(point.y)
-            )
+          validPoints
             .flatMap((point: { x: number; y: number }) => [point.x, 0, point.y])
             .slice(0, MAX_POINTS * 3)
         );
-        if (points.length > 0) setRearScanPoints(points);
+        console.log(`Rear scan points after processing: ${points.length / 3}`);
+        if (points.length > 0) {
+          setRearScanPoints(points);
+        } else {
+          setRearScanPoints(new Float32Array(0)); // Clear if no valid points
+          console.warn("No valid rear scan points after filtering");
+        }
       }
 
       if (data.front_scan?.length) {
+        const validPoints = data.front_scan.filter(
+          (point: { x: number; y: number }) =>
+            Number.isFinite(point.x) &&
+            Number.isFinite(point.y) &&
+            Math.abs(point.x) < 1000 &&
+            Math.abs(point.y) < 1000
+        );
+        console.log(
+          `Received front_scan: ${data.front_scan.length} points, valid: ${validPoints.length}`
+        );
+
         const points = new Float32Array(
-          data.front_scan
-            .filter(
-              (point: { x: number; y: number }) =>
-                Number.isFinite(point.x) && Number.isFinite(point.y)
-            )
+          validPoints
             .flatMap((point: { x: number; y: number }) => [point.x, 0, point.y])
             .slice(0, MAX_POINTS * 3)
         );
-        if (points.length > 0) setFrontScanPoints(points);
+        console.log(`Front scan points after processing: ${points.length / 3}`);
+        if (points.length > 0) {
+          setFrontScanPoints(points);
+        } else {
+          setFrontScanPoints(new Float32Array(0));
+          console.warn("No valid front scan points after filtering");
+        }
       }
     };
 
     const onReconnect = () => {
       setRearScanPoints(new Float32Array(0));
       setFrontScanPoints(new Float32Array(0));
+      console.log("WebSocket reconnected, cleared scan points");
     };
 
     const cleanup = setupWebSocket(handleMessage, onReconnect);
@@ -373,15 +400,12 @@ function Slam() {
     <div style={{ width: "100%", height: "93vh" }}>
       <Canvas
         style={{ background: "black" }}
-        camera={{ position: [0, 100, 0], fov: 60, near: 0.1, far: 5000 }}
+        camera={{ position: [0, 100, 0], fov: 60, near: 0.1, far: 10000 }}
       >
-        <ambientLight intensity={0.5} /> {/* Increased intensity */}
-        <pointLight
-          intensity={1.0} // Increased intensity
-          position={[200, 200, 500]} // Closer position
-        />
+        <ambientLight intensity={0.5} />
+        <pointLight intensity={1.0} position={[200, 200, 500]} />
         <directionalLight
-          intensity={0.5} // Additional light for points
+          intensity={0.5}
           position={[0, 100, 0]}
           color="white"
         />
