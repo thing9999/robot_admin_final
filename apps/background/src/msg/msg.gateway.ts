@@ -51,7 +51,7 @@ export class MsgGateway {
         // console.log(message);
         client.send(JSON.stringify({ submap: JSON.parse(message) }));
       } else if (channel === "scan") {
-        console.log(message);
+        // console.log(message);
         client.send(message);
       }
       return { message: JSON.stringify(message), type: "test" };

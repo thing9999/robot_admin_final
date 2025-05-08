@@ -7,7 +7,7 @@ export class SubmapController {
 
   @Get("/")
   async getSubmap(@Query("page") page: any) {
-    console.log(await this.valkey.get("robot_status"));
+    // console.log(await this.valkey.get("robot_status"));
     return await this.valkey.get(`submap_${page}`);
   }
 }

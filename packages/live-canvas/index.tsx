@@ -1,122 +1,213 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Canvas, useThree, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { OrbitControls, OrthographicCamera } from "@react-three/drei";
+import { OrbitControls } from "@react-three/drei";
 
-async function delay(ms: number) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
+const MAX_POINTS = 100000;
+const WS_RECONNECT_INTERVAL = 5000;
+const POINT_SIZE = 1.0;
+const COLORS = {
+  submap: "#00ff00",
+  rearScan: "#ff0000",
+  frontScan: "#7676d3",
+};
+
+// Static submap and robot data from provided JSON
+const STATIC_SUBMAP = {
+  origin: {
+    x: 4.6800313778343625,
+    y: 140.5365242794275,
+    yaw: 139.17707321164653,
+  },
+  points: [
+    { x: -1.6008813381195068, y: 3.772658348083496 },
+    { x: -1.5952335596084595, y: 3.6301448345184 },
+  ],
+};
+
+const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const transformPoint = (
   point: { x: number; y: number },
   origin: { x: number; y: number; yaw: number }
 ) => {
-  const yaw = origin.yaw * (Math.PI / 180);
-  const cosTheta = Math.cos(yaw);
-  const sinTheta = Math.sin(yaw);
-  const x = cosTheta * point.x - sinTheta * point.y + origin.x;
-  const y = sinTheta * point.x + cosTheta * point.y + origin.y;
-  return { x, y };
+  const yawRad = origin.yaw * (Math.PI / 180);
+  const cosTheta = Math.cos(yawRad);
+  const sinTheta = Math.sin(yawRad);
+  return {
+    x: cosTheta * point.x - sinTheta * point.y + origin.x,
+    y: sinTheta * point.x + cosTheta * point.y + origin.y,
+  };
 };
 
 const fetchSubmap = async (page: number) => {
   try {
     const response = await fetch(`http://localhost:3000/submap?page=${page}`);
-    if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
+    if (!response.ok) return [];
     const data = await response.json();
+    if (!data.points?.length || !data.origin?.[0]) return [];
 
-    if (data.points && Array.isArray(data.points) && data.origin) {
-      const origin = {
-        x: data.origin[0]?.x || 0,
-        y: data.origin[0]?.y || 0,
-        yaw: data.origin[0]?.yaw || 0,
-      };
+    const origin = {
+      x: data.origin[0].x || 0,
+      y: data.origin[0].y || 0,
+      yaw: data.origin[0].yaw || 0,
+    };
 
-      const newPoints = data.points.flatMap(
-        (point: { x: number; y: number }) => {
-          const transformed = transformPoint(point, origin);
-          return [transformed.x, transformed.y, 0]; // XZ 평면 (Y=0)
-        }
-      );
-      console.log(
-        `Fetched submap page ${page}:`,
-        newPoints.length / 3,
-        "points"
-      );
-      return newPoints;
-    }
-    console.warn(`No valid points for page ${page}`);
-    return [];
+    const points = new Float32Array(
+      data.points
+        .map((point: { x: number; y: number }) => transformPoint(point, origin))
+        .flatMap(({ x, y }) => [x, 0, y])
+    );
+
+    console.log(`Fetched submap page ${page}: ${points.length / 3} points`);
+    return points;
   } catch (error) {
     console.error(`Failed to fetch submap page ${page}:`, error);
-    return [];
+    return new Float32Array([0, 0, 0, 50, 0, 50, -50, 0, -50, 100, 0, 100]);
   }
+};
+
+const setupWebSocket = (
+  onMessage: (data: any) => void,
+  onReconnect: () => void
+) => {
+  let ws: WebSocket;
+  let reconnectTimeout: NodeJS.Timeout;
+
+  const connect = () => {
+    ws = new WebSocket("ws://localhost:8001/ws");
+    ws.onopen = () => {
+      ws.send(JSON.stringify({ event: "events", data: "Connected" }));
+      console.log("WebSocket connected");
+      clearTimeout(reconnectTimeout);
+    };
+    ws.onmessage = (event) => {
+      try {
+        onMessage(JSON.parse(event.data));
+      } catch (error) {
+        console.error("WebSocket parse error:", error);
+      }
+    };
+    ws.onclose = () => {
+      console.log("WebSocket disconnected, attempting reconnect...");
+      reconnectTimeout = setTimeout(connect, WS_RECONNECT_INTERVAL);
+      onReconnect();
+    };
+    ws.onerror = (error) => console.error("WebSocket error:", error);
+  };
+
+  connect();
+  return () => {
+    clearTimeout(reconnectTimeout);
+    ws.close();
+  };
 };
 
 function CameraSetup() {
   const { camera } = useThree();
   useEffect(() => {
-    camera.layers.enable(1); // layer 1 활성화
-    camera.lookAt(0, 0, 0); // 원래 설정
-    camera.updateProjectionMatrix();
-    console.log("Camera initialized:", {
-      position: camera.position,
-      layers: camera.layers,
-    });
+    camera.layers.enable(1);
+    camera.position.set(0, 100, 0);
+    camera.up.set(0, 1, 0);
+    camera.lookAt(0, 0, 0);
+    if (camera instanceof THREE.PerspectiveCamera) {
+      camera.fov = 60;
+      camera.near = 0.1;
+      camera.far = 5000;
+      camera.updateProjectionMatrix();
+    }
   }, [camera]);
-
   return null;
 }
 
-function Particles({ points }) {
-  const pointsRef = useRef();
-  const geometryRef = useRef();
-  const { camera, scene } = useThree();
-  const [positions, setPositions] = useState(new Float32Array(0));
-  const [velocities, setVelocities] = useState(new Float32Array(0));
-  const [colors, setColors] = useState(new Float32Array(0));
+// New RobotMarker component to render robot's origin and yaw
+function RobotMarker() {
+  const { scene } = useThree();
+  const arrowRef = useRef<THREE.ArrowHelper>(null);
 
-  // Uniforms
-  const gravity = useRef(-0.0098);
-  const bounce = useRef(0.8);
-  const friction = useRef(0.99);
-  const size = useRef(0.12);
+  useEffect(() => {
+    // Create arrow for yaw
+    const dir = new THREE.Vector3(
+      Math.cos((STATIC_SUBMAP.origin.yaw * Math.PI) / 180),
+      0,
+      Math.sin((STATIC_SUBMAP.origin.yaw * Math.PI) / 180)
+    );
+    const origin = new THREE.Vector3(
+      STATIC_SUBMAP.origin.x,
+      0,
+      STATIC_SUBMAP.origin.y
+    );
+    const length = 5; // Arrow length
+    const arrow = new THREE.ArrowHelper(dir, origin, length, 0xff0000, 1, 1);
+    scene.add(arrow);
+    arrowRef.current = arrow;
+
+    return () => {
+      scene.remove(arrow);
+    };
+  }, [scene]);
+
+  return (
+    <mesh position={[STATIC_SUBMAP.origin.x, 0, STATIC_SUBMAP.origin.y]}>
+      <sphereGeometry args={[1, 32, 32]} />
+      <meshBasicMaterial color="red" />
+    </mesh>
+  );
+}
+
+function Particles({
+  points,
+  pointColor,
+  pointSize = POINT_SIZE,
+}: {
+  points: Float32Array;
+  pointColor: string;
+  pointSize?: number;
+}) {
+  const pointsRef = useRef<THREE.Points>(null);
+  const geometryRef = useRef<THREE.BufferGeometry>(new THREE.BufferGeometry());
+  const { camera, scene } = useThree();
+  const pointCountRef = useRef<number>(0);
   const clickPosition = useRef(new THREE.Vector3());
 
-  // Initialize particles with submap data
+  const pointCount = points.length / 3;
+
   useEffect(() => {
-    console.log(points);
-    if (points.length > 0) {
-      const pointCount = points.length / 3;
-      const pos = new Float32Array(points);
-      const col = new Float32Array(pointCount * 3);
-      const vel = new Float32Array(pointCount * 3);
+    if (pointCount === 0) return;
+
+    if (pointCount !== pointCountRef.current) {
+      const geometry = new THREE.BufferGeometry();
+      const colors = new Float32Array(pointCount * 3);
 
       for (let i = 0; i < pointCount; i++) {
-        col[i * 3] = Math.random();
-        col[i * 3 + 1] = Math.random();
-        col[i * 3 + 2] = Math.random();
-
-        vel[i * 3] = 0;
-        vel[i * 3 + 1] = 0;
-        vel[i * 3 + 2] = 0;
+        colors[i * 3] = Math.random();
+        colors[i * 3 + 1] = Math.random();
+        colors[i * 3 + 2] = Math.random();
       }
 
-      setPositions(pos);
-      setColors(col);
-      setVelocities(vel);
+      geometry.setAttribute(
+        "position",
+        new THREE.BufferAttribute(points, 3).setUsage(THREE.DynamicDrawUsage)
+      );
+      geometry.setAttribute(
+        "color",
+        new THREE.BufferAttribute(colors, 3).setUsage(THREE.DynamicDrawUsage)
+      );
+
+      geometryRef.current.dispose();
+      geometryRef.current = geometry;
+      pointCountRef.current = pointCount;
 
       if (pointsRef.current) {
-        pointsRef.current.layers.set(1); // layer 1
-        // console.log("Particles layer set:", pointsRef.current.layers);
+        pointsRef.current.geometry = geometry;
+        pointsRef.current.layers.set(1);
       }
-      // console.log("Particle positions set:", pointCount, "points");
     } else {
-      console.warn("No points provided to Particles");
+      geometryRef.current.attributes.position.array = points;
+      geometryRef.current.attributes.position.needsUpdate = true;
     }
-  }, [points]);
+  }, [points, pointCount]);
 
-  // Click interaction
   useEffect(() => {
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
@@ -126,83 +217,75 @@ function Particles({ points }) {
     );
     scene.add(plane);
 
-    const onMove = (event: any) => {
+    const onMove = (event: PointerEvent) => {
       pointer.set(
         (event.clientX / window.innerWidth) * 2 - 1,
         -(event.clientY / window.innerHeight) * 2 + 1
       );
-
       raycaster.setFromCamera(pointer, camera);
       const intersects = raycaster.intersectObjects([plane], false);
 
       if (intersects.length > 0) {
-        const { point } = intersects[0];
-        clickPosition.current.copy(point);
-        clickPosition.current.y = -1;
-
-        const vel = velocities.slice();
-        const pointCount = velocities.length / 3; // pointCount 정의
-        for (let i = 0; i < pointCount; i++) {
-          const pos = new THREE.Vector3(
-            positions[i * 3],
-            positions[i * 3 + 1],
-            positions[i * 3 + 2]
-          );
-          const dist = pos.distanceTo(clickPosition.current);
-          const direction = pos.sub(clickPosition.current).normalize();
-          const distArea = Math.max(0, 6 - dist);
-          const power = distArea * 0.01;
-          const relativePower = power * (Math.random() * 0.5 + 0.5);
-
-          vel[i * 3] += direction.x * relativePower;
-          vel[i * 3 + 1] += direction.y * relativePower;
-          vel[i * 3 + 2] += direction.z * relativePower;
-        }
-        setVelocities(vel);
+        clickPosition.current.copy(intersects[0].point).setY(-1);
       }
     };
 
     window.addEventListener("pointermove", onMove);
-    return () => window.removeEventListener("pointermove", onMove);
-  }, [positions, velocities, camera, scene]);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      scene.remove(plane);
+    };
+  }, [camera, scene]);
+
+  useFrame(() => {
+    if (geometryRef.current && pointCount > 0) {
+      geometryRef.current.attributes.position.needsUpdate = true;
+      geometryRef.current.attributes.color.needsUpdate = true;
+    }
+  });
+
+  if (pointCount === 0) return null;
 
   return (
-    <points ref={pointsRef}>
-      <bufferGeometry ref={geometryRef}>
-        <bufferAttribute
-          attach="attributes-position"
-          array={positions}
-          itemSize={3}
-          count={positions.length / 3}
-        />
-        <bufferAttribute
-          attach="attributes-color"
-          array={colors}
-          itemSize={3}
-          count={colors.length / 3}
-        />
-      </bufferGeometry>
+    <points ref={pointsRef} geometry={geometryRef.current}>
       <pointsMaterial
-        color="#00ff00"
-        size={size.current}
-        sizeAttenuation={false}
-        transparent={true}
-        opacity={1}
-        depthTest={true}
+        color={pointColor}
+        size={pointSize}
+        sizeAttenuation
+        transparent
+        opacity={0.8}
         depthWrite={false}
-        vertexColors={true}
+        vertexColors
       />
     </points>
   );
 }
 
 function Slam() {
-  const [submapPoints, setSubmapPoints] = useState(new Float32Array(0));
-  const accumulatedPointsRef = useRef([]);
+  const [submapPoints, setSubmapPoints] = useState<Float32Array>(
+    new Float32Array(0)
+  );
+  const [rearScanPoints, setRearScanPoints] = useState<Float32Array>(
+    new Float32Array(0)
+  );
+  const [frontScanPoints, setFrontScanPoints] = useState<Float32Array>(
+    new Float32Array(0)
+  );
+  const accumulatedPointsRef = useRef<number[]>([]);
 
-  // 서브맵 데이터 로드
+  // Load submap data and include static points
   useEffect(() => {
     const loadPages = async () => {
+      // Initialize with static submap points
+      const staticPoints = new Float32Array(
+        STATIC_SUBMAP.points
+          .map((point) => transformPoint(point, STATIC_SUBMAP.origin))
+          .flatMap(({ x, y }) => [x, 0, y])
+      );
+      accumulatedPointsRef.current.push(...staticPoints);
+      setSubmapPoints(new Float32Array(accumulatedPointsRef.current));
+
+      // Fetch additional submap pages
       for (let i = 0; i < 2; i++) {
         const newPoints = await fetchSubmap(i);
         if (newPoints.length > 0) {
@@ -210,62 +293,77 @@ function Slam() {
           setSubmapPoints(new Float32Array(accumulatedPointsRef.current));
         }
         await delay(10);
-        if (i === 1) {
-          console.log("Submap render end");
-        }
       }
     };
     loadPages();
   }, []);
 
-  // 서브맵 점 범위 로그
+  // WebSocket setup
   useEffect(() => {
-    // if (submapPoints.length > 0) {
-    //   const sampleSize = Math.min(submapPoints.length / 3, 10000);
-    //   const sampledPoints = submapPoints.slice(0, sampleSize * 3);
-    //   const range = {
-    //     minX: Math.min(...sampledPoints.filter((_, i) => i % 3 === 0)),
-    //     maxX: Math.max(...sampledPoints.filter((_, i) => i % 3 === 0)),
-    //     minY: Math.min(...sampledPoints.filter((_, i) => i % 3 === 1)),
-    //     maxY: Math.max(...sampledPoints.filter((_, i) => i % 3 === 1)),
-    //     minZ: Math.min(...sampledPoints.filter((_, i) => i % 3 === 2)),
-    //     maxZ: Math.max(...sampledPoints.filter((_, i) => i % 3 === 2)),
-    //   };
-    //   console.log("Submap points range:", range);
-    // }
-  }, [submapPoints]);
+    const handleMessage = (data: any) => {
+      if (data.rear_scan?.length) {
+        const points = new Float32Array(
+          data.rear_scan
+            .filter(
+              (point: { x: number; y: number }) =>
+                Number.isFinite(point.x) && Number.isFinite(point.y)
+            )
+            .flatMap((point: { x: number; y: number }) => [point.x, 0, point.y])
+            .slice(0, MAX_POINTS * 3)
+        );
+        if (points.length > 0) setRearScanPoints(points);
+      }
+
+      if (data.front_scan?.length) {
+        const points = new Float32Array(
+          data.front_scan
+            .filter(
+              (point: { x: number; y: number }) =>
+                Number.isFinite(point.x) && Number.isFinite(point.y)
+            )
+            .flatMap((point: { x: number; y: number }) => [point.x, 0, point.y])
+            .slice(0, MAX_POINTS * 3)
+        );
+        if (points.length > 0) setFrontScanPoints(points);
+      }
+    };
+
+    const onReconnect = () => {
+      setRearScanPoints(new Float32Array(0));
+      setFrontScanPoints(new Float32Array(0));
+    };
+
+    const cleanup = setupWebSocket(handleMessage, onReconnect);
+    return cleanup;
+  }, []);
 
   return (
     <div style={{ width: "100%", height: "93vh" }}>
-      <Canvas style={{ background: "black" }}>
+      <Canvas
+        style={{ background: "black" }}
+        camera={{ position: [0, 100, 0], fov: 60, near: 0.1, far: 5000 }}
+      >
         <ambientLight intensity={0.25} />
         <pointLight intensity={0.75} position={[500, 500, 1000]} />
-        {/* <OrthographicCamera
-          makeDefault
-          zoom={1}
-          top={1000}
-          bottom={-1000}
-          left={1000}
-          right={-1000}
-          near={0.1}
-          far={5000}
-          position={[0, 200, 0]} // 원래 설정 복원
-        /> */}
         <OrbitControls
-          enableRotate={false}
-          enableZoom={true}
-          enablePan={true}
-          minZoom={0.01}
-          maxZoom={100}
-          dampingFactor={0.1}
+          enableRotate
+          enableZoom
+          enablePan
+          minDistance={10}
+          maxDistance={1000}
+          dampingFactor={0.2}
           target={[0, 0, 0]}
+          maxPolarAngle={Math.PI / 2}
         />
         <CameraSetup />
         <gridHelper
-          args={[300, 40, 0x303030, 0x303030]}
-          rotation={[-Math.PI / 2, 0, 0]}
+          args={[500, 40, 0x303030, 0x303030]}
+          rotation={[0, -Math.PI / 2, 0]}
         />
-        <Particles points={submapPoints} />
+        <Particles points={submapPoints} pointColor={COLORS.submap} />
+        <Particles points={rearScanPoints} pointColor={COLORS.rearScan} />
+        <Particles points={frontScanPoints} pointColor={COLORS.frontScan} />
+        <RobotMarker /> {/* Add RobotMarker component */}
       </Canvas>
     </div>
   );
