@@ -6,10 +6,11 @@ import { OrbitControls } from "@react-three/drei";
 const MAX_POINTS = 100000;
 const WS_RECONNECT_INTERVAL = 5000;
 const POINT_SIZE = 0.1;
+const DEBOUNCE_MS = 100; // Debounce WebSocket updates
 const COLORS = {
-  submap: "#00ccff", // Bright cyan
-  rearScan: "#ff6600", // Orange
-  frontScan: "#cc66ff", // Bright purple
+  submap: "#66ccff", // Bright sky blue
+  rearScan: "#33ff33", // Bright green
+  frontScan: "#ff3333", // Bright red
 };
 
 // Static submap and robot data from provided JSON
@@ -131,8 +132,8 @@ function CameraSetup() {
     camera.lookAt(0, 0, 0);
     if (camera instanceof THREE.PerspectiveCamera) {
       camera.fov = 60;
-      camera.near = 0.1;
-      camera.far = 10000; // Increased far plane
+      camera.near = 0.2; // Slightly increased to reduce clipping
+      camera.far = 10000;
       camera.updateProjectionMatrix();
     }
   }, [camera]);
@@ -159,7 +160,7 @@ function RobotMarker() {
       dir,
       origin,
       length,
-      0xff0000,
+      0xff9933,
       1.5,
       1.5
     );
@@ -178,7 +179,7 @@ function RobotMarker() {
     STATIC_SUBMAP.origin.y,
   ]);
 
-  return <Particles points={points} pointColor="red" pointSize={8} />;
+  return <Particles points={points} pointColor="#ff9933" pointSize={8} />;
 }
 
 function Particles({
@@ -201,7 +202,6 @@ function Particles({
 
   useEffect(() => {
     if (pointCount === 0) {
-      // Clear geometry if no points
       geometryRef.current.dispose();
       geometryRef.current = new THREE.BufferGeometry();
       pointCountRef.current = 0;
@@ -211,28 +211,24 @@ function Particles({
       return;
     }
 
-    // Always recreate geometry to ensure stability
-    const geometry = new THREE.BufferGeometry();
-    const colors = new Float32Array(pointCount * 3);
-
-    for (let i = 0; i < pointCount; i++) {
-      colors[i * 3] = Math.random();
-      colors[i * 3 + 1] = Math.random();
-      colors[i * 3 + 2] = Math.random();
+    // Reuse geometry if point count is the same
+    let geometry = geometryRef.current;
+    if (pointCount !== pointCountRef.current) {
+      geometry = new THREE.BufferGeometry();
     }
 
     geometry.setAttribute(
       "position",
       new THREE.BufferAttribute(points, 3).setUsage(THREE.DynamicDrawUsage)
     );
-    geometry.setAttribute(
-      "color",
-      new THREE.BufferAttribute(colors, 3).setUsage(THREE.DynamicDrawUsage)
-    );
 
-    geometryRef.current.dispose();
-    geometryRef.current = geometry;
-    pointCountRef.current = pointCount;
+    if (pointCount !== pointCountRef.current) {
+      geometryRef.current.dispose();
+      geometryRef.current = geometry;
+      pointCountRef.current = pointCount;
+    } else {
+      geometry.attributes.position.needsUpdate = true;
+    }
 
     if (pointsRef.current) {
       pointsRef.current.geometry = geometry;
@@ -269,13 +265,6 @@ function Particles({
     };
   }, [camera, scene]);
 
-  useFrame(() => {
-    if (geometryRef.current && pointCount > 0) {
-      geometryRef.current.attributes.position.needsUpdate = true;
-      geometryRef.current.attributes.color.needsUpdate = true;
-    }
-  });
-
   if (pointCount === 0) return null;
 
   return (
@@ -287,7 +276,7 @@ function Particles({
         transparent
         opacity={1.0}
         depthWrite={false}
-        vertexColors
+        depthTest={false} // Added to prevent flickering
         map={circleTexture.current}
         alphaTest={0.5}
       />
@@ -306,6 +295,8 @@ function Slam() {
     new Float32Array(0)
   );
   const accumulatedPointsRef = useRef<number[]>([]);
+  const rearScanDebounceRef = useRef<NodeJS.Timeout | null>(null);
+  const frontScanDebounceRef = useRef<NodeJS.Timeout | null>(null);
 
   // Load submap data and include static points
   useEffect(() => {
@@ -330,7 +321,7 @@ function Slam() {
     loadPages();
   }, []);
 
-  // WebSocket setup
+  // WebSocket setup with debouncing
   useEffect(() => {
     const handleMessage = (data: any) => {
       if (data.rear_scan?.length) {
@@ -338,7 +329,7 @@ function Slam() {
           (point: { x: number; y: number }) =>
             Number.isFinite(point.x) &&
             Number.isFinite(point.y) &&
-            Math.abs(point.x) < 1000 && // Limit coordinate range
+            Math.abs(point.x) < 1000 &&
             Math.abs(point.y) < 1000
         );
         console.log(
@@ -351,12 +342,18 @@ function Slam() {
             .slice(0, MAX_POINTS * 3)
         );
         console.log(`Rear scan points after processing: ${points.length / 3}`);
-        if (points.length > 0) {
-          setRearScanPoints(points);
-        } else {
-          setRearScanPoints(new Float32Array(0)); // Clear if no valid points
-          console.warn("No valid rear scan points after filtering");
+
+        if (rearScanDebounceRef.current) {
+          clearTimeout(rearScanDebounceRef.current);
         }
+        rearScanDebounceRef.current = setTimeout(() => {
+          if (points.length > 0) {
+            setRearScanPoints(points);
+          } else {
+            setRearScanPoints(new Float32Array(0));
+            console.warn("No valid rear scan points after filtering");
+          }
+        }, DEBOUNCE_MS);
       }
 
       if (data.front_scan?.length) {
@@ -377,12 +374,18 @@ function Slam() {
             .slice(0, MAX_POINTS * 3)
         );
         console.log(`Front scan points after processing: ${points.length / 3}`);
-        if (points.length > 0) {
-          setFrontScanPoints(points);
-        } else {
-          setFrontScanPoints(new Float32Array(0));
-          console.warn("No valid front scan points after filtering");
+
+        if (frontScanDebounceRef.current) {
+          clearTimeout(frontScanDebounceRef.current);
         }
+        frontScanDebounceRef.current = setTimeout(() => {
+          if (points.length > 0) {
+            setFrontScanPoints(points);
+          } else {
+            setFrontScanPoints(new Float32Array(0));
+            console.warn("No valid front scan points after filtering");
+          }
+        }, DEBOUNCE_MS);
       }
     };
 
@@ -393,14 +396,20 @@ function Slam() {
     };
 
     const cleanup = setupWebSocket(handleMessage, onReconnect);
-    return cleanup;
+    return () => {
+      cleanup();
+      if (rearScanDebounceRef.current)
+        clearTimeout(rearScanDebounceRef.current);
+      if (frontScanDebounceRef.current)
+        clearTimeout(frontScanDebounceRef.current);
+    };
   }, []);
 
   return (
     <div style={{ width: "100%", height: "93vh" }}>
       <Canvas
         style={{ background: "black" }}
-        camera={{ position: [0, 100, 0], fov: 60, near: 0.1, far: 10000 }}
+        camera={{ position: [0, 100, 0], fov: 60, near: 0.2, far: 10000 }}
       >
         <ambientLight intensity={0.5} />
         <pointLight intensity={1.0} position={[200, 200, 500]} />
