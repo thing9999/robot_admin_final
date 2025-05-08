@@ -294,8 +294,13 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
 
   const autoTestStep = async () => {
     setMsg([]); // 메시지 초기화
+
     currentStepIndexRef.current = 0;
     const newMessages: JSX.Element[] = [];
+
+    // 1초 지연을 위한 헬퍼 함수
+    const delay = (ms: number) =>
+      new Promise((resolve) => setTimeout(resolve, ms));
 
     // stepList를 순회하며 axios 요청
     for (const step of stepList) {
@@ -402,6 +407,9 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       setMsg([...newMessages]);
 
       console.log("step.key === ", step.key);
+
+      // 1초 지연 추가
+      await delay(1000);
       console.log("step.status === ", result);
     }
   };
