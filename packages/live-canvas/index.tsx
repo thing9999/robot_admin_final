@@ -344,7 +344,7 @@ function Slam() {
             setRearScanPoints(new Float32Array(0));
             console.warn("No valid rear scan points after filtering");
           }
-        }, 500);
+        }, DEBOUNCE_MS);
       }
 
       // Handle front scan data
