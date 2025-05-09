@@ -299,11 +299,11 @@ export default function Robot({ activeTabName }: { activeTabName: string }) {
               style={{
                 left:
                   centerPosition.x +
-                  module.pose.y * DEFAULT_STAGE_RATIO -
+                  module.poseY * DEFAULT_STAGE_RATIO -
                   CIRCLE_RADIUS,
                 bottom:
                   centerPosition.y +
-                  module.pose.x * DEFAULT_STAGE_RATIO -
+                  module.poseX * DEFAULT_STAGE_RATIO -
                   CIRCLE_RADIUS,
                 width: RECT_WIDTH * 2,
                 height: RECT_HEIGHT * 2,
