@@ -314,13 +314,8 @@ function Slam() {
           yaw: data.robot.yaw,
         };
 
-        if (robotDebounceRef.current) {
-          clearTimeout(robotDebounceRef.current);
-        }
-        robotDebounceRef.current = setTimeout(() => {
-          setRobotPosition(robotData);
-          console.log("Updated robot position:", robotData);
-        }, DEBOUNCE_MS);
+        setRobotPosition(robotData);
+        console.log("Updated robot position:", robotData);
       }
 
       // Handle rear scan data
@@ -349,7 +344,7 @@ function Slam() {
             setRearScanPoints(new Float32Array(0));
             console.warn("No valid rear scan points after filtering");
           }
-        }, DEBOUNCE_MS);
+        }, 500);
       }
 
       // Handle front scan data
@@ -418,7 +413,7 @@ function Slam() {
           color="white"
         />
         <OrbitControls
-          enableRotate
+          enableRotate={false}
           enableZoom
           enablePan
           minDistance={10}
