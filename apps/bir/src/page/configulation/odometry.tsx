@@ -137,11 +137,14 @@ export default function Odometry() {
       frame_id: item.frame_id,
       ip_address: item.ip_address,
       radius: item.radius,
-      pose: {
-        x: item.poseX,
-        y: item.poseY,
-        yaw: item.poseYaw,
-      },
+      poseX: item.poseX,
+      poseY: item.poseY,
+      poseYaw: item.poseYaw,
+      // pose: {
+      //   x: item.poseX,
+      //   y: item.poseY,
+      //   yaw: item.poseYaw,
+      // },
       topic_name: item.topic_name,
       type: item.type,
     }));
@@ -1093,7 +1096,7 @@ export default function Odometry() {
                                   //   )
                                   // }
                                 />
-                                <Tooltip title="D축 PI 전류 제어기 I-Gain">
+                                <Tooltip title="D축 PI 전류 제어기 P-Gain">
                                   <MdHelp
                                     style={{
                                       fontSize: "20px",

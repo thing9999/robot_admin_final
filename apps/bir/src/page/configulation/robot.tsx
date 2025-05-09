@@ -150,7 +150,32 @@ export default function Robot({ activeTabName }: { activeTabName: string }) {
         setModuleInfoList(Object.values(robotInfo?.sensors?.cameras || {}));
       } else if (activeTabName == "odometry") {
         // console.log("activeTabName.wheels ::: ", robotInfo?.sensors);
-        setModuleInfoList(Object.values(robotInfo?.sensors?.wheels || {}));
+        setModuleInfoList(
+          Object.values(
+            robotInfo?.sensors?.wheels || [
+              {
+                type: "Differencial",
+                topic_name: "middle_right",
+                radius: 0.001,
+                frame_id: "middle_right",
+                ip_address: "192.168.0.102",
+                poseX: 0,
+                poseY: 0.56,
+                poseYaw: 0,
+              },
+              {
+                type: "Differencial",
+                topic_name: "middle_left",
+                radius: 0.001,
+                frame_id: "middle_left",
+                ip_address: "192.168.0.102",
+                poseX: 0,
+                poseY: -0.56,
+                poseYaw: 0,
+              },
+            ]
+          )
+        );
         console.log("odometry 실행 ::::: ", moduleInfoList);
       } else if (activeTabName === "vehicle") {
         setModuleInfoList([]);
