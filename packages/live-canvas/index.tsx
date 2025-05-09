@@ -118,14 +118,14 @@ function RobotMarker({
       Math.sin((yaw * Math.PI) / 180)
     );
     const origin = new THREE.Vector3(position.x, 0, position.y);
-    const length = 3;
+    const length = 1;
     const arrow = new THREE.ArrowHelper(
       dir,
       origin,
       length,
       0xff9933,
-      1.5,
-      1.5
+      0.5,
+      0.5
     );
     arrow.layers.set(1);
     scene.add(arrow);
@@ -138,7 +138,7 @@ function RobotMarker({
 
   const points = new Float32Array([position.x, 0, position.y]);
 
-  return <Particles points={points} pointColor="#ff9933" pointSize={5} />; // Reduced by 20% from 8
+  return <Particles points={points} pointColor="#ff9933" pointSize={1} />; // Reduced by 20% from 8
 }
 
 function Particles({
