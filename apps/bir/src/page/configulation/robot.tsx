@@ -145,11 +145,13 @@ export default function Robot({ activeTabName }: { activeTabName: string }) {
 
       if (focusInfo.module === "lidar") {
         setModuleInfoList(Object.values(robotInfo?.sensors?.lidars || {}));
+        console.log("lidar 실행 ::::: ", moduleInfoList);
       } else if (focusInfo.module === "camera") {
         setModuleInfoList(Object.values(robotInfo?.sensors?.cameras || {}));
       } else if (activeTabName == "odometry") {
         // console.log("activeTabName.wheels ::: ", robotInfo?.sensors);
         setModuleInfoList(Object.values(robotInfo?.sensors?.wheels || {}));
+        console.log("odometry 실행 ::::: ", moduleInfoList);
       } else if (activeTabName === "vehicle") {
         setModuleInfoList([]);
       }
@@ -283,7 +285,7 @@ export default function Robot({ activeTabName }: { activeTabName: string }) {
             />
           );
         })}
-
+      {/* 모듈 사각들 */}
       {activeTabName === "odometry" &&
         moduleInfoList.map((module: any, index: number) => {
           const circleKey = `circle${index + 1}`;
@@ -297,11 +299,11 @@ export default function Robot({ activeTabName }: { activeTabName: string }) {
               style={{
                 left:
                   centerPosition.x +
-                  module.poseY * DEFAULT_STAGE_RATIO -
+                  module.pose.y * DEFAULT_STAGE_RATIO -
                   CIRCLE_RADIUS,
                 bottom:
                   centerPosition.y +
-                  module.poseX * DEFAULT_STAGE_RATIO -
+                  module.pose.x * DEFAULT_STAGE_RATIO -
                   CIRCLE_RADIUS,
                 width: RECT_WIDTH * 2,
                 height: RECT_HEIGHT * 2,
