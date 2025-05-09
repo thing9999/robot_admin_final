@@ -66,7 +66,7 @@ const setupWebSocket = (
   let reconnectTimeout: NodeJS.Timeout;
 
   const connect = () => {
-    ws = new WebSocket("ws://localhost:8001/ws");
+    ws = new WebSocket("ws://10.231.181.187:8001/ws");
     ws.onopen = () => {
       ws.send(JSON.stringify({ event: "events", data: "Connected" }));
       console.log("WebSocket connected");
