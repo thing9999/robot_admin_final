@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Canvas, useThree, useFrame } from "@react-three/fiber";
+import { Canvas, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { OrbitControls } from "@react-three/drei";
 
@@ -13,7 +13,7 @@ const COLORS = {
   frontScan: "#ff3333", // Bright red
 };
 
-// Static submap and robot data from provided JSON
+// Static submap data
 const STATIC_SUBMAP = {
   origin: {
     x: 4.6800313778343625,
@@ -45,8 +45,6 @@ const createCircleTexture = () => {
   return texture;
 };
 
-const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
 const transformPoint = (
   point: { x: number; y: number },
   origin: { x: number; y: number; yaw: number }
@@ -60,33 +58,6 @@ const transformPoint = (
   };
 };
 
-const fetchSubmap = async (page: number) => {
-  try {
-    const response = await fetch(`http://localhost:3000/submap?page=${page}`);
-    if (!response.ok) return [];
-    const data = await response.json();
-    if (!data.points?.length || !data.origin?.[0]) return [];
-
-    const origin = {
-      x: data.origin[0].x || 0,
-      y: data.origin[0].y || 0,
-      yaw: data.origin[0].yaw || 0,
-    };
-
-    const points = new Float32Array(
-      data.points
-        .map((point: { x: number; y: number }) => transformPoint(point, origin))
-        .flatMap(({ x, y }) => [x, 0, y])
-    );
-
-    console.log(`Fetched submap page ${page}: ${points.length / 3} points`);
-    return points;
-  } catch (error) {
-    console.error(`Failed to fetch submap page ${page}:`, error);
-    return new Float32Array([0, 0, 0, 50, 0, 50, -50, 0, -50, 100, 0, 100]);
-  }
-};
-
 const setupWebSocket = (
   onMessage: (data: any) => void,
   onReconnect: () => void
@@ -95,7 +66,7 @@ const setupWebSocket = (
   let reconnectTimeout: NodeJS.Timeout;
 
   const connect = () => {
-    ws = new WebSocket("ws://10.231.181.187:8001/ws");
+    ws = new WebSocket("ws://localhost:8001/ws");
     ws.onopen = () => {
       ws.send(JSON.stringify({ event: "events", data: "Connected" }));
       console.log("WebSocket connected");
@@ -127,13 +98,11 @@ function CameraSetup() {
   const { camera } = useThree();
   useEffect(() => {
     camera.layers.enable(1);
-    camera.position.set(0, 100, 0);
-    camera.up.set(0, 1, 0);
+    camera.position.set(0, 500, 0);
     camera.lookAt(0, 0, 0);
     if (camera instanceof THREE.PerspectiveCamera) {
-      camera.fov = 60;
-      camera.near = 0.2; // Slightly increased to reduce clipping
-      camera.far = 10000;
+      camera.near = 0.2;
+      camera.far = 50000;
       camera.updateProjectionMatrix();
     }
   }, [camera]);
@@ -204,14 +173,15 @@ function Particles({
     if (pointCount === 0) {
       geometryRef.current.dispose();
       geometryRef.current = new THREE.BufferGeometry();
+      geometryRef.current.frustumCulled = false;
       pointCountRef.current = 0;
       if (pointsRef.current) {
         pointsRef.current.geometry = geometryRef.current;
+        pointsRef.current.frustumCulled = false;
       }
       return;
     }
 
-    // Reuse geometry if point count is the same
     let geometry = geometryRef.current;
     if (pointCount !== pointCountRef.current) {
       geometry = new THREE.BufferGeometry();
@@ -276,7 +246,7 @@ function Particles({
         transparent
         opacity={1.0}
         depthWrite={false}
-        depthTest={false} // Added to prevent flickering
+        depthTest={false}
         map={circleTexture.current}
         alphaTest={0.5}
       />
@@ -288,6 +258,9 @@ function Slam() {
   const [submapPoints, setSubmapPoints] = useState<Float32Array>(
     new Float32Array(0)
   );
+
+  const [mapPoints, setMapPoints] = useState<Float32Array>(new Float32Array(0));
+
   const [rearScanPoints, setRearScanPoints] = useState<Float32Array>(
     new Float32Array(0)
   );
@@ -295,35 +268,105 @@ function Slam() {
     new Float32Array(0)
   );
   const accumulatedPointsRef = useRef<number[]>([]);
+  const submapDebounceRef = useRef<NodeJS.Timeout | null>(null);
   const rearScanDebounceRef = useRef<NodeJS.Timeout | null>(null);
   const frontScanDebounceRef = useRef<NodeJS.Timeout | null>(null);
-
-  // Load submap data and include static points
-  useEffect(() => {
-    const loadPages = async () => {
-      const staticPoints = new Float32Array(
-        STATIC_SUBMAP.points
-          .map((point) => transformPoint(point, STATIC_SUBMAP.origin))
-          .flatMap(({ x, y }) => [x, 0, y])
-      );
-      accumulatedPointsRef.current.push(...staticPoints);
-      setSubmapPoints(new Float32Array(accumulatedPointsRef.current));
-
-      for (let i = 0; i < 2; i++) {
-        const newPoints = await fetchSubmap(i);
-        if (newPoints.length > 0) {
-          accumulatedPointsRef.current.push(...newPoints);
-          setSubmapPoints(new Float32Array(accumulatedPointsRef.current));
-        }
-        await delay(10);
-      }
-    };
-    loadPages();
-  }, []);
 
   // WebSocket setup with debouncing
   useEffect(() => {
     const handleMessage = (data: any) => {
+      // Handle submap data
+      if (data.submap?.points?.length && data.submap?.origin) {
+        const origin = {
+          x: data.submap.origin.x || 0,
+          y: data.submap.origin.y || 0,
+          yaw: data.submap.origin.yaw || 0,
+        };
+
+        const validPoints = data.submap.points.filter(
+          (point: { x: number; y: number }) =>
+            Number.isFinite(point.x) &&
+            Number.isFinite(point.y) &&
+            Math.abs(point.x) < 1000 &&
+            Math.abs(point.y) < 1000
+        );
+
+        const maxCoord = 1000;
+        const points = new Float32Array(
+          validPoints
+            .map((point: { x: number; y: number }) =>
+              transformPoint(point, origin)
+            )
+            .flatMap(({ x, y }) => [
+              Math.min(Math.max(x, -maxCoord), maxCoord),
+              0,
+              Math.min(Math.max(y, -maxCoord), maxCoord),
+            ])
+            .slice(0, MAX_POINTS * 3)
+        );
+
+        if (submapDebounceRef.current) {
+          clearTimeout(submapDebounceRef.current);
+        }
+        submapDebounceRef.current = setTimeout(() => {
+          if (points.length > 0) {
+            accumulatedPointsRef.current.push(...points);
+            setSubmapPoints(new Float32Array(accumulatedPointsRef.current));
+            console.log("Updated submap points:", points.length / 3);
+          } else {
+            console.warn("No valid submap points after filtering");
+          }
+        }, DEBOUNCE_MS);
+      }
+
+      // map start
+
+      if (data.id === "map") {
+        console.log(data);
+        const origin = {
+          x: data.origin.x || 0,
+          y: data.origin.y || 0,
+          yaw: data.origin.yaw || 0,
+        };
+
+        const validPoints = data.points.filter(
+          (point: { x: number; y: number }) =>
+            Number.isFinite(point.x) &&
+            Number.isFinite(point.y) &&
+            Math.abs(point.x) < 1000 &&
+            Math.abs(point.y) < 1000
+        );
+
+        const maxCoord = 1000;
+        const points = new Float32Array(
+          validPoints
+            .map((point: { x: number; y: number }) =>
+              transformPoint(point, origin)
+            )
+            .flatMap(({ x, y }) => [
+              Math.min(Math.max(x, -maxCoord), maxCoord),
+              0,
+              Math.min(Math.max(y, -maxCoord), maxCoord),
+            ])
+            .slice(0, MAX_POINTS * 3)
+        );
+
+        if (submapDebounceRef.current) {
+          clearTimeout(submapDebounceRef.current);
+        }
+        submapDebounceRef.current = setTimeout(() => {
+          if (points.length > 0) {
+            accumulatedPointsRef.current.push(...points);
+            setMapPoints(new Float32Array(accumulatedPointsRef.current));
+          } else {
+            console.warn("No valid submap points after filtering");
+          }
+        }, DEBOUNCE_MS);
+      }
+
+      // mpa end
+
+      // Handle rear scan data
       if (data.rear_scan?.length) {
         const validPoints = data.rear_scan.filter(
           (point: { x: number; y: number }) =>
@@ -332,16 +375,12 @@ function Slam() {
             Math.abs(point.x) < 1000 &&
             Math.abs(point.y) < 1000
         );
-        console.log(
-          `Received rear_scan: ${data.rear_scan.length} points, valid: ${validPoints.length}`
-        );
 
         const points = new Float32Array(
           validPoints
             .flatMap((point: { x: number; y: number }) => [point.x, 0, point.y])
             .slice(0, MAX_POINTS * 3)
         );
-        console.log(`Rear scan points after processing: ${points.length / 3}`);
 
         if (rearScanDebounceRef.current) {
           clearTimeout(rearScanDebounceRef.current);
@@ -356,6 +395,7 @@ function Slam() {
         }, DEBOUNCE_MS);
       }
 
+      // Handle front scan data
       if (data.front_scan?.length) {
         const validPoints = data.front_scan.filter(
           (point: { x: number; y: number }) =>
@@ -364,16 +404,12 @@ function Slam() {
             Math.abs(point.x) < 1000 &&
             Math.abs(point.y) < 1000
         );
-        console.log(
-          `Received front_scan: ${data.front_scan.length} points, valid: ${validPoints.length}`
-        );
 
         const points = new Float32Array(
           validPoints
             .flatMap((point: { x: number; y: number }) => [point.x, 0, point.y])
             .slice(0, MAX_POINTS * 3)
         );
-        console.log(`Front scan points after processing: ${points.length / 3}`);
 
         if (frontScanDebounceRef.current) {
           clearTimeout(frontScanDebounceRef.current);
@@ -390,6 +426,7 @@ function Slam() {
     };
 
     const onReconnect = () => {
+      setSubmapPoints(new Float32Array(accumulatedPointsRef.current)); // Retain static points
       setRearScanPoints(new Float32Array(0));
       setFrontScanPoints(new Float32Array(0));
       console.log("WebSocket reconnected, cleared scan points");
@@ -398,6 +435,7 @@ function Slam() {
     const cleanup = setupWebSocket(handleMessage, onReconnect);
     return () => {
       cleanup();
+      if (submapDebounceRef.current) clearTimeout(submapDebounceRef.current);
       if (rearScanDebounceRef.current)
         clearTimeout(rearScanDebounceRef.current);
       if (frontScanDebounceRef.current)
@@ -406,10 +444,10 @@ function Slam() {
   }, []);
 
   return (
-    <div style={{ width: "100%", height: "93vh" }}>
+    <div style={{ width: "100%", height: "870px" }}>
       <Canvas
         style={{ background: "black" }}
-        camera={{ position: [0, 100, 0], fov: 60, near: 0.2, far: 10000 }}
+        camera={{ position: [0, 0, 0], fov: 60, near: 0.2, far: 10000 }}
       >
         <ambientLight intensity={0.5} />
         <pointLight intensity={1.0} position={[200, 200, 500]} />
@@ -433,9 +471,11 @@ function Slam() {
           args={[500, 40, 0x303030, 0x303030]}
           rotation={[0, -Math.PI / 2, 0]}
         />
-        <Particles points={submapPoints} pointColor={COLORS.submap} />
+
         <Particles points={rearScanPoints} pointColor={COLORS.rearScan} />
         <Particles points={frontScanPoints} pointColor={COLORS.frontScan} />
+        <Particles points={submapPoints} pointColor={COLORS.submap} />
+        {/* <Particles points={mapPoints} pointColor={COLORS.submap} /> */}
         <RobotMarker />
       </Canvas>
     </div>

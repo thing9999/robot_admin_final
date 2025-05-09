@@ -14,7 +14,7 @@ export const DotMap = () => {
 
   return (
     <>
-      <div
+      {/* <div
         style={{
           background: "rgba(255, 255, 255, 0.434)",
           borderRadius: "5px",
@@ -33,7 +33,7 @@ export const DotMap = () => {
         }}
       >
         <h3>Pose initialization</h3>
-      </div>
+      </div> */}
       <LiveCanvas />
     </>
   );

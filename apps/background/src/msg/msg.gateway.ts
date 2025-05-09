@@ -19,6 +19,14 @@ export class MsgGateway {
 
   @SubscribeMessage("events")
   async onEvent(client: any, data: any) {
+    this.valkey.subscribe("map", (err, count) => {
+      if (err) {
+        console.error("구독 실패:", err);
+        return;
+      }
+      console.log(`채널 구독 성공: ${count} 채널`);
+    });
+
     this.valkey.subscribe("scan", (err, count) => {
       if (err) {
         console.error("구독 실패:", err);
@@ -53,6 +61,8 @@ export class MsgGateway {
       } else if (channel === "scan") {
         // console.log(message);
         client.send(message);
+      } else if (channel === "map") {
+        // client.send(message);
       }
       return { message: JSON.stringify(message), type: "test" };
     });
