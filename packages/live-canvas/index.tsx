@@ -13,19 +13,6 @@ const COLORS = {
   frontScan: "#ff3333", // Bright red
 };
 
-// Static submap data
-const STATIC_SUBMAP = {
-  origin: {
-    x: 4.6800313778343625,
-    y: 140.5365242794275,
-    yaw: 139.17707321164653,
-  },
-  points: [
-    { x: -1.6008813381195068, y: 3.772658348083496 },
-    { x: -1.5952335596084595, y: 3.6301448345184 },
-  ],
-};
-
 // Create circular texture for points
 const createCircleTexture = () => {
   const size = 128;
@@ -109,22 +96,29 @@ function CameraSetup() {
   return null;
 }
 
-function RobotMarker() {
+function RobotMarker({
+  position,
+  yaw,
+}: {
+  position: { x: number; y: number };
+  yaw: number;
+}) {
   const { scene } = useThree();
   const arrowRef = useRef<THREE.ArrowHelper>(null);
 
   useEffect(() => {
+    // Remove previous arrow if it exists
+    if (arrowRef.current) {
+      scene.remove(arrowRef.current);
+    }
+
     const dir = new THREE.Vector3(
-      Math.cos((STATIC_SUBMAP.origin.yaw * Math.PI) / 180),
+      Math.cos((yaw * Math.PI) / 180),
       0,
-      Math.sin((STATIC_SUBMAP.origin.yaw * Math.PI) / 180)
+      Math.sin((yaw * Math.PI) / 180)
     );
-    const origin = new THREE.Vector3(
-      STATIC_SUBMAP.origin.x,
-      0,
-      STATIC_SUBMAP.origin.y
-    );
-    const length = 7;
+    const origin = new THREE.Vector3(position.x, 0, position.y);
+    const length = 3;
     const arrow = new THREE.ArrowHelper(
       dir,
       origin,
@@ -140,15 +134,11 @@ function RobotMarker() {
     return () => {
       scene.remove(arrow);
     };
-  }, [scene]);
+  }, [scene, position.x, position.y, yaw]);
 
-  const points = new Float32Array([
-    STATIC_SUBMAP.origin.x,
-    0,
-    STATIC_SUBMAP.origin.y,
-  ]);
+  const points = new Float32Array([position.x, 0, position.y]);
 
-  return <Particles points={points} pointColor="#ff9933" pointSize={8} />;
+  return <Particles points={points} pointColor="#ff9933" pointSize={5} />; // Reduced by 20% from 8
 }
 
 function Particles({
@@ -170,20 +160,9 @@ function Particles({
   const pointCount = points.length / 3;
 
   useEffect(() => {
-    if (pointCount === 0) {
-      geometryRef.current.dispose();
-      geometryRef.current = new THREE.BufferGeometry();
-      geometryRef.current.frustumCulled = false;
-      pointCountRef.current = 0;
-      if (pointsRef.current) {
-        pointsRef.current.geometry = geometryRef.current;
-        pointsRef.current.frustumCulled = false;
-      }
-      return;
-    }
-
+    // Always update geometry to prevent disappearance
     let geometry = geometryRef.current;
-    if (pointCount !== pointCountRef.current) {
+    if (pointCount !== pointCountRef.current || pointCount === 1) {
       geometry = new THREE.BufferGeometry();
     }
 
@@ -192,7 +171,7 @@ function Particles({
       new THREE.BufferAttribute(points, 3).setUsage(THREE.DynamicDrawUsage)
     );
 
-    if (pointCount !== pointCountRef.current) {
+    if (pointCount !== pointCountRef.current || pointCount === 1) {
       geometryRef.current.dispose();
       geometryRef.current = geometry;
       pointCountRef.current = pointCount;
@@ -202,6 +181,7 @@ function Particles({
 
     if (pointsRef.current) {
       pointsRef.current.geometry = geometry;
+      pointsRef.current.frustumCulled = false;
       pointsRef.current.layers.set(1);
     }
   }, [points]);
@@ -235,8 +215,7 @@ function Particles({
     };
   }, [camera, scene]);
 
-  if (pointCount === 0) return null;
-
+  // Render even with a single point to ensure robot marker persists
   return (
     <points ref={pointsRef} geometry={geometryRef.current}>
       <pointsMaterial
@@ -258,19 +237,22 @@ function Slam() {
   const [submapPoints, setSubmapPoints] = useState<Float32Array>(
     new Float32Array(0)
   );
-
-  const [mapPoints, setMapPoints] = useState<Float32Array>(new Float32Array(0));
-
   const [rearScanPoints, setRearScanPoints] = useState<Float32Array>(
     new Float32Array(0)
   );
   const [frontScanPoints, setFrontScanPoints] = useState<Float32Array>(
     new Float32Array(0)
   );
+  const [robotPosition, setRobotPosition] = useState<{
+    x: number;
+    y: number;
+    yaw: number;
+  }>({ x: 0, y: 0, yaw: 0 });
   const accumulatedPointsRef = useRef<number[]>([]);
   const submapDebounceRef = useRef<NodeJS.Timeout | null>(null);
   const rearScanDebounceRef = useRef<NodeJS.Timeout | null>(null);
   const frontScanDebounceRef = useRef<NodeJS.Timeout | null>(null);
+  const robotDebounceRef = useRef<NodeJS.Timeout | null>(null);
 
   // WebSocket setup with debouncing
   useEffect(() => {
@@ -319,52 +301,27 @@ function Slam() {
         }, DEBOUNCE_MS);
       }
 
-      // map start
-
-      if (data.id === "map") {
-        console.log(data);
-        const origin = {
-          x: data.origin.x || 0,
-          y: data.origin.y || 0,
-          yaw: data.origin.yaw || 0,
+      // Handle robot data
+      if (
+        data.robot &&
+        Number.isFinite(data.robot.x) &&
+        Number.isFinite(data.robot.y) &&
+        Number.isFinite(data.robot.yaw)
+      ) {
+        const robotData = {
+          x: data.robot.x,
+          y: data.robot.y,
+          yaw: data.robot.yaw,
         };
 
-        const validPoints = data.points.filter(
-          (point: { x: number; y: number }) =>
-            Number.isFinite(point.x) &&
-            Number.isFinite(point.y) &&
-            Math.abs(point.x) < 1000 &&
-            Math.abs(point.y) < 1000
-        );
-
-        const maxCoord = 1000;
-        const points = new Float32Array(
-          validPoints
-            .map((point: { x: number; y: number }) =>
-              transformPoint(point, origin)
-            )
-            .flatMap(({ x, y }) => [
-              Math.min(Math.max(x, -maxCoord), maxCoord),
-              0,
-              Math.min(Math.max(y, -maxCoord), maxCoord),
-            ])
-            .slice(0, MAX_POINTS * 3)
-        );
-
-        if (submapDebounceRef.current) {
-          clearTimeout(submapDebounceRef.current);
+        if (robotDebounceRef.current) {
+          clearTimeout(robotDebounceRef.current);
         }
-        submapDebounceRef.current = setTimeout(() => {
-          if (points.length > 0) {
-            accumulatedPointsRef.current.push(...points);
-            setMapPoints(new Float32Array(accumulatedPointsRef.current));
-          } else {
-            console.warn("No valid submap points after filtering");
-          }
+        robotDebounceRef.current = setTimeout(() => {
+          setRobotPosition(robotData);
+          console.log("Updated robot position:", robotData);
         }, DEBOUNCE_MS);
       }
-
-      // mpa end
 
       // Handle rear scan data
       if (data.rear_scan?.length) {
@@ -426,10 +383,13 @@ function Slam() {
     };
 
     const onReconnect = () => {
-      setSubmapPoints(new Float32Array(accumulatedPointsRef.current)); // Retain static points
+      setSubmapPoints(new Float32Array(accumulatedPointsRef.current));
       setRearScanPoints(new Float32Array(0));
       setFrontScanPoints(new Float32Array(0));
-      console.log("WebSocket reconnected, cleared scan points");
+      setRobotPosition({ x: 0, y: 0, yaw: 0 }); // Reset robot position on reconnect
+      console.log(
+        "WebSocket reconnected, cleared scan points and robot position"
+      );
     };
 
     const cleanup = setupWebSocket(handleMessage, onReconnect);
@@ -440,11 +400,12 @@ function Slam() {
         clearTimeout(rearScanDebounceRef.current);
       if (frontScanDebounceRef.current)
         clearTimeout(frontScanDebounceRef.current);
+      if (robotDebounceRef.current) clearTimeout(robotDebounceRef.current);
     };
   }, []);
 
   return (
-    <div style={{ width: "100%", height: "870px" }}>
+    <div style={{ width: "100%", height: "93vh" }}>
       <Canvas
         style={{ background: "black" }}
         camera={{ position: [0, 0, 0], fov: 60, near: 0.2, far: 10000 }}
@@ -471,12 +432,13 @@ function Slam() {
           args={[500, 40, 0x303030, 0x303030]}
           rotation={[0, -Math.PI / 2, 0]}
         />
-
         <Particles points={rearScanPoints} pointColor={COLORS.rearScan} />
         <Particles points={frontScanPoints} pointColor={COLORS.frontScan} />
         <Particles points={submapPoints} pointColor={COLORS.submap} />
-        {/* <Particles points={mapPoints} pointColor={COLORS.submap} /> */}
-        <RobotMarker />
+        <RobotMarker
+          position={{ x: robotPosition.x, y: robotPosition.y }}
+          yaw={robotPosition.yaw}
+        />
       </Canvas>
     </div>
   );
