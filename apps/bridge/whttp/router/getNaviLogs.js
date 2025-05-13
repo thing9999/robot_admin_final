@@ -8,7 +8,9 @@ module.exports = () => {
     try {
       const { startDate, endDate } = req.query; // 쿼리 파라미터 추출
 
-      const TARGET_FOLDER = "C:\\Users\\decurd\\Documents\\navibag"; // 실제 경로
+      //   const TARGET_FOLDER = "/home/drobot/.ros/navibag";
+      const TARGET_FOLDER = "~/.ros/navibag";
+      //   const TARGET_FOLDER = "C:\\Users\\decurd\\Documents\\navibag"; // 실제 경로
 
       // 폴더 내 파일 및 폴더 목록 읽기
       const items = await fs.readdir(TARGET_FOLDER, { withFileTypes: true });
