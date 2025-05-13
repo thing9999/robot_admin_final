@@ -4,6 +4,8 @@ const cors = require("cors");
 const uploader = require("./router/upload");
 const setKey = require("./router/set");
 const getKey = require("./router/get");
+const getLogs = require("./router/getLogs");
+const getNaviLogs = require("./router/getNaviLogs");
 const dotenv = require("dotenv");
 
 dotenv.config();
@@ -26,6 +28,8 @@ app.use(express.json());
 app.use("/upload", uploader);
 app.use("/set", setKey(redis));
 app.use("/get", getKey(redis));
+app.use("/getLogs", getLogs());
+app.use("/getNaviLogs", getNaviLogs());
 
 // 서버 시작
 app.listen(port, () => {

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   Typography,
   Divider,
@@ -7,6 +7,8 @@ import {
   DatePicker,
   Button,
   List,
+  message,
+  Spin,
 } from "antd";
 import type { GetProps } from "antd";
 import {
@@ -17,6 +19,8 @@ import {
   FileZipOutlined,
 } from "@ant-design/icons";
 import dayjs from "dayjs";
+
+import { getLogs, getNaviLogs, getStatus } from "../../api/api";
 
 const buttonStyle: React.CSSProperties = {
   width: "210px",
@@ -236,6 +240,66 @@ const data = [
 ];
 
 export default function Diagnosis() {
+  const [messageApi, contextHolder] = message.useMessage();
+  // 시작 날짜와 종료 날짜를 상태로 관리
+  const [startDate, setStartDate] = useState<dayjs.Dayjs | null>(null);
+  const [endDate, setEndDate] = useState<dayjs.Dayjs | null>(null);
+
+  const [logs, setLogs] = useState<string[]>([]); // 로그 데이터를 저장하는 상태
+  const [loading, setLoading] = useState(false); // 로딩 상태 추가
+
+  // Log Search 버튼 클릭 시 호출되는 함수
+  const logSearch = async (type: string) => {
+    // 시작 날짜와 종료 날짜가 모두 입력되었는지 확인
+    if (startDate && endDate) {
+      // 종료 날짜가 시작 날짜보다 작은지 확인
+      if (endDate.isBefore(startDate)) {
+        messageApi.warning("종료 날짜는 시작 날짜 이전으로 선택될 수 없습니다"); // 날짜 미입력 시 경고
+        return; // 함수 실행 중단
+      }
+    }
+
+    try {
+      setLoading(true); // API 호출 전에 로딩 시작
+
+      if (type === "micom") {
+        const response = await getLogs(startDate, endDate);
+        // API 응답에서 파일 리스트 추출 (응답 형식이 { success: boolean, files: [] }라고 가정)
+        if (response.success) {
+          // 시작 날짜와 종료 날짜가 모두 선택된 경우에만 필터링
+          // const filteredFiles =
+          //   startDate && endDate
+          //     ? response.files.filter((file: any) => {
+          //         const createdDate = dayjs(file.created); // 생성일 파싱
+          //         return (
+          //           createdDate.isAfter(startDate.startOf("day")) &&
+          //           createdDate.isBefore(endDate.endOf("day"))
+          //         );
+          //       })
+          //     : response.files; // 날짜 미선택 시 모든 파일 반환
+
+          const fileNames = response.files.map((file: any) => file.name);
+          setLogs(fileNames);
+        } else {
+          console.error("Failed to fetch logs:", response.message);
+        }
+      } else if (type === "navi") {
+        const response = await getNaviLogs(startDate, endDate);
+        if (response.success) {
+          const fileNames = response.db3Files.map((file: any) => file.fileName);
+          setLogs(fileNames);
+        } else {
+          console.error("Failed to fetch logs:", response.message);
+        }
+        // console.log("navi.response ::::::: ", response);
+      }
+    } catch (error) {
+      console.error("Error fetching logs:", error);
+    } finally {
+      setLoading(false); // API 호출 완료 후 로딩 종료
+    }
+  };
+
   return (
     <>
       <Divider
@@ -244,6 +308,7 @@ export default function Diagnosis() {
       >
         DIAGNOSIS
       </Divider>
+      {contextHolder}
       <Space direction="vertical" size="middle" style={{ display: "flex" }}>
         <div
           style={{ paddingLeft: "0px", color: "#ed2432", fontWeight: "bold" }}
@@ -274,6 +339,7 @@ export default function Diagnosis() {
                     // disabledDate={disabledDate}
                     // disabledTime={disabledDateTime}
                     showTime={{ defaultValue: dayjs("00:00:00", "HH:mm:ss") }}
+                    onChange={(date) => setStartDate(date)} // 시작 날짜 변경 시 상태 업데이트
                   />
                 </Space>
                 <Space direction="vertical">
@@ -285,26 +351,29 @@ export default function Diagnosis() {
                     // disabledDate={disabledDate}
                     // disabledTime={disabledDateTime}
                     showTime={{ defaultValue: dayjs("00:00:00", "HH:mm:ss") }}
+                    onChange={(date) => setEndDate(date)} // 종료 날짜 변경 시 상태 업데이트
                   />
                 </Space>
               </Space>
-              <Divider />
+              <Divider style={{ marginTop: "16px", marginBottom: "10px" }} />
               <Space direction="horizontal" size={30}>
                 <Button
                   type="primary"
                   icon={<DownloadOutlined />}
                   size="large"
                   style={buttonStyle}
+                  onClick={() => logSearch("micom")}
                 >
-                  Log Search
+                  Micom Log
                 </Button>
                 <Button
                   type="primary"
                   icon={<DownloadOutlined />}
                   size="large"
                   style={buttonStyle}
+                  onClick={() => logSearch("navi")}
                 >
-                  Ros Log Search
+                  Navi Log
                 </Button>
               </Space>
               <Space direction="horizontal" size={30}>
@@ -314,7 +383,7 @@ export default function Diagnosis() {
                   size="large"
                   style={buttonColoredStyle}
                 >
-                  Download Log
+                  Download Micom Log
                 </Button>
                 <Button
                   type="primary"
@@ -322,8 +391,39 @@ export default function Diagnosis() {
                   size="large"
                   style={buttonColoredStyle}
                 >
-                  Download Ros Log
+                  Download Navi Log
                 </Button>
+              </Space>
+              <Divider style={{ marginTop: "10px", marginBottom: "20px" }} />
+              <Space>
+                <Spin spinning={loading}>
+                  <List
+                    size="small"
+                    // header={<div>전체 [00] 개가 검색되었습니다</div>}
+                    //   footer={<div>Footer</div>}
+                    bordered
+                    dataSource={logs}
+                    renderItem={(item) => (
+                      <List.Item
+                        actions={[
+                          <Button
+                            type="primary"
+                            onClick={() => console.log(`Clicked for ${item}`)}
+                          >
+                            실행
+                          </Button>,
+                        ]}
+                      >
+                        {item}
+                      </List.Item>
+                    )}
+                    style={{
+                      width: "450px",
+                      maxHeight: "440px",
+                      overflow: "auto",
+                    }}
+                  />
+                </Spin>
               </Space>
             </Space>
           </div>
@@ -332,28 +432,7 @@ export default function Diagnosis() {
               padding: "8px",
             }}
           >
-            <List
-              size="small"
-              header={<div>전체 [00] 개가 검색되었습니다</div>}
-              //   footer={<div>Footer</div>}
-              bordered
-              dataSource={data}
-              renderItem={(item) => (
-                <List.Item
-                  actions={[
-                    <Button
-                      type="primary"
-                      onClick={() => console.log(`Clicked for ${item}`)}
-                    >
-                      실행
-                    </Button>,
-                  ]}
-                >
-                  {item}
-                </List.Item>
-              )}
-              style={{ width: "680px", maxHeight: "680px", overflow: "auto" }}
-            />
+            {/* {우측화면} */}
           </div>
         </div>
       </Space>

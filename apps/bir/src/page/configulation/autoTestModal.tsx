@@ -281,10 +281,11 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
     // setLoading(true);
     try {
       const data = await getStatus(key);
-      if (data === undefined || data === null) {
-        console.log("에러");
-        return;
-      }
+      console.log("data :::::::::: ", data);
+      // if (data === undefined || data === null) {
+      //   console.log("에러");
+      //   return;
+      // }
       return data;
     } catch (err) {
       // setError('Error loading users');

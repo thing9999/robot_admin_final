@@ -3,6 +3,7 @@ import axios from "axios";
 const axiosInstance = axios.create({
   // baseURL: import.meta.env.VITE_SERVER_HOST_ADDR, // API의 기본 URL
   baseURL: "http://10.231.181.246:3003", // API의 기본 URL
+  // baseURL: "http://localhost:3003", // API의 기본 URL
   timeout: 10000, // 요청 타임아웃 (10초)
   headers: {
     "Content-Type": "application/json",
@@ -24,14 +25,22 @@ axiosInstance.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// 응답 인터셉터 (선택 사항)
+// 응답 인터셉터
 axiosInstance.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    // 응답 데이터가 없는 경우 alert 실행
+    if (!response.data) {
+      alert("응답 데이터가 없습니다.");
+    }
+    return response;
+  },
   (error) => {
-    // 에러 처리 (예: 401 Unauthorized)
+    // 에러 처리
     if (error.response?.status === 401) {
-      // 로그아웃 처리 또는 토큰 갱신 로직
-      console.error("Unauthorized, redirecting to login...");
+      console.error("노드 서버 연결 에러");
+    }
+    if (error.response?.status === 404) {
+      console.error("NOT FOUND");
     }
     return Promise.reject(error);
   }
