@@ -8,8 +8,8 @@ module.exports = () => {
     try {
       const { startDate, endDate } = req.query; // 쿼리 파라미터 추출
 
-      //   const TARGET_FOLDER = "/home/drobot/.ros/log";
-      const TARGET_FOLDER = "~/.ros/log";
+      const TARGET_FOLDER = "/home/drobot/.ros/log";
+      // const TARGET_FOLDER = "~/.ros/log";
       // const TARGET_FOLDER = "C:\\Users\\decurd\\Documents\\log"; // 실제 경로로 변경하세요
 
       // 폴더 내 파일 목록 읽기
