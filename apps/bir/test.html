@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>다크모드 반투명 디스플레이 + 중앙 고정 텍스트 패턴</title>
+    <style>
+      /* 기본 스타일 */
+      body {
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: #121212; /* 다크모드 기본 배경 */
+        font-family: Arial, sans-serif;
+        position: relative;
+        overflow: hidden;
+      }
+
+      /* 화면 중앙 고정 대각선 텍스트 패턴 */
+      body::before {
+        content: "";
+        position: fixed; /* 뷰포트에 고정 */
+        top: 50%;
+        left: 50%;
+        width: 500%; /* 5배 크기 */
+        height: 500%; /* 5배 크기 */
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='100'><text x='0' y='15' font-size='14' font-weight='bold' fill='rgba(255,255,255,0.1)'>LG ROBOT</text><text x='0' y='35' font-size='14' font-weight='bold' fill='rgba(255,255,255,0.1)'>LG ROBOT</text><text x='0' y='55' font-size='14' font-weight='bold' fill='rgba(255,255,255,0.1)'>LG ROBOT</text><text x='0' y='75' font-size='14' font-weight='bold' fill='rgba(255,255,255,0.1)'>LG ROBOT</text><text x='0' y='95' font-size='14' font-weight='bold' fill='rgba(255,255,255,0.1)'>LG ROBOT</text></svg>");
+        background-repeat: repeat;
+        background-size: 200px 100px; /* 텍스트 크기와 간격 */
+        background-position: center center; /* 배경 중앙 정렬 */
+        transform: translate(-50%, -50%) rotate(45deg); /* 중앙 이동 후 회전 */
+        transform-origin: center center; /* 중앙 기준 회전 */
+        z-index: 1;
+      }
+
+      /* 반투명 카드 스타일 */
+      .card {
+        width: 300px;
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.1); /* 흰색 기반 낮은 투명도 */
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        backdrop-filter: blur(8px); /* 블러 효과 */
+        -webkit-backdrop-filter: blur(8px); /* 사파리 호환성 */
+        color: #e0e0e0; /* 텍스트 색상 */
+        text-align: center;
+        position: relative;
+        z-index: 2; /* 텍스트 패턴 위에 표시 */
+      }
+
+      /* 포인트 버튼 스타일 */
+      .button {
+        display: inline-block;
+        margin-top: 15px;
+        padding: 10px 20px;
+        background: rgba(33, 150, 243, 0.3); /* 블루 기반 반투명 */
+        border-radius: 8px;
+        color: #bbdefb;
+        text-decoration: none;
+        transition: background 0.3s;
+      }
+
+      .button:hover {
+        background: rgba(33, 150, 243, 0.5); /* 호버 시 투명도 증가 */
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h2>반투명 카드</h2>
+      <p>디자인쓸것</p>
+      <a href="#" class="button">클릭하세요</a>
+    </div>
+  </body>
+</html>

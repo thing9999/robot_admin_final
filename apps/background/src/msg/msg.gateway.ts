@@ -15,11 +15,14 @@ export class MsgGateway {
   @WebSocketServer()
   server: Server;
 
-  constructor(@Inject("VALKEY") private readonly valkey: Valkey) {}
+  constructor(
+    @Inject("pub") private readonly pub: Valkey,
+    @Inject("sub") private readonly sub: Valkey
+  ) {}
 
   @SubscribeMessage("events")
   async onEvent(client: any, data: any) {
-    this.valkey.subscribe("map", (err, count) => {
+    this.sub.subscribe("cbor", (err, count) => {
       if (err) {
         console.error("구독 실패:", err);
         return;
@@ -27,7 +30,7 @@ export class MsgGateway {
       console.log(`채널 구독 성공: ${count} 채널`);
     });
 
-    this.valkey.subscribe("scan", (err, count) => {
+    this.sub.subscribe("lidar1", (err, count) => {
       if (err) {
         console.error("구독 실패:", err);
         return;
@@ -35,7 +38,7 @@ export class MsgGateway {
       console.log(`채널 구독 성공: ${count} 채널`);
     });
 
-    this.valkey.subscribe("submap", (err, count) => {
+    this.sub.subscribe("submap", (err, count) => {
       if (err) {
         console.error("구독 실패:", err);
         return;
@@ -43,7 +46,7 @@ export class MsgGateway {
       console.log(`채널 구독 성공: ${count} 채널`);
     });
 
-    this.valkey.subscribe("robot_pose", (err, count) => {
+    this.sub.subscribe("robot_pose", (err, count) => {
       if (err) {
         console.error("구독 실패:", err);
         return;
@@ -51,29 +54,14 @@ export class MsgGateway {
       console.log(`채널 구독 성공: ${count} 채널`);
     });
 
-    this.valkey.on("message", (channel, message) => {
-      if (channel === "robot_pose") {
-        // console.log(message);
-        client.send(JSON.stringify({ robot: JSON.parse(message) }));
-      } else if (channel === "submap") {
-        // console.log(message);
-        client.send(JSON.stringify({ submap: JSON.parse(message) }));
-      } else if (channel === "scan") {
-        // console.log(message);
-        client.send(message);
-      } else if (channel === "map") {
-        // client.send(message);
-      }
+    this.sub.on("message", (channel, message) => {
+      client.send(message);
       return { message: JSON.stringify(message), type: "test" };
     });
-    // valkey.subscribe("scan", (err, count) => {
-    //   if (err) {
-    //     console.error("구독 실패:", err);
-    //     return;
-    //   }
-    //   console.log(`채널 구독 성공: ${count} 채널`);
-    // });
+  }
 
-    // return { event: 'events', data: 'test' };
+  @SubscribeMessage("re")
+  async onSave(client: any, data: any) {
+    this.pub.publish("ttest", JSON.stringify(data));
   }
 }

@@ -1,19 +1,22 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Canvas, useThree } from "@react-three/fiber";
+import { Canvas, useThree, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { OrbitControls } from "@react-three/drei";
+import { decode, encode } from "cbor2";
+import SimpleCircleDrawing from "./circle-drawing2";
+import PathDrawing from "./path-drawing";
 
 const MAX_POINTS = 100000;
 const WS_RECONNECT_INTERVAL = 5000;
 const POINT_SIZE = 0.1;
-const DEBOUNCE_MS = 100; // Debounce WebSocket updates
+const DEBOUNCE_MS = 100;
+const LERP_FACTOR = 0.1;
 const COLORS = {
-  submap: "#66ccff", // Bright sky blue
-  rearScan: "#33ff33", // Bright green
-  frontScan: "#ff3333", // Bright red
+  submap: "#66ccff",
+  rearScan: "#33ff33",
+  frontScan: "#ff3333",
 };
 
-// Create circular texture for points
 const createCircleTexture = () => {
   const size = 128;
   const canvas = document.createElement("canvas");
@@ -53,7 +56,8 @@ const setupWebSocket = (
   let reconnectTimeout: NodeJS.Timeout;
 
   const connect = () => {
-    ws = new WebSocket("ws://10.231.181.187:8001/ws");
+    ws = new WebSocket("ws://localhost:8001/ws");
+
     ws.onopen = () => {
       ws.send(JSON.stringify({ event: "events", data: "Connected" }));
       console.log("WebSocket connected");
@@ -61,7 +65,26 @@ const setupWebSocket = (
     };
     ws.onmessage = (event) => {
       try {
-        onMessage(JSON.parse(event.data));
+        let cborData;
+        if (typeof event.data === "string") {
+          const hexString = event.data.replace(/\s/g, "");
+          cborData = new Uint8Array(
+            hexString.match(/.{1,2}/g)!.map((byte) => parseInt(byte, 16))
+          );
+        } else if (event.data instanceof ArrayBuffer) {
+          cborData = new Uint8Array(event.data);
+        } else {
+          throw new Error("Unsupported data type received");
+        }
+
+        const decoded = decode(cborData);
+        onMessage(decoded);
+        ws.send(
+          JSON.stringify({
+            event: "re",
+            data: encode({ test: "json", position: [{ x: 0, y: 0 }] }),
+          })
+        );
       } catch (error) {
         console.error("WebSocket parse error:", error);
       }
@@ -81,18 +104,30 @@ const setupWebSocket = (
   };
 };
 
-function CameraSetup() {
+function CameraSetup({
+  cameraPosition,
+  enabledLayers,
+}: {
+  cameraPosition: [number, number, number];
+  enabledLayers: number[];
+}) {
   const { camera } = useThree();
   useEffect(() => {
-    camera.layers.enable(1);
-    camera.position.set(0, 500, 0);
+    camera.layers.disableAll();
+    enabledLayers.forEach((layer) => camera.layers.enable(layer));
+    camera.position.set(
+      cameraPosition[0],
+      cameraPosition[1],
+      cameraPosition[2]
+    );
     camera.lookAt(0, 0, 0);
     if (camera instanceof THREE.PerspectiveCamera) {
-      camera.near = 0.2;
+      camera.near = 0.1;
       camera.far = 50000;
       camera.updateProjectionMatrix();
     }
-  }, [camera]);
+    console.log("Camera layers:", enabledLayers);
+  }, [camera, cameraPosition, enabledLayers]);
   return null;
 }
 
@@ -104,63 +139,119 @@ function RobotMarker({
   yaw: number;
 }) {
   const { scene } = useThree();
-  const arrowRef = useRef<THREE.ArrowHelper>(null);
+  const arrowRef = useRef<THREE.ArrowHelper | null>(null);
+  const pointsRef = useRef<THREE.Points | null>(null);
+  const geometryRef = useRef<THREE.BufferGeometry>(new THREE.BufferGeometry());
+  const currentPos = useRef(new THREE.Vector2(position.x, position.y));
+  const currentYaw = useRef(yaw);
+  const circleTexture = useRef(createCircleTexture());
 
   useEffect(() => {
-    // Remove previous arrow if it exists
-    if (arrowRef.current) {
-      scene.remove(arrowRef.current);
+    if (!arrowRef.current) {
+      const dir = new THREE.Vector3(1, 0, 0);
+      const origin = new THREE.Vector3(position.x, 0, position.y);
+      const length = 1;
+      const arrow = new THREE.ArrowHelper(
+        dir,
+        origin,
+        length,
+        0xff9933,
+        0.5,
+        0.5
+      );
+      arrow.layers.set(1);
+      scene.add(arrow);
+      arrowRef.current = arrow;
     }
 
-    const dir = new THREE.Vector3(
-      Math.cos((yaw * Math.PI) / 180),
-      0,
-      Math.sin((yaw * Math.PI) / 180)
-    );
-    const origin = new THREE.Vector3(position.x, 0, position.y);
-    const length = 1;
-    const arrow = new THREE.ArrowHelper(
-      dir,
-      origin,
-      length,
-      0xff9933,
-      0.5,
-      0.5
-    );
-    arrow.layers.set(1);
-    scene.add(arrow);
-    arrowRef.current = arrow;
-
     return () => {
-      scene.remove(arrow);
+      if (arrowRef.current) {
+        scene.remove(arrowRef.current);
+      }
+      geometryRef.current.dispose();
     };
-  }, [scene, position.x, position.y, yaw]);
+  }, [scene]);
 
-  const points = new Float32Array([position.x, 0, position.y]);
+  useFrame(() => {
+    currentPos.current.lerp(
+      new THREE.Vector2(position.x, position.y),
+      LERP_FACTOR
+    );
+    const deltaYaw = ((yaw - currentYaw.current + 180) % 360) - 180;
+    currentYaw.current += deltaYaw * LERP_FACTOR;
+    if (currentYaw.current > 360) currentYaw.current -= 360;
+    if (currentYaw.current < 0) currentYaw.current += 360;
 
-  return <Particles points={points} pointColor="#ff9933" pointSize={1} />; // Reduced by 20% from 8
+    if (arrowRef.current) {
+      const dir = new THREE.Vector3(
+        Math.cos((currentYaw.current * Math.PI) / 180),
+        0,
+        Math.sin((currentYaw.current * Math.PI) / 180)
+      );
+      arrowRef.current.setDirection(dir);
+      arrowRef.current.position.set(
+        currentPos.current.x,
+        0,
+        currentPos.current.y
+      );
+    }
+
+    const points = new Float32Array([
+      currentPos.current.x,
+      0,
+      currentPos.current.y,
+    ]);
+    geometryRef.current.setAttribute(
+      "position",
+      new THREE.BufferAttribute(points, 3).setUsage(THREE.DynamicDrawUsage)
+    );
+    geometryRef.current.attributes.position.needsUpdate = true;
+    geometryRef.current.computeBoundingSphere();
+
+    if (pointsRef.current) {
+      pointsRef.current.geometry = geometryRef.current;
+      pointsRef.current.frustumCulled = false;
+      pointsRef.current.layers.set(1);
+    }
+  });
+
+  return (
+    <points ref={pointsRef} geometry={geometryRef.current}>
+      <pointsMaterial
+        color="#ff9933"
+        size={1}
+        sizeAttenuation
+        transparent
+        opacity={1.0}
+        depthWrite={false}
+        depthTest={false}
+        map={circleTexture.current}
+        alphaTest={0.5}
+      />
+    </points>
+  );
 }
 
 function Particles({
   points,
   pointColor,
   pointSize = POINT_SIZE,
+  layer,
 }: {
   points: Float32Array;
   pointColor: string;
   pointSize?: number;
+  layer: number;
 }) {
   const pointsRef = useRef<THREE.Points>(null);
   const geometryRef = useRef<THREE.BufferGeometry>(new THREE.BufferGeometry());
-  const { camera, scene } = useThree();
+  const { scene } = useThree();
   const pointCountRef = useRef<number>(0);
-  const clickPosition = useRef(new THREE.Vector3());
   const circleTexture = useRef(createCircleTexture());
 
   const pointCount = points.length / 3;
 
   useEffect(() => {
-    // Always update geometry to prevent disappearance
     let geometry = geometryRef.current;
     if (pointCount !== pointCountRef.current || pointCount === 1) {
       geometry = new THREE.BufferGeometry();
@@ -182,40 +273,11 @@ function Particles({
     if (pointsRef.current) {
       pointsRef.current.geometry = geometry;
       pointsRef.current.frustumCulled = false;
-      pointsRef.current.layers.set(1);
+      pointsRef.current.layers.set(layer);
+      console.log(`Points set to layer ${layer}`);
     }
-  }, [points]);
+  }, [points, layer]);
 
-  useEffect(() => {
-    const raycaster = new THREE.Raycaster();
-    const pointer = new THREE.Vector2();
-    const plane = new THREE.Mesh(
-      new THREE.PlaneGeometry(1000, 1000).rotateX(-Math.PI / 2),
-      new THREE.MeshBasicMaterial({ visible: false })
-    );
-    scene.add(plane);
-
-    const onMove = (event: PointerEvent) => {
-      pointer.set(
-        (event.clientX / window.innerWidth) * 2 - 1,
-        -(event.clientY / window.innerHeight) * 2 + 1
-      );
-      raycaster.setFromCamera(pointer, camera);
-      const intersects = raycaster.intersectObjects([plane], false);
-
-      if (intersects.length > 0) {
-        clickPosition.current.copy(intersects[0].point).setY(-1);
-      }
-    };
-
-    window.addEventListener("pointermove", onMove);
-    return () => {
-      window.removeEventListener("pointermove", onMove);
-      scene.remove(plane);
-    };
-  }, [camera, scene]);
-
-  // Render even with a single point to ensure robot marker persists
   return (
     <points ref={pointsRef} geometry={geometryRef.current}>
       <pointsMaterial
@@ -252,12 +314,30 @@ function Slam() {
   const submapDebounceRef = useRef<NodeJS.Timeout | null>(null);
   const rearScanDebounceRef = useRef<NodeJS.Timeout | null>(null);
   const frontScanDebounceRef = useRef<NodeJS.Timeout | null>(null);
-  const robotDebounceRef = useRef<NodeJS.Timeout | null>(null);
+  const [cameraPosition, setCameraPosition] = useState<
+    [number, number, number]
+  >([0, 500, 0]);
+  const orbitControlsRef = useRef<any>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [isPiPActive, setIsPiPActive] = useState(false);
 
-  // WebSocket setup with debouncing
+  const [pointVisible, setPointVisible] = useState({
+    submap: true,
+    rear: true,
+    front: true,
+  });
+
+  const enabledLayers = [
+    0, // gridHelper
+    1, // 로봇 마커, submapPoints
+    ...(pointVisible.rear ? [2] : []),
+    ...(pointVisible.front ? [3] : []),
+    4, // SimpleCircleDrawing
+  ].filter((v, i, a) => a.indexOf(v) === i);
+
   useEffect(() => {
     const handleMessage = (data: any) => {
-      // Handle submap data
       if (data.submap?.points?.length && data.submap?.origin) {
         const origin = {
           x: data.submap.origin.x || 0,
@@ -301,7 +381,6 @@ function Slam() {
         }, DEBOUNCE_MS);
       }
 
-      // Handle robot data
       if (
         data.robot &&
         Number.isFinite(data.robot.x) &&
@@ -313,12 +392,9 @@ function Slam() {
           y: data.robot.y,
           yaw: data.robot.yaw,
         };
-
         setRobotPosition(robotData);
-        console.log("Updated robot position:", robotData);
       }
 
-      // Handle rear scan data
       if (data.rear_scan?.length) {
         const validPoints = data.rear_scan.filter(
           (point: { x: number; y: number }) =>
@@ -347,7 +423,6 @@ function Slam() {
         }, DEBOUNCE_MS);
       }
 
-      // Handle front scan data
       if (data.front_scan?.length) {
         const validPoints = data.front_scan.filter(
           (point: { x: number; y: number }) =>
@@ -381,7 +456,7 @@ function Slam() {
       setSubmapPoints(new Float32Array(accumulatedPointsRef.current));
       setRearScanPoints(new Float32Array(0));
       setFrontScanPoints(new Float32Array(0));
-      setRobotPosition({ x: 0, y: 0, yaw: 0 }); // Reset robot position on reconnect
+      setRobotPosition({ x: 0, y: 0, yaw: 0 });
       console.log(
         "WebSocket reconnected, cleared scan points and robot position"
       );
@@ -395,46 +470,185 @@ function Slam() {
         clearTimeout(rearScanDebounceRef.current);
       if (frontScanDebounceRef.current)
         clearTimeout(frontScanDebounceRef.current);
-      if (robotDebounceRef.current) clearTimeout(robotDebounceRef.current);
     };
   }, []);
 
+  useEffect(() => {
+    const video = document.createElement("video");
+    video.style.display = "none";
+    video.autoplay = true;
+    document.body.appendChild(video);
+    videoRef.current = video;
+
+    video.addEventListener("enterpictureinpicture", () => {
+      setIsPiPActive(true);
+      console.log("Entered PiP mode");
+    });
+    video.addEventListener("leavepictureinpicture", () => {
+      setIsPiPActive(false);
+      console.log("Exited PiP mode");
+    });
+
+    return () => {
+      if (videoRef.current) {
+        document.body.removeChild(videoRef.current);
+        videoRef.current = null;
+      }
+    };
+  }, []);
+
+  const setCanvasRef = (canvas: HTMLCanvasElement) => {
+    canvasRef.current = canvas;
+  };
+
+  const togglePiP = async () => {
+    if (!canvasRef.current || !videoRef.current) {
+      console.error("Canvas or video element not available");
+      return;
+    }
+
+    try {
+      if (isPiPActive) {
+        await document.exitPictureInPicture();
+        setIsPiPActive(false);
+        console.log("Requested PiP exit");
+      } else {
+        const stream = canvasRef.current.captureStream(30);
+        videoRef.current.srcObject = stream;
+        await videoRef.current.play();
+        await videoRef.current.requestPictureInPicture();
+        console.log("Requested PiP enter");
+      }
+    } catch (error) {
+      console.error("PiP error:", error);
+    }
+  };
+
   return (
-    <div style={{ width: "100%", height: "93vh" }}>
-      <Canvas
-        style={{ background: "black" }}
-        camera={{ position: [0, 0, 0], fov: 60, near: 0.2, far: 10000 }}
-      >
+    <div style={{ width: "100%", height: "93vh", position: "relative" }}>
+      <Canvas style={{ background: "black" }} ref={setCanvasRef}>
         <ambientLight intensity={0.5} />
         <pointLight intensity={1.0} position={[200, 200, 500]} />
         <directionalLight
           intensity={0.5}
-          position={[0, 100, 0]}
+          position={[100, 100, 100]}
           color="white"
         />
         <OrbitControls
+          ref={orbitControlsRef}
           enableRotate={false}
-          enableZoom
-          enablePan
+          enableZoom={true}
+          enablePan={true}
           minDistance={10}
           maxDistance={1000}
           dampingFactor={0.2}
           target={[0, 0, 0]}
           maxPolarAngle={Math.PI / 2}
         />
-        <CameraSetup />
+        <SimpleCircleDrawing yaw={robotPosition.yaw} />
+        <PathDrawing />
+        <CameraSetup
+          cameraPosition={cameraPosition}
+          enabledLayers={enabledLayers}
+        />
         <gridHelper
           args={[500, 40, 0x303030, 0x303030]}
           rotation={[0, -Math.PI / 2, 0]}
+          layers={0}
         />
-        <Particles points={rearScanPoints} pointColor={COLORS.rearScan} />
-        <Particles points={frontScanPoints} pointColor={COLORS.frontScan} />
-        <Particles points={submapPoints} pointColor={COLORS.submap} />
+        {pointVisible.submap && (
+          <Particles
+            points={submapPoints}
+            pointColor={COLORS.submap}
+            layer={1}
+          />
+        )}
+        {pointVisible.rear && (
+          <Particles
+            points={rearScanPoints}
+            pointColor={COLORS.rearScan}
+            layer={2}
+          />
+        )}
+        {pointVisible.front && (
+          <Particles
+            points={frontScanPoints}
+            pointColor={COLORS.frontScan}
+            layer={3}
+          />
+        )}
         <RobotMarker
           position={{ x: robotPosition.x, y: robotPosition.y }}
           yaw={robotPosition.yaw}
         />
       </Canvas>
+      <button
+        style={{
+          zIndex: "9999",
+          position: "fixed",
+          background: "#ffffff",
+          top: "170px",
+          left: "300px",
+        }}
+        onClick={() =>
+          setPointVisible({ ...pointVisible, submap: !pointVisible.submap })
+        }
+      >
+        Submap (Layer 1)
+      </button>
+      <button
+        style={{
+          zIndex: "9999",
+          position: "fixed",
+          background: "#ffffff",
+          top: "130px",
+          left: "300px",
+        }}
+        onClick={() =>
+          setPointVisible({ ...pointVisible, front: !pointVisible.front })
+        }
+      >
+        Front Scan (Layer 3)
+      </button>
+      <button
+        style={{
+          zIndex: "9999",
+          position: "fixed",
+          background: "#ffffff",
+          top: "100px",
+          left: "300px",
+        }}
+        onClick={() =>
+          setPointVisible({ ...pointVisible, rear: !pointVisible.rear })
+        }
+      >
+        Rear Scan (Layer 2)
+      </button>
+      <button
+        style={{
+          zIndex: "9999",
+          position: "fixed",
+          background: "#ffffff",
+          top: "70px",
+          left: "300px",
+        }}
+        onClick={() => setCameraPosition([0, 500, 0])}
+      >
+        Reset Camera
+      </button>
+      <button
+        style={{
+          zIndex: "9999",
+          position: "fixed",
+          background: "#ffffff",
+          top: "200px",
+          left: "300px",
+        }}
+        onClick={togglePiP}
+        disabled={!canvasRef.current || !videoRef.current}
+      >
+        {isPiPActive ? "Exit PiP" : "Enter PiP"}
+      </button>
     </div>
   );
 }
