@@ -50,17 +50,17 @@ const GlobalStyle = createGlobalStyle`
 const leftItems = [
   {
     key: "1",
-    label: <Link to="/map/editor?key=1">DASHBOARD</Link>,
+    label: <Link to="/map/editor">DASHBOARD</Link>,
     icon: <DashboardOutlined />,
   },
   {
     key: "2",
-    label: <Link to="/configulation?key=2">CONFIGULATION</Link>,
+    label: <Link to="/configulation">CONFIGULATION</Link>,
     icon: <SettingOutlined />,
   },
   {
     key: "3",
-    label: <Link to="/maps?key=3">MAPS</Link>,
+    label: <Link to="/maps">MAPS</Link>,
     icon: <GlobalOutlined />,
   },
   // {
@@ -75,12 +75,12 @@ const leftItems = [
   // },
   {
     key: "6",
-    label: <Link to="/diagnosis?key=6">DIAGNOSIS</Link>,
+    label: <Link to="/diagnosis">DIAGNOSIS</Link>,
     icon: <BarChartOutlined />,
   },
   {
     key: "7",
-    label: <Link to="/update?key=7">UPDATE SW</Link>,
+    label: <Link to="/update">UPDATE SW</Link>,
     icon: <CloudOutlined />,
   },
 ];
@@ -145,11 +145,6 @@ const App: React.FC = (): React.ReactNode => {
     setCollapsed(!collapsed);
   };
 
-  const queryParams = new URLSearchParams(window.location.search);
-  const key = String(queryParams.get("key"));
-
-  useEffect(() => {}, []);
-
   return (
     <Provider store={store}>
       <GlobalStyle />
@@ -185,7 +180,6 @@ const App: React.FC = (): React.ReactNode => {
               theme="dark"
               mode="inline"
               style={menuStyle}
-              defaultSelectedKeys={[key]}
               items={leftItems}
               inlineCollapsed={collapsed}
             />
