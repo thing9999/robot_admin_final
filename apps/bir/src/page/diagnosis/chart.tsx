@@ -105,7 +105,7 @@ const Chart = ({ chartData, selectedLog }: ChartProps) => {
           <Line
             type="linear"
             dataKey="vel_0"
-            stroke="#ff0000"
+            stroke="#000000"
             name="LeftNav_Target_Vel"
             strokeWidth={3}
             dot={false}
@@ -113,7 +113,7 @@ const Chart = ({ chartData, selectedLog }: ChartProps) => {
           <Line
             type="linear"
             dataKey="vel_1"
-            stroke="#00BCD4"
+            stroke="#C94129"
             name="LeftMCU_Target_Vel"
             strokeWidth={3}
             dot={false}
@@ -121,7 +121,7 @@ const Chart = ({ chartData, selectedLog }: ChartProps) => {
           <Line
             type="linear"
             dataKey="vel_2"
-            stroke="#673AB7"
+            stroke="#51A7F9"
             name="LeftMCU_Feedback_Vel"
             strokeWidth={3}
             dot={false}
@@ -156,7 +156,7 @@ const Chart = ({ chartData, selectedLog }: ChartProps) => {
           <Line
             type="linear"
             dataKey="vel_4"
-            stroke="#2E9393"
+            stroke="#000000"
             name="RightNav_Target_Vel"
             strokeWidth={3}
             dot={false}
@@ -164,7 +164,7 @@ const Chart = ({ chartData, selectedLog }: ChartProps) => {
           <Line
             type="linear"
             dataKey="vel_5"
-            stroke="#00FF00"
+            stroke="#C94129"
             name="RightMCU_Target_Vel"
             strokeWidth={3}
             dot={false}
@@ -172,7 +172,7 @@ const Chart = ({ chartData, selectedLog }: ChartProps) => {
           <Line
             type="linear"
             dataKey="vel_6"
-            stroke="#FF7600"
+            stroke="#51A7F9"
             name="RightMCU_Feedback_Vel"
             strokeWidth={3}
             dot={false}
@@ -207,7 +207,7 @@ const Chart = ({ chartData, selectedLog }: ChartProps) => {
           <Line
             type="linear"
             dataKey="vel_2"
-            stroke="#FFC21B"
+            stroke="#0C64C3"
             name="LeftCurrent"
             strokeWidth={3}
             dot={false}
@@ -242,7 +242,7 @@ const Chart = ({ chartData, selectedLog }: ChartProps) => {
           <Line
             type="linear"
             dataKey="vel_7"
-            stroke="#FFC21B"
+            stroke="#C3971D"
             name="Angle"
             strokeWidth={3}
             dot={false}
@@ -250,7 +250,7 @@ const Chart = ({ chartData, selectedLog }: ChartProps) => {
           <Line
             type="linear"
             dataKey="vel_9"
-            stroke="#2E9393"
+            stroke="#DE6A19"
             name="BoashAngle"
             strokeWidth={3}
             dot={false}
@@ -284,7 +284,7 @@ const Chart = ({ chartData, selectedLog }: ChartProps) => {
           <Line
             type="linear"
             dataKey="vel_8"
-            stroke="#0076FF"
+            stroke="#763E9B"
             name="BatterymA"
             strokeWidth={3}
             dot={false}
