@@ -1,0 +1,37 @@
+.chart-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  /* width: 1000px; */
+  box-sizing: border-box;
+}
+
+.chart-section {
+  margin-bottom: 0;
+  /* width: 1000px; */
+  display: flex;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+/* Legend 너비 고정 */
+.chart-section .recharts-legend-wrapper {
+  width: 200px !important; /* 모든 차트의 Legend 너비를 동일하게 설정 */
+  font-size: 12px !important;
+}
+
+/* YAxis 레이블 크기 조정 */
+.recharts-label {
+  font-size: 10px !important; /* 원하는 크기로 조정 (기본값보다 작게) */
+}
+
+/* Y축 눈금 값 크기 조정 */
+.recharts-cartesian-axis.recharts-yAxis .recharts-cartesian-axis-tick text {
+  font-size: 8px !important; /* 원하는 크기로 조정 (기본값보다 작게) */
+}
+
+/* X축 눈금 값 크기 조정 */
+.recharts-cartesian-axis.recharts-xAxis .recharts-cartesian-axis-tick text {
+  font-size: 10px !important; /* X축 눈금 값 크기 (원하는 크기로 조정) */
+}

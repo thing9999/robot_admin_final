@@ -6,6 +6,8 @@ const setKey = require("./router/set");
 const getKey = require("./router/get");
 const getLogs = require("./router/getLogs");
 const getNaviLogs = require("./router/getNaviLogs");
+const downloader = require("./router/downloader");
+const readFile = require("./router/readFile");
 const dotenv = require("dotenv");
 
 dotenv.config();
@@ -30,6 +32,8 @@ app.use("/set", setKey(redis));
 app.use("/get", getKey(redis));
 app.use("/getLogs", getLogs());
 app.use("/getNaviLogs", getNaviLogs());
+app.use("/zipDownload", downloader());
+app.use("/readFile", readFile());
 
 // 서버 시작
 app.listen(port, () => {

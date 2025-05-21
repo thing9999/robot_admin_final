@@ -1,9 +1,13 @@
 import axiosInstance from "./axiosInstance";
 
+/**
+ * valkey key 값 return
+ * @param key
+ * @returns
+ */
 export const getStatus = async (key: string) => {
   try {
     const response = await axiosInstance.get(`/get/${key}`);
-    console.log("response ::::::::::::: @@@@ ", response);
     return response.data;
   } catch (error) {
     console.error("Error fetching user:", error);
@@ -11,6 +15,11 @@ export const getStatus = async (key: string) => {
   }
 };
 
+/**
+ * valkey key 값 set
+ * @param data
+ * @returns
+ */
 export const setStatus = async (data: any) => {
   try {
     const response = await axiosInstance.post("/set", data);
@@ -21,16 +30,20 @@ export const setStatus = async (data: any) => {
   }
 };
 
+/**
+ * Micom Log 추출
+ * @param startDate
+ * @param endDate
+ * @returns
+ */
 export const getLogs = async (startDate: any, endDate: any) => {
   try {
-    console.log("api.getLogs :::::: 실행");
     const response = await axiosInstance.get("/getLogs", {
       params: {
         startDate,
         endDate,
       },
     });
-    console.log("getLogs.response ::::::::::::: ", response);
     return response.data;
   } catch (error) {
     console.error("Error fetching user:", error);
@@ -38,16 +51,67 @@ export const getLogs = async (startDate: any, endDate: any) => {
   }
 };
 
+/**
+ * Navi Log 추출
+ * @param startDate
+ * @param endDate
+ * @returns
+ */
 export const getNaviLogs = async (startDate: any, endDate: any) => {
   try {
-    console.log("api.getNaviLogs :::::: 실행");
     const response = await axiosInstance.get("/getNaviLogs", {
       params: {
         startDate,
         endDate,
       },
     });
-    console.log("getLogs.response ::::::::::::: ", response);
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching user:", error);
+    throw error;
+  }
+};
+
+/**
+ * ZIP 파일 다운로드
+ * @param flag
+ * @param filePaths
+ */
+export const zipDownload = async (flag: string, filePaths: string[]) => {
+  try {
+    const response = await axiosInstance.post(
+      "/zipDownload",
+      { flag, filePaths },
+      {
+        responseType: "blob",
+        // timeout: 30000, // 타임아웃 30초로 증가
+      }
+    );
+    // ZIP 파일 이름 설정
+    const zipName = flag === "micom" ? "micomLog.zip" : "naviLog.zip";
+
+    // Blob 데이터를 파일로 다운로드
+    const url = window.URL.createObjectURL(new Blob([response.data]));
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", zipName);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(url);
+
+    console.log("Download successful");
+  } catch (error) {
+    console.error("Error fetching user:", error);
+    throw error;
+  }
+};
+
+export const readFile = async (filePath: string) => {
+  try {
+    const response = await axiosInstance.get("/readFile", {
+      params: { filePath },
+    });
     return response.data;
   } catch (error) {
     console.error("Error fetching user:", error);

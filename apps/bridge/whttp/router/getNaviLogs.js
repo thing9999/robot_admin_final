@@ -8,9 +8,7 @@ module.exports = () => {
     try {
       const { startDate, endDate } = req.query; // 쿼리 파라미터 추출
 
-      const TARGET_FOLDER = "/home/drobot/.ros/navibag";
-      //   const TARGET_FOLDER = "~/.ros/navibag";
-      //   const TARGET_FOLDER = "C:\\Users\\decurd\\Documents\\navibag"; // 실제 경로
+      const TARGET_FOLDER = process.env.SERVER_NAVILOG_PATH;
 
       // 폴더 내 파일 및 폴더 목록 읽기
       const items = await fs.readdir(TARGET_FOLDER, { withFileTypes: true });
@@ -80,11 +78,15 @@ module.exports = () => {
       });
     } catch (error) {
       console.error("Error reading directory:", error);
-      res.status(500).json({
+      res.json({
         success: false,
-        error: "Failed to read directory",
         message: error.message,
       });
+      //   res.status(500).json({
+      //     success: false,
+      //     error: "Failed to read directory",
+      //     message: error.message,
+      //   });
     }
   });
   return router;

@@ -8,9 +8,7 @@ module.exports = () => {
     try {
       const { startDate, endDate } = req.query; // 쿼리 파라미터 추출
 
-      const TARGET_FOLDER = "/home/drobot/.ros/log";
-      // const TARGET_FOLDER = "~/.ros/log";
-      // const TARGET_FOLDER = "C:\\Users\\decurd\\Documents\\log"; // 실제 경로로 변경하세요
+      const TARGET_FOLDER = process.env.SERVER_MICOMLOG_PATH;
 
       // 폴더 내 파일 목록 읽기
       const files = await fs.readdir(TARGET_FOLDER);
@@ -24,7 +22,8 @@ module.exports = () => {
             const stats = await fs.stat(filePath);
 
             return {
-              name: file,
+              fileName: file,
+              fullPath: filePath,
               isDirectory: stats.isDirectory(),
               size: stats.size,
               modified: stats.mtime,
@@ -52,11 +51,15 @@ module.exports = () => {
       });
     } catch (error) {
       console.error("Error reading directory:", error);
-      res.status(500).json({
+      res.json({
         success: false,
-        error: "Failed to read directory",
         message: error.message,
       });
+      // res.status(500).json({
+      //   success: false,
+      //   error: "Failed to read directory",
+      //   message: error.message,
+      // });
     }
   });
   return router;
