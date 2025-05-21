@@ -51,7 +51,7 @@ export default function State() {
         style={{ paddingBottom: "10px", paddingLeft: "15px" }}
       >
         <SunFilled />
-        <span style={{ fontWeight: "bold" }}>Configulation</span>
+        <span style={{ fontWeight: "bold" }}>Configuration</span>
         <Switch
           checkedChildren="동작중"
           unCheckedChildren="멈춤"

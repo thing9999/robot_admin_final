@@ -78,7 +78,7 @@ const SmallButton = styled.button`
 
 interface AutoTestmodalProps {
   open: boolean;
-  onAction: () => void; // Configulation에서 전달받은 함수
+  onAction: () => void; // Configuration에서 전달받은 함수
   onCancel: () => void; // 모달 닫기 함수
 }
 

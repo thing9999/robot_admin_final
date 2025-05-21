@@ -26,7 +26,7 @@ export default function Conf() {
         style={{ borderColor: "#082e5d", fontWeight: "bold" }}
         orientation="left"
       >
-        CONFIGULATION
+        CONFIGURATION
       </Divider>
       <Space direction="vertical" size="middle" style={{ display: "flex" }}>
         <Tabs

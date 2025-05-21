@@ -55,7 +55,7 @@ const leftItems = [
   },
   {
     key: "2",
-    label: <Link to="/configulation">CONFIGULATION</Link>,
+    label: <Link to="/configuration">CONFIGURATION</Link>,
     icon: <SettingOutlined />,
   },
   {

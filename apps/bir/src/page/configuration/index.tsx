@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import State from "./state";
-import Conf from "./configulation";
+import Conf from "./configuration";
 import { FloatButton } from "antd";
 import styled, { createGlobalStyle } from "styled-components";
 import { CodeOutlined } from "@ant-design/icons";
@@ -10,7 +10,7 @@ const ContentDiv = styled.div`
   padding: 14px 24px 24px 24px;
 `;
 
-export const Configulation = () => {
+export const Configuration = () => {
   // 모달의 표시 여부를 관리하는 상태
   const [isModalVisible, setIsModalVisible] = useState(false);
 

@@ -4,7 +4,7 @@ import { RootState } from "../../store/index";
 import {
   ROBOT_TYPE_CIRCULAR,
   ROBOT_TYPE_RECTANGULAR,
-} from "../../constants/configulation";
+} from "../../constants/configuration";
 import "./robot.css";
 
 // 상수 정의

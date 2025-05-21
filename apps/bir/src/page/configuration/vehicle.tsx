@@ -32,7 +32,7 @@ import {
   ROBOT_TYPE_CIRCULAR,
   ROBOT_TYPE_RECTANGULAR,
   ROBOT_TYPE_LIST,
-} from "../../constants/configulation";
+} from "../../constants/configuration";
 
 import { MdHelp } from "react-icons/md";
 import styled from "styled-components";
