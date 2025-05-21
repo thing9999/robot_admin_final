@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   Typography,
   Divider,
@@ -34,6 +34,7 @@ export default function micom({ micomFilePath }: MicomProps) {
   const [loading, setLoading] = useState(false); // 로딩 상태 추가
   const [selectedItem, setSelectedItem] = useState<string | null>(null); // 선택된 항목 상태 추가
   const [filteredListData, setFilteredListData] = useState<any[]>([]); // 필터링된 데이터 상태 추가
+  const scrollableDivRef = useRef<HTMLDivElement>(null); // 스크롤 div 참조
 
   const readFileLn = async () => {
     try {
@@ -94,6 +95,10 @@ export default function micom({ micomFilePath }: MicomProps) {
     if (listData.length > 0) {
       filterLogData(listData);
     }
+    setSelectedItem(null); // listData가 갱신될 때 선택된 항목 초기화
+    if (scrollableDivRef.current) {
+      scrollableDivRef.current.scrollTop = 0; // 스크롤을 맨 위로 초기화
+    }
   }, [listData]);
 
   // filteredListData 변경 시 로그 출력
@@ -114,6 +119,7 @@ export default function micom({ micomFilePath }: MicomProps) {
         <Space>
           <div
             id="scrollableDiv"
+            ref={scrollableDivRef} // ref 추가
             style={{
               height: "172px",
               width: "900px",
