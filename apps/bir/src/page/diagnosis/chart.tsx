@@ -205,7 +205,7 @@ const Chart = ({ chartData, selectedLog }: ChartProps) => {
             wrapperStyle={{ paddingLeft: 10 }}
           />
           <Line
-            type="linear"
+            type="step" // 'basis' | 'basisClosed' | 'basisOpen' | 'bumpX' | 'bumpY' | 'bump' | 'linear' | 'linearClosed' | 'natural' | 'monotoneX' | 'monotoneY' | 'monotone' | 'step' | 'stepBefore' | 'stepAfter' | Function
             dataKey="vel_2"
             stroke="#0C64C3"
             name="LeftCurrent"
