@@ -86,8 +86,6 @@ const Chart = ({ chartData, selectedLog }: ChartProps) => {
           height={114}
           data={data}
           margin={chartMargin}
-          isAnimationActive={false}
-          animationDuration={0}
         >
           <CartesianGrid strokeDasharray="3 3" />
           <XAxis {...xAxisProps} tickFormatter={() => ""} />
@@ -109,6 +107,8 @@ const Chart = ({ chartData, selectedLog }: ChartProps) => {
             name="LeftNav_Target_Vel"
             strokeWidth={3}
             dot={false}
+            isAnimationActive={false}
+            animationDuration={0}
           />
           <Line
             type="linear"
@@ -117,6 +117,8 @@ const Chart = ({ chartData, selectedLog }: ChartProps) => {
             name="LeftMCU_Target_Vel"
             strokeWidth={3}
             dot={false}
+            isAnimationActive={false}
+            animationDuration={0}
           />
           <Line
             type="linear"
@@ -125,6 +127,8 @@ const Chart = ({ chartData, selectedLog }: ChartProps) => {
             name="LeftMCU_Feedback_Vel"
             strokeWidth={3}
             dot={false}
+            isAnimationActive={false}
+            animationDuration={0}
           />
           {/* <ReferenceLine stroke="red" strokeDasharray="3 3" /> */}
         </LineChart>
@@ -137,8 +141,6 @@ const Chart = ({ chartData, selectedLog }: ChartProps) => {
           height={114}
           data={data}
           margin={chartMargin}
-          isAnimationActive={false}
-          animationDuration={0}
         >
           <CartesianGrid strokeDasharray="3 3" />
           <XAxis {...xAxisProps} tickFormatter={() => ""} />
@@ -160,6 +162,8 @@ const Chart = ({ chartData, selectedLog }: ChartProps) => {
             name="RightNav_Target_Vel"
             strokeWidth={3}
             dot={false}
+            isAnimationActive={false}
+            animationDuration={0}
           />
           <Line
             type="linear"
@@ -168,6 +172,8 @@ const Chart = ({ chartData, selectedLog }: ChartProps) => {
             name="RightMCU_Target_Vel"
             strokeWidth={3}
             dot={false}
+            isAnimationActive={false}
+            animationDuration={0}
           />
           <Line
             type="linear"
@@ -176,6 +182,8 @@ const Chart = ({ chartData, selectedLog }: ChartProps) => {
             name="RightMCU_Feedback_Vel"
             strokeWidth={3}
             dot={false}
+            isAnimationActive={false}
+            animationDuration={0}
           />
           {/* <ReferenceLine stroke="red" strokeDasharray="3 3" /> */}
         </LineChart>
@@ -188,8 +196,6 @@ const Chart = ({ chartData, selectedLog }: ChartProps) => {
           height={114}
           data={data}
           margin={chartMargin}
-          isAnimationActive={false}
-          animationDuration={0}
         >
           <CartesianGrid strokeDasharray="3 3" />
           <XAxis {...xAxisProps} tickFormatter={() => ""} />
@@ -211,6 +217,8 @@ const Chart = ({ chartData, selectedLog }: ChartProps) => {
             name="LeftCurrent"
             strokeWidth={3}
             dot={false}
+            isAnimationActive={false}
+            animationDuration={0}
           />
           {/* <ReferenceLine stroke="red" strokeDasharray="3 3" /> */}
         </LineChart>
@@ -223,8 +231,6 @@ const Chart = ({ chartData, selectedLog }: ChartProps) => {
           height={114}
           data={data}
           margin={chartMargin}
-          isAnimationActive={false}
-          animationDuration={0}
         >
           <CartesianGrid strokeDasharray="3 3" />
           <XAxis {...xAxisProps} tickFormatter={() => ""} />
@@ -246,6 +252,8 @@ const Chart = ({ chartData, selectedLog }: ChartProps) => {
             name="Angle"
             strokeWidth={3}
             dot={false}
+            isAnimationActive={false}
+            animationDuration={0}
           />
           <Line
             type="linear"
@@ -254,6 +262,8 @@ const Chart = ({ chartData, selectedLog }: ChartProps) => {
             name="BoashAngle"
             strokeWidth={3}
             dot={false}
+            isAnimationActive={false}
+            animationDuration={0}
           />
           {/* <ReferenceLine stroke="red" strokeDasharray="3 3" /> */}
         </LineChart>
@@ -265,8 +275,6 @@ const Chart = ({ chartData, selectedLog }: ChartProps) => {
           height={114}
           data={data}
           margin={chartMargin}
-          isAnimationActive={false}
-          animationDuration={0}
         >
           <CartesianGrid strokeDasharray="3 3" />
           {/* <XAxis {...xAxisProps} tickFormatter={() => ""} /> */}
@@ -288,6 +296,8 @@ const Chart = ({ chartData, selectedLog }: ChartProps) => {
             name="BatterymA"
             strokeWidth={3}
             dot={false}
+            isAnimationActive={false}
+            animationDuration={0}
           />
           {/* <ReferenceLine stroke="red" strokeDasharray="3 3" /> */}
         </LineChart>
