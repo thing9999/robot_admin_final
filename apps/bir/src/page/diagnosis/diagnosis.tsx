@@ -9,6 +9,7 @@ import {
   List,
   message,
   Spin,
+  Popconfirm,
 } from "antd";
 import type { GetProps } from "antd";
 import {
@@ -234,30 +235,50 @@ export default function Diagnosis() {
                 </Button>
               </Space>
               <Space direction="horizontal" size={30}>
-                <Button
-                  type="primary"
-                  icon={<FileZipOutlined />}
-                  size="large"
-                  style={buttonColoredStyle}
-                  disabled={type !== "micom" || logs.length === 0}
-                  onClick={() => {
+                <Popconfirm
+                  title="다운로드 경고"
+                  description="다운로드 파일 갯수가 많을 경우 압축 시간이 많이 걸릴 수 있습니다"
+                  okText="Yes"
+                  cancelText="No"
+                  onConfirm={() => {
                     logMultiDownload("micom");
                   }}
                 >
-                  Download Micom Log
-                </Button>
-                <Button
-                  type="primary"
-                  icon={<FileZipOutlined />}
-                  size="large"
-                  style={buttonColoredStyle}
-                  disabled={type !== "navi" || logs.length === 0}
-                  onClick={() => {
+                  <Button
+                    type="primary"
+                    icon={<FileZipOutlined />}
+                    size="large"
+                    style={buttonColoredStyle}
+                    disabled={type !== "micom" || logs.length === 0}
+                    // onClick={() => {
+                    //   logMultiDownload("micom");
+                    // }}
+                  >
+                    Download Micom Log
+                  </Button>
+                </Popconfirm>
+                <Popconfirm
+                  title="다운로드 경고"
+                  description="다운로드 파일 갯수가 많을 경우 압축 시간이 많이 걸릴 수 있습니다"
+                  okText="Yes"
+                  cancelText="No"
+                  onConfirm={() => {
                     logMultiDownload("navi");
                   }}
                 >
-                  Download Navi Log
-                </Button>
+                  <Button
+                    type="primary"
+                    icon={<FileZipOutlined />}
+                    size="large"
+                    style={buttonColoredStyle}
+                    disabled={type !== "navi" || logs.length === 0}
+                    // onClick={() => {
+                    //   logMultiDownload("navi");
+                    // }}
+                  >
+                    Download Navi Log
+                  </Button>
+                </Popconfirm>
               </Space>
               <Divider style={{ marginTop: "10px", marginBottom: "20px" }} />
               <Space>
