@@ -237,7 +237,7 @@ export default function Diagnosis() {
               <Space direction="horizontal" size={30}>
                 <Popconfirm
                   title="다운로드 경고"
-                  description="다운로드 파일 갯수가 많을 경우 압축 시간이 많이 걸릴 수 있습니다"
+                  description="파일 갯수가 많을 경우 압축 시간이 오래 걸릴 수 있습니다"
                   okText="Yes"
                   cancelText="No"
                   onConfirm={() => {
@@ -259,7 +259,7 @@ export default function Diagnosis() {
                 </Popconfirm>
                 <Popconfirm
                   title="다운로드 경고"
-                  description="다운로드 파일 갯수가 많을 경우 압축 시간이 많이 걸릴 수 있습니다"
+                  description="파일 갯수가 많을 경우 압축 시간이 오래 걸릴 수 있습니다"
                   okText="Yes"
                   cancelText="No"
                   onConfirm={() => {
