@@ -123,21 +123,36 @@ export default function Diagnosis() {
     }
   };
 
-  // download 버튼 클릭시 zip download
-  const logDownload = async (flag: string) => {
+  // [Download Micom Log], [Download Navi Log] 버튼 클릭시 zip download
+  const logMultiDownload = async (flag: string) => {
     setLoading(true); // API 호출 전에 로딩 시작
     try {
-      console.log("flag :::::::::::::::::::: ", flag);
-      console.log("logsInfo :::::::::::::::::::", logsInfo);
+      // console.log("flag :::::::::::::::::::: ", flag);
+      // console.log("logsInfo :::::::::::::::::::", logsInfo);
       let filePaths = [];
       filePaths = logsInfo.map((file: any) => file.fullPath);
-      console.log("filePaths :::::::::::::::::: ", filePaths);
       await zipDownload(flag, filePaths);
     } catch (error) {
       console.error("Error Download logs:", error);
       alert(error);
     } finally {
       setLoading(false); // API 호출 완료 후 로딩 종료
+    }
+  };
+
+  // single Download
+  const logSingleDownload = async (flag: string, filePath: string) => {
+    setLoading(true);
+    try {
+      // console.log("filePath ::::::::::::::: ", filePath);
+      let filePaths: string[] = [];
+      filePaths.push(filePath);
+      await zipDownload(flag, filePaths);
+    } catch (error) {
+      console.error("Error Download logs:", error);
+      alert(error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -226,7 +241,7 @@ export default function Diagnosis() {
                   style={buttonColoredStyle}
                   disabled={type !== "micom" || logs.length === 0}
                   onClick={() => {
-                    logDownload("micom");
+                    logMultiDownload("micom");
                   }}
                 >
                   Download Micom Log
@@ -238,7 +253,7 @@ export default function Diagnosis() {
                   style={buttonColoredStyle}
                   disabled={type !== "navi" || logs.length === 0}
                   onClick={() => {
-                    logDownload("navi");
+                    logMultiDownload("navi");
                   }}
                 >
                   Download Navi Log
@@ -255,6 +270,22 @@ export default function Diagnosis() {
                       <List.Item
                         actions={[
                           <Button
+                            size="small"
+                            type="primary"
+                            onClick={() => {
+                              // console.log("item ::::: ", item);
+
+                              if (type === "micom") {
+                                logSingleDownload("micom", item.fullPath);
+                              } else {
+                                logSingleDownload("navi", item.fullPath);
+                              }
+                            }}
+                          >
+                            다운
+                          </Button>,
+                          <Button
+                            size="small"
                             type="primary"
                             onClick={() => {
                               if (type === "micom") {
