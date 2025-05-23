@@ -19,34 +19,6 @@ import store from "../store";
 
 const { Header, Content, Footer, Sider } = Layout;
 
-// 전역 스타일
-const GlobalStyle = createGlobalStyle`
-  html, body {
-    margin: 0;
-    padding: 0;
-    height: 100%;
-    overflow: auto; /* 전체 스크롤 제거 */
-  }
-  #root {
-    height: 100%;
-  }
-  /* 스크롤바 전체 영역 */
-  ::-webkit-scrollbar {
-    width: 10px;  /* 세로축 스크롤바 폭 너비 */
-    height: 14px;  /* 가로축 스크롤바 폭 너비 */
-  }
-  /* 스크롤바 막대 */
-  ::-webkit-scrollbar-thumb {
-    background: #fff; /* 스크롤바 막대 색상 */
-    border: 2px solid #1f4263; /* 스크롤바 막대 테두리 설정  */
-    border-radius: 12px 12px 12px 12px;
-  }
-  /* 스크롤이 움직이는 뒷 배경 */
-  ::-webkit-scrollbar-track {
-    background: #fff; /* 스크롤바 뒷 배경 색상 1f4263 */
-  }
-`;
-
 const leftItems = [
   {
     key: "1",
@@ -63,16 +35,7 @@ const leftItems = [
     label: <Link to="/maps">MAPS</Link>,
     icon: <GlobalOutlined />,
   },
-  // {
-  //   key: "4",
-  //   label: "ROUTES",
-  //   icon: <FireOutlined />,
-  // },
-  // {
-  //   key: "5",
-  //   label: "NAVIGATION",
-  //   icon: <DeploymentUnitOutlined />,
-  // },
+
   {
     key: "6",
     label: <Link to="/diagnosis">DIAGNOSIS</Link>,
@@ -147,7 +110,6 @@ const App: React.FC = (): React.ReactNode => {
 
   return (
     <Provider store={store}>
-      <GlobalStyle />
       <Layout style={{ minHeight: "100vh" }}>
         <Header style={headerStyle}>
           <div style={{ paddingTop: "22px" }}>
@@ -188,7 +150,6 @@ const App: React.FC = (): React.ReactNode => {
             <Outlet />
           </Content>
         </Layout>
-        {/* <Footer style={footerStyle}>LGE Lidar-LOC</Footer> */}
       </Layout>
     </Provider>
   );

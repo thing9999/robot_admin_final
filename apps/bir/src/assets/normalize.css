@@ -371,8 +371,8 @@ body {
   --bg-color: rgb(17, 17, 17);
   --text-color: rgb(243, 244, 246);
   --node-border-radius: 10px;
-  --node-box-shadow: 10px 0 15px rgba(42, 138, 246, 0.3),
-    -10px 0 15px rgba(233, 42, 103, 0.3);
+  --node-box-shadow:
+    10px 0 15px rgba(42, 138, 246, 0.3), -10px 0 15px rgba(233, 42, 103, 0.3);
   background-color: var(--bg-color);
   color: var(--text-color);
 }
@@ -543,4 +543,30 @@ body {
 
 .react-flow__attribution a {
   color: #95679e;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: auto; /* 전체 스크롤 제거 */
+}
+#root {
+  height: 100%;
+}
+/* 스크롤바 전체 영역 */
+::-webkit-scrollbar {
+  width: 10px; /* 세로축 스크롤바 폭 너비 */
+  height: 14px; /* 가로축 스크롤바 폭 너비 */
+}
+/* 스크롤바 막대 */
+::-webkit-scrollbar-thumb {
+  background: #fff; /* 스크롤바 막대 색상 */
+  border: 2px solid #1f4263; /* 스크롤바 막대 테두리 설정  */
+  border-radius: 12px 12px 12px 12px;
+}
+/* 스크롤이 움직이는 뒷 배경 */
+::-webkit-scrollbar-track {
+  background: #fff; /* 스크롤바 뒷 배경 색상 1f4263 */
 }

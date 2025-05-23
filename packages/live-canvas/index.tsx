@@ -1,15 +1,17 @@
-import React, { useState, useEffect, useRef } from "react";
+// index.tsx (또는 Slam.tsx)
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Canvas, useThree, useFrame } from "@react-three/fiber";
-import * as THREE from "three";
 import { OrbitControls } from "@react-three/drei";
+import * as THREE from "three";
 import { decode, encode } from "cbor2";
 import SimpleCircleDrawing from "./circle-drawing2";
 import PathDrawing from "./path-drawing";
 
+// 상수
 const MAX_POINTS = 100000;
 const WS_RECONNECT_INTERVAL = 5000;
-const POINT_SIZE = 0.1;
 const DEBOUNCE_MS = 100;
+const POINT_SIZE = 0.1;
 const LERP_FACTOR = 0.1;
 const COLORS = {
   submap: "#66ccff",
@@ -50,17 +52,18 @@ const transformPoint = (
 
 const setupWebSocket = (
   onMessage: (data: any) => void,
-  onReconnect: () => void
+  onReconnect: () => void,
+  wsRef: React.MutableRefObject<WebSocket | null>
 ) => {
-  let ws: WebSocket;
   let reconnectTimeout: NodeJS.Timeout;
 
   const connect = () => {
-    ws = new WebSocket("ws://localhost:8001/ws");
+    const ws = new WebSocket("ws://localhost:8001/ws");
+    wsRef.current = ws;
 
     ws.onopen = () => {
       ws.send(JSON.stringify({ event: "events", data: "Connected" }));
-      console.log("WebSocket connected");
+      console.log("Slam: WebSocket 연결됨");
       clearTimeout(reconnectTimeout);
     };
     ws.onmessage = (event) => {
@@ -74,7 +77,7 @@ const setupWebSocket = (
         } else if (event.data instanceof ArrayBuffer) {
           cborData = new Uint8Array(event.data);
         } else {
-          throw new Error("Unsupported data type received");
+          throw new Error("지원되지 않는 데이터 형식 수신");
         }
 
         const decoded = decode(cborData);
@@ -86,21 +89,25 @@ const setupWebSocket = (
           })
         );
       } catch (error) {
-        console.error("WebSocket parse error:", error);
+        console.error("Slam: WebSocket 파싱 오류:", error);
       }
     };
     ws.onclose = () => {
-      console.log("WebSocket disconnected, attempting reconnect...");
+      console.log("Slam: WebSocket 연결 끊김, 재연결 시도...");
+      wsRef.current = null;
       reconnectTimeout = setTimeout(connect, WS_RECONNECT_INTERVAL);
       onReconnect();
     };
-    ws.onerror = (error) => console.error("WebSocket error:", error);
+    ws.onerror = (error) => console.error("Slam: WebSocket 오류:", error);
   };
 
   connect();
   return () => {
     clearTimeout(reconnectTimeout);
-    ws.close();
+    if (wsRef.current) {
+      wsRef.current.close();
+      wsRef.current = null;
+    }
   };
 };
 
@@ -126,7 +133,7 @@ function CameraSetup({
       camera.far = 50000;
       camera.updateProjectionMatrix();
     }
-    console.log("Camera layers:", enabledLayers);
+    console.log("Slam: 카메라 레이어:", enabledLayers);
   }, [camera, cameraPosition, enabledLayers]);
   return null;
 }
@@ -274,7 +281,7 @@ function Particles({
       pointsRef.current.geometry = geometry;
       pointsRef.current.frustumCulled = false;
       pointsRef.current.layers.set(layer);
-      console.log(`Points set to layer ${layer}`);
+      console.log(`Slam: 포인트 레이어 ${layer}로 설정됨`);
     }
   }, [points, layer]);
 
@@ -317,26 +324,27 @@ function Slam() {
   const [cameraPosition, setCameraPosition] = useState<
     [number, number, number]
   >([0, 500, 0]);
-  const orbitControlsRef = useRef<any>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [isPiPActive, setIsPiPActive] = useState(false);
-
+  const wsRef = useRef<WebSocket | null>(null);
   const [pointVisible, setPointVisible] = useState({
     submap: true,
     rear: true,
     front: true,
   });
+  const [isPiPActive, setIsPiPActive] = useState(false);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const orbitControlsRef = useRef<any>(null);
 
   const enabledLayers = [
     0, // gridHelper
-    1, // 로봇 마커, submapPoints
+    1, // robot marker, submapPoints
     ...(pointVisible.rear ? [2] : []),
     ...(pointVisible.front ? [3] : []),
-    4, // SimpleCircleDrawing
+    4, // SimpleCircleDrawing, PathDrawing
   ].filter((v, i, a) => a.indexOf(v) === i);
 
   useEffect(() => {
+    console.log("Slam: WebSocket 초기화, wsRef:", wsRef);
     const handleMessage = (data: any) => {
       if (data.submap?.points?.length && data.submap?.origin) {
         const origin = {
@@ -344,7 +352,6 @@ function Slam() {
           y: data.submap.origin.y || 0,
           yaw: data.submap.origin.yaw || 0,
         };
-
         const validPoints = data.submap.points.filter(
           (point: { x: number; y: number }) =>
             Number.isFinite(point.x) &&
@@ -352,7 +359,6 @@ function Slam() {
             Math.abs(point.x) < 1000 &&
             Math.abs(point.y) < 1000
         );
-
         const maxCoord = 1000;
         const points = new Float32Array(
           validPoints
@@ -366,7 +372,6 @@ function Slam() {
             ])
             .slice(0, MAX_POINTS * 3)
         );
-
         if (submapDebounceRef.current) {
           clearTimeout(submapDebounceRef.current);
         }
@@ -374,9 +379,9 @@ function Slam() {
           if (points.length > 0) {
             accumulatedPointsRef.current.push(...points);
             setSubmapPoints(new Float32Array(accumulatedPointsRef.current));
-            console.log("Updated submap points:", points.length / 3);
+            console.log("Slam: 서브맵 포인트 업데이트됨:", points.length / 3);
           } else {
-            console.warn("No valid submap points after filtering");
+            console.warn("Slam: 필터링 후 유효한 서브맵 포인트 없음");
           }
         }, DEBOUNCE_MS);
       }
@@ -387,12 +392,11 @@ function Slam() {
         Number.isFinite(data.robot.y) &&
         Number.isFinite(data.robot.yaw)
       ) {
-        const robotData = {
+        setRobotPosition({
           x: data.robot.x,
           y: data.robot.y,
           yaw: data.robot.yaw,
-        };
-        setRobotPosition(robotData);
+        });
       }
 
       if (data.rear_scan?.length) {
@@ -403,13 +407,11 @@ function Slam() {
             Math.abs(point.x) < 1000 &&
             Math.abs(point.y) < 1000
         );
-
         const points = new Float32Array(
           validPoints
             .flatMap((point: { x: number; y: number }) => [point.x, 0, point.y])
             .slice(0, MAX_POINTS * 3)
         );
-
         if (rearScanDebounceRef.current) {
           clearTimeout(rearScanDebounceRef.current);
         }
@@ -418,7 +420,7 @@ function Slam() {
             setRearScanPoints(points);
           } else {
             setRearScanPoints(new Float32Array(0));
-            console.warn("No valid rear scan points after filtering");
+            console.warn("Slam: 필터링 후 유효한 후방 스캔 포인트 없음");
           }
         }, DEBOUNCE_MS);
       }
@@ -431,13 +433,11 @@ function Slam() {
             Math.abs(point.x) < 1000 &&
             Math.abs(point.y) < 1000
         );
-
         const points = new Float32Array(
           validPoints
             .flatMap((point: { x: number; y: number }) => [point.x, 0, point.y])
             .slice(0, MAX_POINTS * 3)
         );
-
         if (frontScanDebounceRef.current) {
           clearTimeout(frontScanDebounceRef.current);
         }
@@ -446,7 +446,7 @@ function Slam() {
             setFrontScanPoints(points);
           } else {
             setFrontScanPoints(new Float32Array(0));
-            console.warn("No valid front scan points after filtering");
+            console.warn("Slam: 필터링 후 유효한 전방 스캔 포인트 없음");
           }
         }, DEBOUNCE_MS);
       }
@@ -457,12 +457,10 @@ function Slam() {
       setRearScanPoints(new Float32Array(0));
       setFrontScanPoints(new Float32Array(0));
       setRobotPosition({ x: 0, y: 0, yaw: 0 });
-      console.log(
-        "WebSocket reconnected, cleared scan points and robot position"
-      );
+      console.log("Slam: WebSocket 재연결, 스캔 포인트 및 로봇 위치 초기화");
     };
 
-    const cleanup = setupWebSocket(handleMessage, onReconnect);
+    const cleanup = setupWebSocket(handleMessage, onReconnect, wsRef);
     return () => {
       cleanup();
       if (submapDebounceRef.current) clearTimeout(submapDebounceRef.current);
@@ -474,19 +472,65 @@ function Slam() {
   }, []);
 
   useEffect(() => {
+    console.log("Slam: 렌더링, wsRef:", wsRef, "wsRef.current:", wsRef.current);
+  }, [wsRef]);
+
+  const setCanvasRef = (canvas: HTMLCanvasElement) => {
+    canvasRef.current = canvas;
+    console.log(
+      "Slam: 캔버스 참조 설정됨, canvasRef.current:",
+      canvasRef.current
+    );
+  };
+
+  const togglePiP = async () => {
+    console.log(
+      "Slam: togglePiP 호출, canvasRef.current:",
+      canvasRef.current,
+      "videoRef.current:",
+      videoRef.current
+    );
+    if (!canvasRef.current || !videoRef.current) {
+      console.error("Slam: 캔버스 또는 비디오 요소가 없음");
+      return;
+    }
+    try {
+      if (isPiPActive) {
+        await document.exitPictureInPicture();
+        setIsPiPActive(false);
+        console.log("Slam: PiP 모드 종료 요청");
+      } else {
+        const stream = canvasRef.current.captureStream(30);
+        videoRef.current.srcObject = stream;
+        await videoRef.current
+          .play()
+          .catch((err) => console.error("Slam: 비디오 재생 오류:", err));
+        await videoRef.current.requestPictureInPicture();
+        console.log("Slam: PiP 모드 시작 요청");
+      }
+    } catch (error) {
+      console.error("Slam: PiP 오류:", error);
+    }
+  };
+
+  useEffect(() => {
     const video = document.createElement("video");
     video.style.display = "none";
     video.autoplay = true;
     document.body.appendChild(video);
     videoRef.current = video;
+    console.log(
+      "Slam: 비디오 요소 생성됨, videoRef.current:",
+      videoRef.current
+    );
 
     video.addEventListener("enterpictureinpicture", () => {
       setIsPiPActive(true);
-      console.log("Entered PiP mode");
+      console.log("Slam: PiP 모드 진입");
     });
     video.addEventListener("leavepictureinpicture", () => {
       setIsPiPActive(false);
-      console.log("Exited PiP mode");
+      console.log("Slam: PiP 모드 종료");
     });
 
     return () => {
@@ -496,33 +540,6 @@ function Slam() {
       }
     };
   }, []);
-
-  const setCanvasRef = (canvas: HTMLCanvasElement) => {
-    canvasRef.current = canvas;
-  };
-
-  const togglePiP = async () => {
-    if (!canvasRef.current || !videoRef.current) {
-      console.error("Canvas or video element not available");
-      return;
-    }
-
-    try {
-      if (isPiPActive) {
-        await document.exitPictureInPicture();
-        setIsPiPActive(false);
-        console.log("Requested PiP exit");
-      } else {
-        const stream = canvasRef.current.captureStream(30);
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play();
-        await videoRef.current.requestPictureInPicture();
-        console.log("Requested PiP enter");
-      }
-    } catch (error) {
-      console.error("PiP error:", error);
-    }
-  };
 
   return (
     <div style={{ width: "100%", height: "93vh", position: "relative" }}>
@@ -546,7 +563,7 @@ function Slam() {
           maxPolarAngle={Math.PI / 2}
         />
         <SimpleCircleDrawing yaw={robotPosition.yaw} />
-        <PathDrawing />
+        <PathDrawing key="path-drawing" />
         <CameraSetup
           cameraPosition={cameraPosition}
           enabledLayers={enabledLayers}
@@ -645,9 +662,9 @@ function Slam() {
           left: "300px",
         }}
         onClick={togglePiP}
-        disabled={!canvasRef.current || !videoRef.current}
+        disabled={!(canvasRef.current && videoRef.current)}
       >
-        {isPiPActive ? "Exit PiP" : "Enter PiP"}
+        {isPiPActive ? "PiP 종료" : "PiP 시작"}
       </button>
     </div>
   );
