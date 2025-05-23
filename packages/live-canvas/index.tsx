@@ -58,7 +58,7 @@ const setupWebSocket = (
   let reconnectTimeout: NodeJS.Timeout;
 
   const connect = () => {
-    const ws = new WebSocket("ws://localhost:8001/ws");
+    const ws = new WebSocket("ws://10.231.181.187:8001/ws");
     wsRef.current = ws;
 
     ws.onopen = () => {
@@ -103,7 +103,7 @@ const setupWebSocket = (
 
   connect();
   return () => {
-    clearTimeout(reconnectTimeout);
+    // clearTimeout(reconnectTimeout);
     if (wsRef.current) {
       wsRef.current.close();
       wsRef.current = null;
@@ -471,9 +471,9 @@ function Slam() {
     };
   }, []);
 
-  useEffect(() => {
-    console.log("Slam: 렌더링, wsRef:", wsRef, "wsRef.current:", wsRef.current);
-  }, [wsRef]);
+  // useEffect(() => {
+  //   console.log("Slam: 렌더링, wsRef:", wsRef, "wsRef.current:", wsRef.current);
+  // }, [wsRef]);
 
   const setCanvasRef = (canvas: HTMLCanvasElement) => {
     canvasRef.current = canvas;

@@ -12,7 +12,7 @@ import {
   DeploymentUnitOutlined,
 } from "@ant-design/icons";
 import { Outlet, Link } from "react-router";
-import styled, { createGlobalStyle } from "styled-components";
+import styled from "styled-components";
 import lglogo from "../assets/lglogo.png";
 import { Provider } from "react-redux";
 import store from "../store";

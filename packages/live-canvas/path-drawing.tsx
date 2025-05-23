@@ -16,7 +16,7 @@ const PathDrawing = () => {
   const [selectedPointIndex, setSelectedPointIndex] = useState<number | null>(
     null
   );
-  const [isDragging, setIsDragging] = useState(false); // 드래그 상태 추가
+  const [isDragging, setIsDragging] = useState(false);
   const selectedPointIndexRef = useRef(selectedPointIndex);
 
   // selectedPointIndexRef 업데이트
@@ -49,46 +49,33 @@ const PathDrawing = () => {
     return () => window.removeEventListener("resize", resizeRenderer);
   }, [gl, camera]);
 
-  // 포인트 생성 (평면 원)
+  // 포인트 생성
   const createPointMesh = (position: THREE.Vector2) => {
-    const geometry = new THREE.CircleGeometry(1.0, 32); // 반지름 1.0
+    const geometry = new THREE.CircleGeometry(1.0, 32);
     const material = new THREE.MeshBasicMaterial({
-      color: 0x00ff00, // 녹색
+      color: 0x00ff00,
       side: THREE.DoubleSide,
     });
     const mesh = new THREE.Mesh(geometry, material);
     mesh.position.set(position.x, 0.01, position.y);
-    mesh.rotation.x = -Math.PI / 2; // 카메라를 향하도록 (xz 평면)
-    mesh.userData = { position }; // 위치 정보 저장
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.userData = { position };
     mesh.layers.set(4);
     return mesh;
   };
 
   // 반투명 선택 원 생성
   const createSelectionRing = (position: THREE.Vector2) => {
-    const geometry = new THREE.CircleGeometry(2, 32); // 반지름 2.0
+    const geometry = new THREE.CircleGeometry(2, 32);
     const material = new THREE.MeshBasicMaterial({
-      color: 0xffffff, // 흰색
+      color: 0xffffff,
       transparent: true,
-      opacity: 0.6, // 반투명
+      opacity: 1,
       side: THREE.DoubleSide,
     });
     const mesh = new THREE.Mesh(geometry, material);
-    mesh.position.set(position.x, 0.02, position.y); // 점 위에 약간 띄움
-    mesh.rotation.x = -Math.PI / 2; // 카메라를 향하도록
-    return mesh;
-  };
-
-  // 선택 원 보더 생성 (RingGeometry, 정면 원형)
-  const createSelectionBorder = (position: THREE.Vector2) => {
-    const geometry = new THREE.RingGeometry(3, 3.1, 32); // 내부 3.0, 외부 3.1
-    const material = new THREE.MeshBasicMaterial({
-      color: 0x000000, // 검은색
-      side: THREE.DoubleSide,
-    });
-    const mesh = new THREE.Mesh(geometry, material);
-    mesh.position.set(position.x, 0.03, position.y); // 반투명 원 위에 띄움
-    mesh.rotation.x = -Math.PI / 2; // 카메라를 향하도록
+    mesh.position.set(position.x, -0.1, position.y);
+    mesh.rotation.x = -Math.PI / 2;
     return mesh;
   };
 
@@ -111,23 +98,20 @@ const PathDrawing = () => {
     const raycaster = new THREE.Raycaster();
     raycaster.setFromCamera(mouse, camera);
     raycaster.layers.set(4);
-    raycaster.params.Mesh.threshold = 0.5; // 클릭 영역 여유롭게
+    raycaster.params.Mesh.threshold = 0.5;
     const intersects = raycaster.intersectObjects(pathPointsRef.current);
     if (intersects.length > 0) {
       const mesh = intersects[0].object as THREE.Mesh;
       const index = pathPointsRef.current.indexOf(mesh);
       if (index >= 0) {
-        console.log(`Selecting point ${index}`); // 디버깅
         return { index, mesh };
       }
     }
-    console.log("No point selected"); // 디버깅
     return null;
   };
 
-  // 선택 원과 보더 렌더링
+  // 선택 원 렌더링
   useEffect(() => {
-    // 기존 선택 원과 보더 제거
     if (selectionRef.current.ring) {
       scene.remove(selectionRef.current.ring);
       selectionRef.current.ring.geometry.dispose();
@@ -148,7 +132,6 @@ const PathDrawing = () => {
     }
     selectionRef.current = { ring: null, border: null };
 
-    // 선택된 점에 반투명 원과 보더 추가
     if (
       selectedPointIndex !== null &&
       pathPointsRef.current[selectedPointIndex]
@@ -156,17 +139,13 @@ const PathDrawing = () => {
       const selectedMesh = pathPointsRef.current[selectedPointIndex];
       const position = selectedMesh.userData.position as THREE.Vector2;
       const ring = createSelectionRing(position);
-      const border = createSelectionBorder(position);
       scene.add(ring);
-      scene.add(border);
-      selectionRef.current = { ring, border };
+      selectionRef.current = { ring, border: null };
     }
   }, [selectedPointIndex, scene]);
 
   // 포인트 렌더링
   useEffect(() => {
-    console.log("Rendering points, count:", points.length); // 디버깅
-    // 기존 점 제거
     pathPointsRef.current.forEach((mesh) => {
       scene.remove(mesh);
       mesh.geometry.dispose();
@@ -178,7 +157,6 @@ const PathDrawing = () => {
     });
     pathPointsRef.current = [];
 
-    // 점 렌더링
     points.forEach((point) => {
       const mesh = createPointMesh(point);
       scene.add(mesh);
@@ -186,22 +164,17 @@ const PathDrawing = () => {
     });
   }, [points, scene]);
 
-  useEffect(() => {
-    selectedPointIndexRef.current = selectedPointIndex;
-  }, [selectedPointIndex]);
-
   // 클릭 및 키보드 이벤트
   useEffect(() => {
     gl.domElement.tabIndex = 0;
     gl.domElement.focus();
+    gl.domElement.style.cursor = "default";
 
     const handleMouseDown = (event: MouseEvent) => {
       if (event.altKey || event.ctrlKey || event.metaKey) {
-        console.log("Modifier key detected, ignoring click"); // 디버깅
         return;
       }
       event.preventDefault();
-      console.log(`Mouse button: ${event.button}`); // 디버깅
       const mouse = new THREE.Vector2(
         ((event.clientX - gl.domElement.getBoundingClientRect().left) /
           gl.domElement.width) *
@@ -217,44 +190,42 @@ const PathDrawing = () => {
 
       if (event.button === 2) {
         // 우클릭: 점 선택
-        console.log("Right-click detected"); // 디버깅
         const selectedPoint = selectPoint(mouse);
-        console.log(
-          "Points before right-click:",
-          points.length,
-          "Selected index:",
-          selectedPoint?.index
-        ); // 디버깅
-        if (selectedPoint) {
-          setSelectedPointIndex(selectedPoint.index);
-          console.log(
-            `Selected point ${selectedPoint.index} at position: (${(
-              selectedPoint.mesh.userData.position as THREE.Vector2
-            ).x.toFixed(
-              2
-            )}, ${(selectedPoint.mesh.userData.position as THREE.Vector2).y.toFixed(2)})`
-          );
-        } else {
-          setSelectedPointIndex(null); // 선택 해제
-        }
-        console.log("Points after right-click:", points.length); // 디버깅
+        console.log(selectedPoint);
+        setSelectedPointIndex(selectedPoint ? selectedPoint.index : null);
         return;
       }
 
       if (event.button === 0) {
-        // 좌클릭: 드래그 시작 또는 새 점 추가
-        console.log("Left-click detected"); // 디버깅
+        // 좌클릭: 드래그 또는 새 점 추가
         const clickedPoint = selectPoint(mouse);
+        console.log(
+          "Left click: clickedPoint=",
+          clickedPoint,
+          "selectedIndex=",
+          selectedPointIndexRef.current
+        ); // 디버깅
         if (
           clickedPoint &&
           clickedPoint.index === selectedPointIndexRef.current
         ) {
-          // 선택된 점 클릭 시 드래그 시작
           setIsDragging(true);
+          gl.domElement.style.cursor = "grabbing";
+          console.log("Drag started"); // 디버깅
+          console.log(selectedPointIndexRef.current);
+          const position = getMousePosition(event);
+          setPoints(
+            points.map((_, idx) => {
+              if (idx === selectedPointIndexRef.current) {
+                return position;
+              }
+              return _;
+            })
+          );
         } else {
-          // 선택되지 않은 점 또는 빈 공간 클릭 시 새 점 추가
           const position = getMousePosition(event);
           setPoints((prev) => [...prev, position]);
+          setSelectedPointIndex(null);
         }
       }
     };
@@ -263,13 +234,13 @@ const PathDrawing = () => {
       if (!isDragging || selectedPointIndexRef.current === null) {
         return;
       }
+      console.log("Dragging: selectedIndex=", selectedPointIndexRef.current); // 디버깅
       const position = getMousePosition(event);
       setPoints((prev) =>
         prev.map((point, i) =>
           i === selectedPointIndexRef.current ? position : point
         )
       );
-      // 선택된 점의 메쉬 위치 업데이트
       if (pathPointsRef.current[selectedPointIndexRef.current]) {
         pathPointsRef.current[selectedPointIndexRef.current].position.set(
           position.x,
@@ -278,33 +249,36 @@ const PathDrawing = () => {
         );
         pathPointsRef.current[selectedPointIndexRef.current].userData.position =
           position;
+        if (selectionRef.current.ring) {
+          selectionRef.current.ring.position.set(position.x, -0.1, position.y);
+        }
       }
     };
 
-    const handleMouseUp = () => {
-      setIsDragging(false);
+    const handleMouseUp = (event: MouseEvent) => {
+      if (isDragging && event.button === 0) {
+        setIsDragging(false);
+        gl.domElement.style.cursor = "default";
+        console.log("Drag ended"); // 디버깅
+
+        setSelectedPointIndex(null);
+        selectedPointIndexRef.current = null;
+      }
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      //   console.log(`Key pressed: ${event.key}, selected: ${selectedPointIndex}`); // 디버깅
-      //   console.log(selectedPointIndexRef);
       if (event.key === "Delete" && selectedPointIndexRef.current !== null) {
-        console.log(`Deleting point ${selectedPointIndexRef.current}`); // 디버깅
-        setPoints((prev) => {
-          const newPoints = prev.filter(
-            (_, i) => i !== selectedPointIndexRef.current
-          );
-          console.log("Points after deletion:", newPoints.length); // 디버깅
-          return newPoints;
-        });
-        setSelectedPointIndex(null); // 선택 해제
+        setPoints((prev) =>
+          prev.filter((_, i) => i !== selectedPointIndexRef.current)
+        );
+        setSelectedPointIndex(null);
       }
     };
 
     gl.domElement.addEventListener("mousedown", handleMouseDown);
     gl.domElement.addEventListener("contextmenu", (e) => e.preventDefault());
-    gl.domElement.addEventListener("mousemove", handleMouseMove);
-    gl.domElement.addEventListener("mouseup", handleMouseUp);
+    document.addEventListener("mousemove", handleMouseMove); // document로 변경
+    document.addEventListener("mouseup", handleMouseUp); // document로 변경
     document.addEventListener("keydown", handleKeyDown);
 
     return () => {
@@ -312,8 +286,8 @@ const PathDrawing = () => {
       gl.domElement.removeEventListener("contextmenu", (e) =>
         e.preventDefault()
       );
-      gl.domElement.removeEventListener("mousemove", handleMouseMove);
-      gl.domElement.removeEventListener("mouseup", handleMouseUp);
+      document.removeEventListener("mousemove", handleMouseMove);
+      document.removeEventListener("mouseup", handleMouseUp);
       document.removeEventListener("keydown", handleKeyDown);
       pathPointsRef.current.forEach((mesh) => {
         scene.remove(mesh);
@@ -337,7 +311,7 @@ const PathDrawing = () => {
         scene.remove(selectionRef.current.border);
         selectionRef.current.border.geometry.dispose();
         if (Array.isArray(selectionRef.current.border.material)) {
-          selectionRef.current.ring.material.forEach((mat) => mat.dispose());
+          selectionRef.current.border.material.forEach((mat) => mat.dispose());
         } else {
           selectionRef.current.border.material.dispose();
         }
