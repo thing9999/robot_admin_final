@@ -1,15 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import { Button, ConfigProvider, Modal, Tooltip } from "antd";
-import {
-  WarningTwoTone,
-  CheckCircleTwoTone,
-  SunFilled,
-  ReloadOutlined,
-  StopTwoTone,
-  PlayCircleTwoTone,
-  SyncOutlined,
-} from "@ant-design/icons";
-import styled, { createGlobalStyle } from "styled-components";
+import { WarningTwoTone, CheckCircleTwoTone } from "@ant-design/icons";
+import styled from "styled-components";
 import { getStatus } from "../../api/api";
 import { MdHelp } from "react-icons/md";
 
@@ -167,7 +159,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
     {
       no: 5,
       title: "브레이크 릴리즈 버튼",
-      key: "",
+      key: "start_switch",
       desc: "브레이크 릴리즈 버튼 누른 후 brake 풀림 확인",
       sucessMsg: "",
       failMsg: "",
@@ -176,7 +168,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
     {
       no: 6,
       title: "IMU",
-      key: "",
+      key: "start_switch",
       desc: "IMU Sensor 동작 확인",
       sucessMsg: "",
       failMsg: "",
@@ -185,7 +177,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
     {
       no: 7,
       title: "CAN 통신",
-      key: "",
+      key: "start_switch",
       desc: "CAN 통신 동작 확인",
       sucessMsg: "",
       failMsg: "",
@@ -194,7 +186,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
     {
       no: 8,
       title: "전방 라이다",
-      key: "",
+      key: "start_switch",
       desc: "전진 시 장애물에 의한 정지 확인(Protection)",
       sucessMsg: "",
       failMsg: "",
@@ -203,7 +195,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
     {
       no: 9,
       title: "후방 라이다",
-      key: "",
+      key: "start_switch",
       desc: "후진 시 장애물에 의한 정지 확인(Protection)",
       sucessMsg: "",
       failMsg: "",
@@ -212,7 +204,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
     {
       no: 10,
       title: "범퍼 신호",
-      key: "",
+      key: "start_switch",
       desc: "주행 중 범퍼 신호 및 정지 확인",
       sucessMsg: "",
       failMsg: "",
@@ -221,7 +213,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
     {
       no: 11,
       title: "FAN 동작",
-      key: "",
+      key: "start_switch",
       desc: "FAN 동작 여부 확인",
       sucessMsg: "",
       failMsg: "",
@@ -230,7 +222,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
     {
       no: 12,
       title: "LED 동작",
-      key: "",
+      key: "start_switch",
       desc: "LED 동작 여부 확인",
       sucessMsg: "",
       failMsg: "",
@@ -239,7 +231,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
     {
       no: 13,
       title: "주행메뉴얼/오토스위치",
-      key: "",
+      key: "start_switch",
       desc: "스위치 버튼 신호 확인(수동/자동)",
       sucessMsg: "",
       failMsg: "",
@@ -248,7 +240,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
     {
       no: 14,
       title: "Relay Out Port 1",
-      key: "",
+      key: "start_switch",
       desc: "Port 1 신호 확인",
       sucessMsg: "",
       failMsg: "",
@@ -257,7 +249,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
     {
       no: 15,
       title: "Relay Out Port 2",
-      key: "",
+      key: "start_switch",
       desc: "Port 2 신호 확인",
       sucessMsg: "",
       failMsg: "",
@@ -266,7 +258,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
     {
       no: 16,
       title: "모터 동작",
-      key: "",
+      key: "start_switch",
       desc: "전진/후진/회전 동작 확인",
       sucessMsg: "",
       failMsg: "",
@@ -330,8 +322,15 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       // 서버에 상태 요청
       const result = await fetchStepStatus(step.key);
 
-      // result.value에 따라 OK/NG 버튼의 배경색 설정
-      const isOk = result?.value !== "0";
+      console.log("result :::::: ", result);
+
+      // TODO: 아래 적용해 주어야 한다.
+      let isOk = false;
+      // if (result.success) {
+      isOk = result.data.value !== "0";
+      // } else {
+      //   break;
+      // }
 
       let okButtonColor = "";
       let ngButtonColor = "";

@@ -9,11 +9,19 @@ module.exports = (redis) => {
     }
     try {
       await redis.set(key, value);
-      console.log("set ::: ", `새 키 설정: ${key}=${value}`);
-      res.json({ message: `${key}를 ${value}로 설정했습니다` });
+      res.json({
+        success: true,
+        message: `${key}를 ${value}로 설정했습니다`,
+      });
+      // console.log("set ::: ", `새 키 설정: ${key}=${value}`);
+      // res.json({ message: `${key}를 ${value}로 설정했습니다` });
     } catch (error) {
-      console.log("에러 ::: ", error);
-      res.status(500).json({ error: error.message });
+      // console.log("에러 ::: ", error);
+      // res.status(500).json({ error: error.message });
+      res.json({
+        success: false,
+        message: error.message,
+      });
     }
   });
 
