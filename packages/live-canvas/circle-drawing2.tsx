@@ -2,7 +2,7 @@ import { useRef, useEffect, useState } from "react";
 import * as THREE from "three";
 import { useThree } from "@react-three/fiber";
 
-const SimpleCircleDrawing = () => {
+const SimpleCircleDrawing = ({ isToggle }: { isToggle: boolean }) => {
   const { scene, camera, gl } = useThree();
   const lineRef = useRef<THREE.LineLoop | null>(null);
   const centerSpriteRef = useRef<THREE.Sprite | null>(null);
@@ -10,9 +10,8 @@ const SimpleCircleDrawing = () => {
   const startPoint = useRef<THREE.Vector2 | null>(null);
   const isDragging = useRef(false);
   const lastUpdate = useRef(0);
-  const [circleDrawingMode, setCircleDrawingMode] = useState(false);
 
-  console.log("SimpleCircleDrawing: Component mounted");
+  // const [circleDrawingMode, setCircleDrawingMode] = useState(false);
 
   const createCenterSprite = (text: string) => {
     const canvas = document.createElement("canvas");
@@ -247,7 +246,7 @@ const SimpleCircleDrawing = () => {
       console.log(
         `SimpleCircleDrawing: mousedown event received, mode: ${circleDrawingMode}, Ctrl: ${event.ctrlKey}`
       );
-      if (!circleDrawingMode) {
+      if (!isToggle) {
         console.log(
           "SimpleCircleDrawing: mousedown ignored, Circle Drawing mode is disabled"
         );
@@ -283,7 +282,7 @@ const SimpleCircleDrawing = () => {
     };
 
     const handleMouseMove = (event: MouseEvent) => {
-      if (isDragging.current && circleDrawingMode) {
+      if (isDragging.current && isToggle) {
         const currentPoint = getMousePosition(event);
         updateCircles(currentPoint);
       }
@@ -307,59 +306,59 @@ const SimpleCircleDrawing = () => {
       clearCirclesAndSprites();
       console.log("SimpleCircleDrawing: Removed event listeners");
     };
-  }, [scene, camera, gl, circleDrawingMode]);
+  }, [scene, camera, gl, isToggle]);
 
-  useEffect(() => {
-    const toggleButton = document.createElement("button");
-    toggleButton.textContent = circleDrawingMode
-      ? "Disable Circle Drawing Mode"
-      : "Enable Circle Drawing Mode";
-    toggleButton.style.position = "fixed";
-    toggleButton.style.top = "320px";
-    toggleButton.style.left = "300px";
-    toggleButton.style.zIndex = "9999";
-    toggleButton.addEventListener("click", () => {
-      setCircleDrawingMode((prev) => {
-        const newMode = !prev;
-        console.log(`SimpleCircleDrawing: Toggled mode to: ${newMode}`);
-        toggleButton.textContent = newMode
-          ? "Disable Circle Drawing Mode"
-          : "Enable Circle Drawing Mode";
-        return newMode;
-      });
-    });
-    document.body.appendChild(toggleButton);
+  // useEffect(() => {
+  //   const toggleButton = document.createElement("button");
+  //   toggleButton.textContent = circleDrawingMode
+  //     ? "Disable Circle Drawing Mode"
+  //     : "Enable Circle Drawing Mode";
+  //   toggleButton.style.position = "fixed";
+  //   toggleButton.style.top = "320px";
+  //   toggleButton.style.left = "300px";
+  //   toggleButton.style.zIndex = "9999";
+  //   toggleButton.addEventListener("click", () => {
+  //     setCircleDrawingMode((prev) => {
+  //       const newMode = !prev;
+  //       console.log(`SimpleCircleDrawing: Toggled mode to: ${newMode}`);
+  //       toggleButton.textContent = newMode
+  //         ? "Disable Circle Drawing Mode"
+  //         : "Enable Circle Drawing Mode";
+  //       return newMode;
+  //     });
+  //   });
+  //   document.body.appendChild(toggleButton);
 
-    return () => {
-      document.body.removeChild(toggleButton);
-    };
-  }, [circleDrawingMode]);
+  //   return () => {
+  //     document.body.removeChild(toggleButton);
+  //   };
+  // }, [circleDrawingMode]);
 
-  useEffect(() => {
-    const testButton = document.createElement("button");
-    testButton.textContent = "Test Draw Circle";
-    testButton.style.position = "fixed";
-    testButton.style.top = "350px";
-    testButton.style.left = "300px";
-    testButton.style.zIndex = "9999";
-    testButton.addEventListener("click", () => {
-      if (!circleDrawingMode) {
-        console.log(
-          "SimpleCircleDrawing: Test draw ignored, Circle Drawing mode is disabled"
-        );
-        return;
-      }
-      startPoint.current = new THREE.Vector2(0, 0);
-      const endPoint = new THREE.Vector2(5, 5);
-      updateCircles(endPoint);
-      console.log("SimpleCircleDrawing: Test draw circle triggered");
-    });
-    document.body.appendChild(testButton);
+  // useEffect(() => {
+  //   const testButton = document.createElement("button");
+  //   testButton.textContent = "Test Draw Circle";
+  //   testButton.style.position = "fixed";
+  //   testButton.style.top = "350px";
+  //   testButton.style.left = "300px";
+  //   testButton.style.zIndex = "9999";
+  //   testButton.addEventListener("click", () => {
+  //     if (!circleDrawingMode) {
+  //       console.log(
+  //         "SimpleCircleDrawing: Test draw ignored, Circle Drawing mode is disabled"
+  //       );
+  //       return;
+  //     }
+  //     startPoint.current = new THREE.Vector2(0, 0);
+  //     const endPoint = new THREE.Vector2(5, 5);
+  //     updateCircles(endPoint);
+  //     console.log("SimpleCircleDrawing: Test draw circle triggered");
+  //   });
+  //   document.body.appendChild(testButton);
 
-    return () => {
-      document.body.removeChild(testButton);
-    };
-  }, [circleDrawingMode]);
+  //   return () => {
+  //     document.body.removeChild(testButton);
+  //   };
+  // }, [circleDrawingMode]);
 
   return null;
 };

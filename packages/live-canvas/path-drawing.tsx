@@ -2,7 +2,7 @@ import { useRef, useEffect, useState } from "react";
 import * as THREE from "three";
 import { useThree } from "@react-three/fiber";
 
-const PathDrawing = () => {
+const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
   const { scene, camera, gl } = useThree();
   const pathPointsRef = useRef<THREE.Mesh[]>([]);
   const selectionRef = useRef<{
@@ -17,6 +17,8 @@ const PathDrawing = () => {
     null
   );
   const [isDragging, setIsDragging] = useState(false);
+  const leftMouseStatus = useRef(false);
+
   const selectedPointIndexRef = useRef(selectedPointIndex);
 
   // selectedPointIndexRef 업데이트
@@ -191,28 +193,20 @@ const PathDrawing = () => {
       if (event.button === 2) {
         // 우클릭: 점 선택
         const selectedPoint = selectPoint(mouse);
-        console.log(selectedPoint);
         setSelectedPointIndex(selectedPoint ? selectedPoint.index : null);
         return;
       }
 
       if (event.button === 0) {
+        leftMouseStatus.current = true;
         // 좌클릭: 드래그 또는 새 점 추가
         const clickedPoint = selectPoint(mouse);
-        console.log(
-          "Left click: clickedPoint=",
-          clickedPoint,
-          "selectedIndex=",
-          selectedPointIndexRef.current
-        ); // 디버깅
         if (
           clickedPoint &&
           clickedPoint.index === selectedPointIndexRef.current
         ) {
           setIsDragging(true);
           gl.domElement.style.cursor = "grabbing";
-          console.log("Drag started"); // 디버깅
-          console.log(selectedPointIndexRef.current);
           const position = getMousePosition(event);
           setPoints(
             points.map((_, idx) => {
@@ -231,16 +225,22 @@ const PathDrawing = () => {
     };
 
     const handleMouseMove = (event: MouseEvent) => {
-      if (!isDragging || selectedPointIndexRef.current === null) {
+      console.log(leftMouseStatus.current);
+      if (leftMouseStatus.current === false) return;
+      if (isDragging === false) return;
+
+      if (selectedPointIndexRef.current === null) {
         return;
       }
-      console.log("Dragging: selectedIndex=", selectedPointIndexRef.current); // 디버깅
+
       const position = getMousePosition(event);
+
       setPoints((prev) =>
         prev.map((point, i) =>
           i === selectedPointIndexRef.current ? position : point
         )
       );
+
       if (pathPointsRef.current[selectedPointIndexRef.current]) {
         pathPointsRef.current[selectedPointIndexRef.current].position.set(
           position.x,
@@ -257,13 +257,19 @@ const PathDrawing = () => {
 
     const handleMouseUp = (event: MouseEvent) => {
       if (isDragging && event.button === 0) {
-        setIsDragging(false);
         gl.domElement.style.cursor = "default";
         console.log("Drag ended"); // 디버깅
+      }
 
+      if (event.button === 0) {
+        leftMouseStatus.current = false;
+      }
+
+      if (event.button !== 2) {
         setSelectedPointIndex(null);
         selectedPointIndexRef.current = null;
       }
+      setIsDragging(false);
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {

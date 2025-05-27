@@ -6,6 +6,28 @@ import * as THREE from "three";
 import { decode, encode } from "cbor2";
 import SimpleCircleDrawing from "./circle-drawing2";
 import PathDrawing from "./path-drawing";
+import "./global.css";
+
+const PathMenu = ({ isShow = true }: { isShow: boolean }) => {
+  return (
+    <>
+      {isShow && (
+        <div
+          style={{
+            zIndex: "9999",
+            position: "fixed",
+            top: "170px",
+            left: "300px",
+          }}
+        >
+          <button>1</button>
+          <button>2</button>
+          <button>x</button>
+        </div>
+      )}
+    </>
+  );
+};
 
 // 상수
 const MAX_POINTS = 100000;
@@ -543,6 +565,88 @@ function Slam() {
 
   return (
     <div style={{ width: "100%", height: "93vh", position: "relative" }}>
+      <div
+        className="scale-in-center"
+        style={{
+          background: "rgba(255, 255, 255, 0.434)",
+          borderRadius: "5px",
+          backdropFilter: "blur(1px)",
+          WebkitBackdropFilter: "blur(1px)",
+          border: "1px solid rgba(255, 255, 255, 0.3)",
+          width: "225px",
+          height: "450px",
+          display: "flex",
+          position: "absolute",
+          padding: "20px",
+          top: "45px",
+          left: "34px",
+          zIndex: "50",
+        }}
+      >
+        <h3>Pose initialization</h3>
+      </div>
+      <div
+        style={{
+          background: "rgba(255, 255, 255, 0.434)",
+          borderRadius: "5px",
+          boxShadow: "0 4px 30px rgba(0, 0, 0, 0.1)",
+          backdropFilter: "blur(1px)",
+          WebkitBackdropFilter: "blur(1px)",
+          border: "1px solid rgba(255, 255, 255, 0.3)",
+          width: "225px",
+          height: "300px",
+          display: "flex",
+          position: "absolute",
+          padding: "20px",
+          top: "580px",
+          left: "234px",
+          zIndex: "50",
+        }}
+      >
+        <h3>Pose initialization</h3>
+      </div>
+
+      <div
+        style={{
+          background: "rgba(255, 255, 255, 0.434)",
+          borderRadius: "5px",
+          boxShadow: "0 4px 30px rgba(0, 0, 0, 0.1)",
+          backdropFilter: "blur(1px)",
+          WebkitBackdropFilter: "blur(1px)",
+          border: "1px solid rgba(255, 255, 255, 0.3)",
+          width: "225px",
+          height: "300px",
+          display: "flex",
+          position: "absolute",
+          padding: "20px",
+          top: "100px",
+          right: "20px",
+          zIndex: "50",
+        }}
+      >
+        <h3>Pose initialization</h3>
+      </div>
+      <div
+        style={{
+          background: "rgba(255, 255, 255, 0.434)",
+          borderRadius: "5px",
+          boxShadow: "0 4px 30px rgba(0, 0, 0, 0.1)",
+          backdropFilter: "blur(1px)",
+          WebkitBackdropFilter: "blur(1px)",
+          border: "1px solid rgba(255, 255, 255, 0.3)",
+          width: "225px",
+          height: "300px",
+          display: "flex",
+          position: "absolute",
+          padding: "20px",
+          top: "430px",
+          right: "20px",
+          zIndex: "50",
+        }}
+      >
+        <h3>Pose initialization</h3>
+      </div>
+      <PathMenu isShow={false} />
       <Canvas style={{ background: "black" }} ref={setCanvasRef}>
         <ambientLight intensity={0.5} />
         <pointLight intensity={1.0} position={[200, 200, 500]} />
@@ -562,14 +666,14 @@ function Slam() {
           target={[0, 0, 0]}
           maxPolarAngle={Math.PI / 2}
         />
-        <SimpleCircleDrawing yaw={robotPosition.yaw} />
+        <SimpleCircleDrawing yaw={robotPosition.yaw} isToggle={true} />
         <PathDrawing key="path-drawing" />
         <CameraSetup
           cameraPosition={cameraPosition}
           enabledLayers={enabledLayers}
         />
         <gridHelper
-          args={[500, 40, 0x303030, 0x303030]}
+          args={[5000, 250, 0x303030, 0x303030]}
           rotation={[0, -Math.PI / 2, 0]}
           layers={0}
         />
@@ -599,7 +703,8 @@ function Slam() {
           yaw={robotPosition.yaw}
         />
       </Canvas>
-      <button
+
+      {/* <button
         style={{
           zIndex: "9999",
           position: "fixed",
@@ -665,7 +770,7 @@ function Slam() {
         disabled={!(canvasRef.current && videoRef.current)}
       >
         {isPiPActive ? "PiP 종료" : "PiP 시작"}
-      </button>
+      </button> */}
     </div>
   );
 }
