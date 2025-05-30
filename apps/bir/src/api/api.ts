@@ -36,9 +36,9 @@ export const setStatus = async (data: any) => {
  * @param endDate
  * @returns
  */
-export const getLogs = async (startDate: any, endDate: any) => {
+export const getMicomLogs = async (startDate: any, endDate: any) => {
   try {
-    const response = await axiosInstance.get("/getLogs", {
+    const response = await axiosInstance.get("/getMicomLogs", {
       params: {
         startDate,
         endDate,
@@ -77,11 +77,11 @@ export const getNaviLogs = async (startDate: any, endDate: any) => {
  * @param flag
  * @param filePaths
  */
-export const zipDownload = async (flag: string, filePaths: string[]) => {
+export const zipDownload = async (flag: string, paths: string[]) => {
   try {
     const response = await axiosInstance.post(
       "/zipDownload",
-      { flag, filePaths },
+      { flag, paths },
       {
         responseType: "blob",
         // timeout: 30000, // 타임아웃 30초로 증가
@@ -110,6 +110,30 @@ export const zipDownload = async (flag: string, filePaths: string[]) => {
 export const readFile = async (filePath: string) => {
   try {
     const response = await axiosInstance.get("/readFile", {
+      params: { filePath },
+    });
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching user:", error);
+    throw error;
+  }
+};
+
+export const readFolder = async (folderPath: string, extension: string) => {
+  try {
+    const response = await axiosInstance.get("/readFolder", {
+      params: { folderPath, extension },
+    });
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching user:", error);
+    throw error;
+  }
+};
+
+export const deleteFile = async (filePath: string) => {
+  try {
+    const response = await axiosInstance.get("/deleteFile", {
       params: { filePath },
     });
     return response.data;

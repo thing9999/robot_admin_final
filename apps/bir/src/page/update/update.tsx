@@ -1,13 +1,16 @@
-import React from "react";
+import React, { useState, useRef, useEffect } from "react";
+import { throttle } from "lodash";
 import {
   Typography,
   Divider,
   Space,
-  Tabs,
   Button,
   Upload,
   List,
   Steps,
+  Popconfirm,
+  message,
+  Progress,
 } from "antd";
 import {
   InfoCircleTwoTone,
@@ -15,7 +18,11 @@ import {
   FolderOpenOutlined,
   UploadOutlined,
   SoundOutlined,
+  ExclamationCircleOutlined,
 } from "@ant-design/icons";
+import Resumable from "resumablejs";
+import { readFolder, deleteFile } from "../../api/api";
+import { bytesToTrans, formatDate } from "../../utils/common";
 
 const buttonStyle: React.CSSProperties = {
   width: "190px",
@@ -26,20 +33,201 @@ const buttonStyle: React.CSSProperties = {
   margin: "8px 0px 8px 0px",
 };
 
-// 예시 데이터 (파일 리스트)
-const fileListData = [
-  { id: 1, name: "NoneSafetyECU_APP_HV_v1.2.27.bin" },
-  { id: 2, name: "NoneSafetyECU_APP_HV_v1.2.26.bin" },
-  { id: 3, name: "NoneSafetyECU_APP_HV_v1.2.25.bin" },
-  { id: 4, name: "NoneSafetyECU_APP_HV_v1.2.24.bin" },
-  { id: 5, name: "NoneSafetyECU_APP_HV_v1.2.23.bin" },
-  { id: 6, name: "NoneSafetyECU_APP_HV_v1.2.22.bin" },
-  { id: 7, name: "NoneSafetyECU_APP_HV_v1.2.21.bin" },
-];
-
 export default function Update() {
+  const [messageApi, contextHolder] = message.useMessage();
+  const EXTENSION_BIN = "bin";
+  const [fileList, setFileList] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<{
+    [key: string]: number;
+  }>({});
+  const [isUploading, setIsUploading] = useState(false); // 업로드 상태 추가
+  const resumableRefs = useRef<{ [key: string]: any }>({});
+  const [folderInfo, setFolderInfo] = useState({
+    folderPath: "",
+    extension: "",
+    title: "",
+  });
+
+  useEffect(() => {
+    console.log("uploadProgress:", uploadProgress); // 디버깅 로그
+  }, [uploadProgress]);
+
+  const getFolderFileList = async (folderPath: any, extension: string) => {
+    console.log("folderPath:", folderPath);
+    console.log("extension:", extension);
+    try {
+      setLoading(true);
+      const response = await readFolder(folderPath, extension);
+      if (response.success) {
+        console.log("response.fileList:", response.fileList);
+        setFileList(response.fileList);
+      } else {
+        console.error("Failed to fetch logs:", response.message);
+        alert(response.message);
+      }
+    } catch (error) {
+      console.error("Error fetching logs:", error);
+      alert(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const deleteUpdateFile = async (filePath: string) => {
+    try {
+      setLoading(true);
+      const response = await deleteFile(filePath);
+      if (response.success) {
+        console.log(response.message);
+        messageApi.success(response.message);
+        await getFolderFileList(folderInfo.folderPath, folderInfo.extension);
+      } else {
+        console.error("Failed to fetch logs:", response.message);
+        messageApi.error(response.message);
+      }
+    } catch (error) {
+      console.error("Error fetching logs:", error);
+      messageApi.error("파일 삭제 중 오류가 발생했습니다.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const initializeResumable = (item: any) => {
+    console.log(
+      "Resumable target:",
+      import.meta.env.VITE_SERVER_HOST_ADDR + "/chunkUpload"
+    );
+    const resumable = new Resumable({
+      target: import.meta.env.VITE_SERVER_HOST_ADDR + "/chunkUpload",
+      chunkSize: 10 * 1024 * 1024, // 10MB
+      simultaneousUploads: 3,
+      testChunks: true,
+      method: "multipart",
+      headers: {},
+      query: {
+        folderPath: item.path,
+        extension: item.extension,
+      },
+    });
+
+    const throttledProgress = throttle((file: any) => {
+      const progress = Math.floor(file.progress() * 100);
+      setUploadProgress((prev) => ({
+        ...prev,
+        [item.name]: progress,
+      }));
+    }, 500);
+
+    resumable.on("fileProgress", (file: any) => {
+      console.log(
+        `File: ${file.fileName}, Progress: ${file.progress() * 100}%`
+      );
+      throttledProgress(file);
+    });
+
+    resumable.on("fileSuccess", (file: any, message: string) => {
+      messageApi.success(`${file.fileName} 업로드 완료!`);
+      setUploadProgress((prev) => ({
+        ...prev,
+        [item.name]: 100,
+      }));
+      setIsUploading(false); // 업로드 완료 시 상태 변경
+      getFolderFileList(item.path, item.extension);
+    });
+
+    resumable.on("fileError", (file: any, error: string) => {
+      let errorMessage = "파일 업로드 중 오류가 발생했습니다.";
+      try {
+        const parsedError = JSON.parse(error);
+        errorMessage = parsedError.message || errorMessage;
+      } catch {
+        // JSON 파싱 실패 시 기본 메시지 사용
+      }
+      console.error(`Upload error for ${item.name}:`, errorMessage);
+      messageApi.error(`${file.fileName} 업로드 실패: ${errorMessage}`);
+      setIsUploading(false); // 에러 발생 시 상태 변경
+    });
+
+    resumable.on("fileAdded", () => {
+      console.log(`File added for ${item.name}`);
+      setIsUploading(true); // 업로드 시작 시 상태 변경
+      resumable.upload();
+    });
+
+    return resumable;
+  };
+
+  const handleUpload = (item: any) => {
+    if (!resumableRefs.current[item.name]) {
+      resumableRefs.current[item.name] = initializeResumable(item);
+    }
+  };
+
+  // 플로팅 프로그레스 바 스타일
+  const progressOverlayStyle: React.CSSProperties = {
+    position: "fixed",
+    top: "50%",
+    left: "50%",
+    transform: "translate(-50%, -50%)", // 화면 중앙 정렬
+    width: "50%", // 화면 너비의 50%로 설정
+    maxWidth: "600px", // 최대 너비 제한
+    zIndex: 1000,
+    background: "rgba(255, 255, 255, 0.9)", // 반투명 흰색 배경
+    padding: "20px",
+    borderRadius: "8px",
+    boxShadow: "0 4px 12px rgba(0, 0, 0, 0.2)", // 그림자 효과
+    pointerEvents: isUploading ? "auto" : "none", // 업로드 중일 때만 클릭 방지
+    opacity: isUploading ? 1 : 0,
+    transition: "opacity 0.3s",
+  };
+
+  // 하단 요소 클릭 방지용 오버레이 스타일
+  const disableOverlayStyle: React.CSSProperties = {
+    position: "fixed",
+    top: 0,
+    left: 0,
+    width: "100%",
+    height: "100%",
+    zIndex: 999, // 프로그레스 바 아래에 위치
+    background: "rgba(0, 0, 0, 0.3)", // 반투명 검은색 배경
+    pointerEvents: isUploading ? "auto" : "none",
+    opacity: isUploading ? 1 : 0,
+    transition: "opacity 0.3s",
+  };
+
+  // 전체 진행률 계산
+  const overallProgress = Object.values(uploadProgress).length
+    ? Math.floor(
+        Object.values(uploadProgress).reduce((sum, val) => sum + val, 0) /
+          Object.values(uploadProgress).length
+      )
+    : 0;
+
   return (
     <>
+      {contextHolder}
+      {/* 하단 요소 클릭 방지용 오버레이 */}
+      <div style={disableOverlayStyle} />
+      {/* 화면 중앙 플로팅 프로그레스 바 */}
+      <div style={progressOverlayStyle}>
+        {isUploading && (
+          <Space direction="vertical" style={{ width: "100%" }}>
+            <Typography.Title
+              level={4}
+              style={{ margin: 0, textAlign: "center" }}
+            >
+              업로드 중 ...
+            </Typography.Title>
+            <Progress
+              percent={overallProgress}
+              status="active"
+              style={{ padding: "10px" }}
+            />
+          </Space>
+        )}
+      </div>
       <Divider
         style={{ borderColor: "#082e5d", fontWeight: "bold" }}
         orientation="left"
@@ -57,13 +245,7 @@ export default function Update() {
           <InfoCircleTwoTone twoToneColor="#ed2432" /> Local directory에 있는
           Firmware를 Remote의 특정 Directory로 전송하고 Update Script를 실행
         </div>
-        <div
-          style={{
-            display: "flex",
-            width: "100%",
-            height: "100%", // 높이 100%로 설정
-          }}
-        >
+        <div style={{ display: "flex", width: "100%", height: "100%" }}>
           <div
             style={{
               padding: "8px",
@@ -73,221 +255,210 @@ export default function Update() {
           >
             <Space size={50} direction="horizontal">
               <Space direction="vertical">
-                <Space direction="horizontal">
-                  <Upload>
-                    <Button
-                      type="primary"
-                      icon={<UploadOutlined />}
-                      size="large"
-                      style={buttonStyle}
+                {[
+                  {
+                    name: "Micom Manager",
+                    path: import.meta.env.VITE_UPDATE_MICOM_MANAGER_PATH,
+                    extension: EXTENSION_BIN,
+                  },
+                  {
+                    name: "Device Engine",
+                    path: import.meta.env.VITE_UPDATE_DEVICE_ENGINE_PATH,
+                    extension: EXTENSION_BIN,
+                  },
+                  {
+                    name: "Navigation Engine",
+                    path: import.meta.env.VITE_UPDATE_NAVIGATION_ENGINE_PATH,
+                    extension: EXTENSION_BIN,
+                  },
+                  {
+                    name: "Middleware",
+                    path: import.meta.env.VITE_UPDATE_MIDDLEWARE_PATH,
+                    extension: EXTENSION_BIN,
+                  },
+                  {
+                    name: "GUI App",
+                    path: import.meta.env.VITE_UPDATE_GUI_APP_PATH,
+                    extension: EXTENSION_BIN,
+                  },
+                  {
+                    name: "Non-safety MCU",
+                    path: import.meta.env.VITE_UPDATE_NON_SAFETY_MCU_PATH,
+                    extension: EXTENSION_BIN,
+                  },
+                  {
+                    name: "Safety MCU",
+                    path: import.meta.env.VITE_UPDATE_SAFETY_MCU_PATH,
+                    extension: EXTENSION_BIN,
+                  },
+                  {
+                    name: "Wheel Motor",
+                    path: import.meta.env.VITE_UPDATE_WHEEL_MOTOR_PATH,
+                    extension: EXTENSION_BIN,
+                  },
+                  {
+                    name: "C/V Motor",
+                    path: import.meta.env.VITE_UPDATE_CV_MOTOR_PATH,
+                    extension: EXTENSION_BIN,
+                  },
+                  {
+                    name: "I/O Board",
+                    path: import.meta.env.VITE_UPDATE_IO_BOARD_PATH,
+                    extension: EXTENSION_BIN,
+                  },
+                ].map((item) => (
+                  <Space direction="horizontal" key={item.name}>
+                    <Upload
+                      customRequest={({ file }) => {
+                        handleUpload(item);
+                        const resumable = resumableRefs.current[item.name];
+                        resumable.addFile(file);
+                      }}
+                      showUploadList={false}
+                      disabled={isUploading} // 업로드 중 비활성화
                     >
-                      Micom Manager
-                    </Button>
-                  </Upload>
-                  <Button type="text" danger>
-                    폴더 보기
-                  </Button>
-                </Space>
-                <Space direction="horizontal">
-                  <Upload>
+                      <Button
+                        type="primary"
+                        icon={<UploadOutlined />}
+                        size="large"
+                        style={buttonStyle}
+                        onClick={() => {
+                          getFolderFileList(item.path, item.extension);
+                          setFolderInfo({
+                            folderPath: item.path,
+                            extension: item.extension,
+                            title: item.name,
+                          });
+                        }}
+                        disabled={isUploading} // 업로드 중 비활성화
+                      >
+                        {item.name}
+                      </Button>
+                    </Upload>
+                    {/* {uploadProgress[item.name] !== undefined && (
+                      <Progress
+                        percent={uploadProgress[item.name]}
+                        size="small"
+                      />
+                    )} */}
                     <Button
-                      type="primary"
-                      icon={<UploadOutlined />}
-                      size="large"
-                      style={buttonStyle}
+                      type="text"
+                      danger
+                      onClick={() => {
+                        getFolderFileList(item.path, item.extension);
+                        setFolderInfo({
+                          folderPath: item.path,
+                          extension: item.extension,
+                          title: item.name,
+                        });
+                      }}
+                      disabled={isUploading} // 업로드 중 비활성화
                     >
-                      Device Engine
+                      폴더 보기
                     </Button>
-                  </Upload>
-                  <Button type="text" danger>
-                    폴더 보기
-                  </Button>
-                </Space>
-
-                <Space direction="horizontal">
-                  <Upload>
-                    <Button
-                      type="primary"
-                      icon={<UploadOutlined />}
-                      size="large"
-                      style={buttonStyle}
-                    >
-                      Navigation Engine
-                    </Button>
-                  </Upload>
-                  <Button type="text" danger>
-                    폴더 보기
-                  </Button>
-                </Space>
-
-                <Space direction="horizontal">
-                  <Upload>
-                    <Button
-                      type="primary"
-                      icon={<UploadOutlined />}
-                      size="large"
-                      style={buttonStyle}
-                    >
-                      Middleware
-                    </Button>
-                  </Upload>
-                  <Button type="text" danger>
-                    폴더 보기
-                  </Button>
-                </Space>
-
-                <Space direction="horizontal">
-                  <Upload>
-                    <Button
-                      type="primary"
-                      icon={<UploadOutlined />}
-                      size="large"
-                      style={buttonStyle}
-                    >
-                      GUI App
-                    </Button>
-                  </Upload>
-                  <Button type="text" danger>
-                    폴더 보기
-                  </Button>
-                </Space>
-
-                <Space direction="horizontal">
-                  <Upload>
-                    <Button
-                      type="primary"
-                      icon={<UploadOutlined />}
-                      size="large"
-                      style={buttonStyle}
-                    >
-                      Non-safety MCU
-                    </Button>
-                  </Upload>
-                  <Button type="text" danger>
-                    폴더 보기
-                  </Button>
-                </Space>
-
-                <Space direction="horizontal">
-                  <Upload>
-                    <Button
-                      type="primary"
-                      icon={<UploadOutlined />}
-                      size="large"
-                      style={buttonStyle}
-                    >
-                      Safety MCU
-                    </Button>
-                  </Upload>
-                  <Button type="text" danger>
-                    폴더 보기
-                  </Button>
-                </Space>
-
-                <Space direction="horizontal">
-                  <Upload>
-                    <Button
-                      type="primary"
-                      icon={<UploadOutlined />}
-                      size="large"
-                      style={buttonStyle}
-                    >
-                      Wheel Motor
-                    </Button>
-                  </Upload>
-                  <Button type="text" danger>
-                    폴더 보기
-                  </Button>
-                </Space>
-
-                <Space direction="horizontal">
-                  <Upload>
-                    <Button
-                      type="primary"
-                      icon={<UploadOutlined />}
-                      size="large"
-                      style={buttonStyle}
-                    >
-                      C/V Motor
-                    </Button>
-                  </Upload>
-                  <Button type="text" danger>
-                    폴더 보기
-                  </Button>
-                </Space>
-
-                <Space direction="horizontal">
-                  <Upload>
-                    <Button
-                      type="primary"
-                      icon={<UploadOutlined />}
-                      size="large"
-                      style={buttonStyle}
-                    >
-                      I/O Board
-                    </Button>
-                  </Upload>
-                  <Button type="text" danger>
-                    폴더 보기
-                  </Button>
-                </Space>
+                  </Space>
+                ))}
               </Space>
 
               <div
                 style={{
-                  width: "500px", // 이미지에서 보이는 박스 너비에 맞게 설정
-                  height: "500px", // 버튼 목록 높이에 맞게 설정
-                  backgroundColor: "#E4E9EC", // 배경색 적용
-                  border: "1px solid #000", // 테두리 추가
+                  width: "550px",
+                  height: "500px",
+                  backgroundColor: "#E4E9EC",
+                  border: "1px solid #000",
                   borderRadius: "10px",
                   display: "flex",
-                  alignItems: "flex-start", // 상단 정렬 유지
-                  justifyContent: "flex-start", // 좌측 정렬로 변경
+                  alignItems: "flex-start",
+                  justifyContent: "flex-start",
                   overflow: "auto",
-                  paddingLeft: "16px", // 내부 요소가 좌측에 붙지 않도록 약간의 패딩 추가
+                  paddingLeft: "16px",
                 }}
               >
                 <Space direction="vertical">
-                  <div
-                    style={{
-                      marginTop: "20px",
-                      marginLeft: "2px",
-                      marginBottom: "10px",
-                      fontSize: "15px",
-                      fontWeight: "bold",
-                      width: "440px",
-                    }}
-                  >
-                    <FolderOpenOutlined />
-                    <span style={{ paddingLeft: "6px" }}>
-                      MicomManager(폴더명이 되어야 함)
-                    </span>
-                  </div>
+                  {folderInfo.title && (
+                    <div
+                      style={{
+                        marginTop: "20px",
+                        marginLeft: "2px",
+                        marginBottom: "10px",
+                        fontSize: "15px",
+                        fontWeight: "bold",
+                        width: "510px",
+                      }}
+                    >
+                      <FolderOpenOutlined />
+                      <span style={{ paddingLeft: "6px" }}>
+                        {folderInfo.title}
+                      </span>
+                    </div>
+                  )}
                   <List
                     style={{ width: "100%", paddingLeft: "10px" }}
-                    dataSource={fileListData}
+                    dataSource={fileList}
+                    locale={{
+                      emptyText: (
+                        <div
+                          style={{
+                            display: "flex",
+                            justifyContent: "center",
+                            alignItems: "center",
+                            height: "100%",
+                            width: "100%",
+                            color: "#888",
+                            fontSize: "16px",
+                            textAlign: "center",
+                          }}
+                        >
+                          {/* NO DATA */}
+                        </div>
+                      ),
+                    }}
                     renderItem={(item) => (
                       <List.Item
                         actions={[
-                          <Button
-                            type="primary"
-                            // icon={<DownloadOutlined />}/
-                            size="small"
-                            onClick={() => console.log(`Download ${item.name}`)}
+                          <Popconfirm
+                            title="파일삭제 경고"
+                            description="파일을 삭제하시겠습니까?"
+                            okText="Yes"
+                            cancelText="No"
+                            onConfirm={() => {
+                              deleteUpdateFile(item.fullPath);
+                            }}
+                            disabled={isUploading} // 업로드 중 비활성화
                           >
-                            삭제
-                          </Button>,
-                          <Button
-                            type="primary"
-                            // icon={<DownloadOutlined />}/
-                            size="small"
-                            onClick={() => console.log(`Download ${item.name}`)}
+                            <Button
+                              type="primary"
+                              size="small"
+                              disabled={isUploading}
+                            >
+                              삭제
+                            </Button>
+                          </Popconfirm>,
+                          <Popconfirm
+                            title="실행 하시겠습니까?"
+                            okText="Yes"
+                            cancelText="No"
+                            onConfirm={() => {
+                              console.log("실행 합니다");
+                            }}
+                            disabled={isUploading} // 업로드 중 비활성화
                           >
-                            실행
-                          </Button>,
+                            <Button
+                              type="primary"
+                              size="small"
+                              disabled={isUploading}
+                            >
+                              실행
+                            </Button>
+                          </Popconfirm>,
                         ]}
                       >
-                        {item.name}
+                        <List.Item.Meta
+                          title={item.name}
+                          description={`생성일 : ${formatDate(
+                            item.created
+                          )}, 용량 : ${bytesToTrans(item.size)}`}
+                        />
                       </List.Item>
                     )}
                   />
@@ -296,7 +467,7 @@ export default function Update() {
 
               <div
                 style={{
-                  border: "1px solid #000", // 테두리 추가
+                  border: "1px solid #000",
                   borderRadius: "10px",
                   padding: "20px",
                   width: "600px",
@@ -310,7 +481,6 @@ export default function Update() {
                     paddingBottom: "10px",
                     paddingLeft: "10px",
                     marginBottom: "20px",
-                    // borderBottom: "dotted 1px #E4E9EC",
                     fontWeight: "bold",
                     background: "#E4E9EC",
                   }}
@@ -327,19 +497,10 @@ export default function Update() {
                       title: "In Progress",
                       description: "This is description",
                     },
-                    {
-                      title: "Waiting",
-                      description: "This is description",
-                    },
+                    { title: "Waiting", description: "This is description" },
                   ]}
                 />
               </div>
-
-              {/* <Space direction="vertical">
-                <Space direction="horizontal">
-                  <div>asdfdf</div>
-                </Space>
-              </Space> */}
             </Space>
           </div>
         </div>

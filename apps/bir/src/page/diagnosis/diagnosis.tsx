@@ -21,10 +21,15 @@ import {
 } from "@ant-design/icons";
 import dayjs from "dayjs";
 
-import { getLogs, getNaviLogs, getStatus, zipDownload } from "../../api/api";
-import { FiPackage } from "react-icons/fi";
+import {
+  getMicomLogs,
+  getNaviLogs,
+  getStatus,
+  zipDownload,
+} from "../../api/api";
 import Micom from "./micom";
 import Navi from "./navi";
+import { bytesToTrans, formatDate } from "../../utils/common";
 
 const buttonStyle: React.CSSProperties = {
   width: "210px",
@@ -95,7 +100,7 @@ export default function Diagnosis() {
       setLoading(true); // API 호출 전에 로딩 시작
 
       if (type === "micom") {
-        const response = await getLogs(startDate, endDate);
+        const response = await getMicomLogs(startDate, endDate);
         // API 응답에서 파일 리스트 추출 (응답 형식이 { success: boolean, files: [] }라고 가정)
         if (response.success) {
           const fileNames = response.files.map((file: any) => file.fileName);
@@ -107,10 +112,13 @@ export default function Diagnosis() {
         }
       } else if (type === "navi") {
         const response = await getNaviLogs(startDate, endDate);
+        console.log("response ::::::::::::::: ", response);
         if (response.success) {
-          const fileNames = response.db3Files.map((file: any) => file.fileName);
-          setLogosInfo(response.db3Files);
-          setLogs(fileNames);
+          const folderNames = response.subfolders.map(
+            (folder: any) => folder.folderName
+          );
+          setLogosInfo(response.subfolders);
+          setLogs(folderNames);
         } else {
           console.error("Failed to fetch logs:", response.message);
           alert(response.message);
@@ -128,11 +136,13 @@ export default function Diagnosis() {
   const logMultiDownload = async (flag: string) => {
     setLoading(true); // API 호출 전에 로딩 시작
     try {
-      // console.log("flag :::::::::::::::::::: ", flag);
-      // console.log("logsInfo :::::::::::::::::::", logsInfo);
-      let filePaths = [];
-      filePaths = logsInfo.map((file: any) => file.fullPath);
-      await zipDownload(flag, filePaths);
+      let paths = [];
+      if (flag === "micom") {
+        paths = logsInfo.map((file: any) => file.fullPath);
+      } else {
+        paths = logsInfo.map((file: any) => file.folderPath);
+      }
+      await zipDownload(flag, paths);
     } catch (error) {
       console.error("Error Download logs:", error);
       alert(error);
@@ -142,13 +152,13 @@ export default function Diagnosis() {
   };
 
   // single Download
-  const logSingleDownload = async (flag: string, filePath: string) => {
+  const logSingleDownload = async (flag: string, path: string) => {
     setLoading(true);
     try {
-      // console.log("filePath ::::::::::::::: ", filePath);
-      let filePaths: string[] = [];
-      filePaths.push(filePath);
-      await zipDownload(flag, filePaths);
+      let paths: string[] = [];
+      paths.push(path);
+      console.log("paths ::::::::::::::: ", paths);
+      await zipDownload(flag, paths);
     } catch (error) {
       console.error("Error Download logs:", error);
       alert(error);
@@ -283,53 +293,108 @@ export default function Diagnosis() {
               <Divider style={{ marginTop: "10px", marginBottom: "20px" }} />
               <Space>
                 <Spin spinning={loading}>
-                  <List
-                    size="small"
-                    bordered
-                    dataSource={logsInfo}
-                    renderItem={(item) => (
-                      <List.Item
-                        actions={[
-                          <Button
-                            size="small"
-                            type="primary"
-                            onClick={() => {
-                              // console.log("item ::::: ", item);
-
-                              if (type === "micom") {
+                  {type === "micom" && (
+                    <List
+                      size="small"
+                      bordered
+                      dataSource={logsInfo}
+                      renderItem={(item) => (
+                        <List.Item
+                          actions={[
+                            <Button
+                              size="small"
+                              type="primary"
+                              onClick={() => {
                                 logSingleDownload("micom", item.fullPath);
-                              } else {
-                                logSingleDownload("navi", item.fullPath);
-                              }
-                            }}
-                          >
-                            다운
-                          </Button>,
-                          <Button
-                            size="small"
-                            type="primary"
-                            onClick={() => {
-                              if (type === "micom") {
+                              }}
+                            >
+                              다운
+                            </Button>,
+                            <Button
+                              size="small"
+                              type="primary"
+                              onClick={() => {
                                 setMicomFilePath(item.fullPath);
-                              } else {
-                                setNaviFilePath(item.fullPath);
-                              }
-                            }}
-                          >
-                            실행
-                          </Button>,
-                        ]}
-                      >
-                        {item.fileName}
-                        {/* fileName을 표시하거나 다른 속성을 포맷 */}
-                      </List.Item>
-                    )}
-                    style={{
-                      width: "450px",
-                      maxHeight: "440px",
-                      overflow: "auto",
-                    }}
-                  />
+                              }}
+                            >
+                              실행
+                            </Button>,
+                          ]}
+                        >
+                          {/* {item.fileName} */}
+                          <List.Item.Meta
+                            title={item.fileName}
+                            description={
+                              <span style={{ fontSize: "12px" }}>
+                                생성일 : {formatDate(item.created)}, 용량 :{" "}
+                                {bytesToTrans(item.size)}
+                              </span>
+                            }
+                          />
+                        </List.Item>
+                      )}
+                      style={{
+                        width: "450px",
+                        maxHeight: "440px",
+                        overflow: "auto",
+                        backgroundColor: "#E4E9EC",
+                        border: "solid 1px #000",
+                        padding: "8px 0px",
+                      }}
+                    />
+                  )}
+
+                  {type === "navi" && (
+                    <List
+                      size="small"
+                      bordered
+                      dataSource={logsInfo}
+                      renderItem={(item) => (
+                        <List.Item
+                          actions={[
+                            <Button
+                              size="small"
+                              type="primary"
+                              onClick={() => {
+                                logSingleDownload("navi", item.folderPath);
+                              }}
+                            >
+                              다운
+                            </Button>,
+                            <Button
+                              size="small"
+                              type="primary"
+                              onClick={() => {
+                                setNaviFilePath(item.folderPath);
+                                // TODO: feat 김강욱:  실행 /중지 토글 버튼으로 sh 스크립트 실행 중지 기능까지 구현
+                              }}
+                            >
+                              실행
+                            </Button>,
+                          ]}
+                        >
+                          {/* {item.fileName} */}
+                          <List.Item.Meta
+                            title={item.folderName}
+                            description={
+                              <span style={{ fontSize: "12px" }}>
+                                생성일 : {formatDate(item.created)}, 용량 :{" "}
+                                {bytesToTrans(item.totalSize)}
+                              </span>
+                            }
+                          />
+                        </List.Item>
+                      )}
+                      style={{
+                        width: "450px",
+                        maxHeight: "440px",
+                        overflow: "auto",
+                        backgroundColor: "#E4E9EC",
+                        border: "solid 1px #000",
+                        padding: "8px 0px",
+                      }}
+                    />
+                  )}
                 </Spin>
               </Space>
             </Space>

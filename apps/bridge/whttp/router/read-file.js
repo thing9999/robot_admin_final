@@ -8,7 +8,7 @@ module.exports = () => {
     try {
       const { filePath } = req.query; // 쿼리 파라미터 추출
 
-      console.log("filePath ::::: ", filePath);
+      // console.log("filePath ::::: ", filePath);
 
       // filePath가 제공되지 않은 경우 에러 처리
       if (!filePath) {
@@ -34,7 +34,7 @@ module.exports = () => {
       // JSON 응답
       res.json({
         success: true,
-        readList: readList,
+        fileList: readList,
       });
     } catch (error) {
       console.error("Error reading File:", error);

@@ -7,11 +7,11 @@ const router = express.Router();
 module.exports = () => {
   router.post("/", async (req, res) => {
     try {
-      const { flag, filePaths } = req.body; // POST 요청 본문에서 flag와 filePaths 추출
+      const { flag, paths } = req.body; // POST 요청 본문에서 flag와 paths 추출
 
       // 입력 검증
-      if (!flag || !Array.isArray(filePaths) || filePaths.length === 0) {
-        return res.status(400).send("flag와 filePaths 배열이 필요합니다");
+      if (!flag || !Array.isArray(paths) || paths.length === 0) {
+        return res.status(400).send("flag와 paths 배열이 필요합니다");
       }
 
       // flag에 따라 zip 파일 이름 설정
@@ -29,21 +29,25 @@ module.exports = () => {
       // 아카이브를 응답 스트림에 연결
       archive.pipe(res);
 
-      // 파일 추가
-      for (const filePath of filePaths) {
+      // 파일 또는 폴더 추가
+      for (const itemPath of paths) {
         try {
-          if (!filePath || typeof filePath !== "string") {
-            console.warn(`유효하지 않은 파일 경로: ${filePath}`);
+          if (!itemPath || typeof itemPath !== "string") {
+            console.warn(`유효하지 않은 경로: ${itemPath}`);
             continue;
           }
-          const stats = await fs.lstat(filePath);
-          if (stats.isFile()) {
-            archive.file(filePath, { name: path.basename(filePath) });
+          const stats = await fs.lstat(itemPath);
+          if (flag === "micom" && stats.isFile()) {
+            // micom: 파일 단위로 추가
+            archive.file(itemPath, { name: path.basename(itemPath) });
+          } else if (flag === "navi" && stats.isDirectory()) {
+            // navi: 폴더 단위로 추가 (폴더 내 모든 파일 포함)
+            archive.directory(itemPath, path.basename(itemPath));
           } else {
-            console.warn(`파일이 아님: ${filePath}`);
+            console.warn(`유효하지 않은 경로 또는 형식: ${itemPath}`);
           }
         } catch (err) {
-          console.error(`파일 처리 중 오류 ${filePath}:`, err);
+          console.error(`경로 처리 중 오류 ${itemPath}:`, err);
         }
       }
 

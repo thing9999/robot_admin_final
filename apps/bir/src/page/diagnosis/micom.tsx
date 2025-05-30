@@ -60,7 +60,7 @@ export default function micom({ micomFilePath }: MicomProps) {
 
   // Log 데이터 필터링 및 시간, vel_n 데이터 추출
   const filterLogData = (data: string[]) => {
-    console.log("data :::::::::::::: ", data);
+    // console.log("data :::::::::::::: ", data);
     // console.log("filterLogData 실행");
     const filtered = data
       // .filter((item) => item.includes("b +8 +1 +8 +8 "))

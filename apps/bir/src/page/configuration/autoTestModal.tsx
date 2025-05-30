@@ -108,13 +108,13 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
     },
   };
 
-  const [msg, setMsg] = useState<JSX.Element | string>("");
+  const [msg, setMsg] = useState<any>("");
   const [isSmallModalOpen, setIsSmallModalOpen] = useState(false); // 작은 모달 상태
   const [remainingTime, setRemainingTime] = useState(5); // 남은 시간 상태 추가
   const intervalIds = useRef<NodeJS.Timeout[]>([]); // 인터벌 ID 저장
-  const resolveRef = useRef<(value: unknown) => void>(); // Promise 해결 함수 저장
+  const resolveRef = useRef<(value: any) => void>(); // Promise 해결 함수 저장
   const currentStepIndexRef = useRef<number>(0); // 현재 단계 인덱스 저장
-  const updatedMsgRef = useRef<JSX.Element[]>([]); // 메시지 배열 저장
+  const updatedMsgRef = useRef<any[]>([]); // 메시지 배열 저장
   const [estopSwitchStatus, setStopSwitchStatus] = useState("");
   const timerIds = useRef<NodeJS.Timeout[]>([]); // 타이머 ID 저장용 ref 추가
 
@@ -301,7 +301,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
     setMsg([]); // 메시지 초기화
 
     currentStepIndexRef.current = 0;
-    const newMessages: JSX.Element[] = [];
+    const newMessages: any = [];
 
     // stepList를 순회하며 axios 요청
     for (const step of stepList) {
@@ -336,7 +336,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       let ngButtonColor = "";
       // 임시
       if (step.no < 5) {
-        console.log("result :::::::::::::::::::: ", result);
+        // console.log("result :::::::::::::::::::: ", result);
         okButtonColor = isOk ? "#ff0000" : "#e4eaf7"; // 빨간색 또는 기본
         ngButtonColor = !isOk ? "#ff0000" : "#e4eaf7"; // 빨간색 또는 기본
       }
@@ -417,8 +417,8 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       console.log("step.key === ", step.key);
 
       // 1초 지연 추가
-      await delay(1000);
-      console.log("step.status === ", result);
+      await delay(500);
+      // console.log("step.status === ", result);
     }
   };
 

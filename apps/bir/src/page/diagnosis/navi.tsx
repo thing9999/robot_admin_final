@@ -7,9 +7,7 @@ interface NaviProps {
 
 export default function navi({ naviFilePath }: NaviProps) {
   useEffect(() => {
-    // if (filePath) {
     console.log("naviFilePath ::::: ", naviFilePath);
-    // }
   }, [naviFilePath]);
-  return <>Navi</>;
+  return <>Navi : {naviFilePath}</>;
 }

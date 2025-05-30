@@ -21,4 +21,32 @@ const timeStamp = (item: string) => {
   return sno;
 };
 
-export { to2Fix, extractTime, timeStamp };
+const bytesToTrans = (bytes: any) => {
+  if (typeof bytes !== "number" || bytes < 0) {
+    return "0 KB"; // 유효하지 않은 입력 처리
+  }
+
+  const ONE_MB = 1024 * 1024; // 1MB = 1,048,576 bytes
+
+  if (bytes < ONE_MB) {
+    const kbytes = bytes / 1024;
+    return `${kbytes.toFixed(2)} KB`; // 소수점 2자리로 KB 표시
+  } else {
+    const mbytes = bytes / ONE_MB;
+    return `${mbytes.toFixed(2)} MB`; // 소수점 2자리로 MB 표시
+  }
+};
+
+// 2025-05-23T04:43:11.487Z --> 2025/05/23 04:43:11
+const formatDate = (isoDateString: any) => {
+  const date = new Date(isoDateString);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  const hours = String(date.getHours()).padStart(2, "0");
+  const minutes = String(date.getMinutes()).padStart(2, "0");
+  const seconds = String(date.getSeconds()).padStart(2, "0");
+  return `${year}/${month}/${day} ${hours}:${minutes}:${seconds}`;
+};
+
+export { to2Fix, extractTime, timeStamp, bytesToTrans, formatDate };

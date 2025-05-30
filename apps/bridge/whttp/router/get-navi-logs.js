@@ -8,7 +8,7 @@ module.exports = () => {
     try {
       const { startDate, endDate } = req.query; // 쿼리 파라미터 추출
 
-      const TARGET_FOLDER = process.env.SERVER_NAVILOG_PATH;
+      const TARGET_FOLDER = process.env.LOG_NAVILOG_PATH;
 
       // 폴더 내 파일 및 폴더 목록 읽기
       const items = await fs.readdir(TARGET_FOLDER, { withFileTypes: true });
