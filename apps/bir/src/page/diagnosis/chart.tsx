@@ -46,11 +46,8 @@ const Chart = ({ chartData, selectedLog }: ChartProps) => {
 
   useEffect(() => {
     // if (selectedLog && selectedLog.includes("b +8 +1 +8 +8 ")) {
-    if (
-      selectedLog &&
-      (selectedLog.includes("b +1 +0 +1 +1 ") ||
-        selectedLog.includes("b +8 +1 +8 +8 "))
-    ) {
+    // TODO: 수정되어야 함
+    if (selectedLog && selectedLog.includes("b +")) {
       //   console.log("selectedLog ::::: ", selectedLog);
       //   console.log("selectedLog ::::::::::: ", extractTime(selectedLog));
       setFilteredData(selectedLog);

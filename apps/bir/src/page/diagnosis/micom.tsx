@@ -60,14 +60,8 @@ export default function micom({ micomFilePath }: MicomProps) {
 
   // Log 데이터 필터링 및 시간, vel_n 데이터 추출
   const filterLogData = (data: string[]) => {
-    // console.log("data :::::::::::::: ", data);
-    // console.log("filterLogData 실행");
     const filtered = data
-      // .filter((item) => item.includes("b +8 +1 +8 +8 "))
-      .filter(
-        (item) =>
-          item.includes("b +8 +1 +8 +8 ") || item.includes("b +1 +0 +1 +1 ")
-      )
+      .filter((item) => item.includes("b +"))
       .map((item) => {
         // 시간 추출
         const time = extractTime(item);
@@ -76,17 +70,10 @@ export default function micom({ micomFilePath }: MicomProps) {
         const sno = timeStamp(item);
 
         // 패턴에 따라 dataStartIndex 계산
-        let dataStartIndex: number = 0;
-        if (item.includes("b +8 +1 +8 +8 ")) {
-          dataStartIndex =
-            item.indexOf("b +8 +1 +8 +8 ") + "b +8 +1 +8 +8 ".length;
-        } else if (item.includes("b +1 +0 +1 +1 ")) {
-          dataStartIndex =
-            item.indexOf("b +1 +0 +1 +1 ") + "b +1 +0 +1 +1 ".length;
-        }
+        const dataStartIndex: number = item.indexOf("b +") + "b +".length;
 
         // velData 추출
-        const velData = item.slice(dataStartIndex).trim().split(" ").slice(2);
+        const velData = item.slice(dataStartIndex).trim().split(" ").slice(6);
 
         // vel_0, vel_1, ... 키로 매핑, + 기호 제거 후 숫자로 변환
         const velObject: { [key: string]: number } = {};
@@ -96,7 +83,6 @@ export default function micom({ micomFilePath }: MicomProps) {
 
         return { time, sno, ...velObject };
       });
-    // console.log("filtered ::::::::::::: ", filtered);
     setFilteredListData(filtered);
   };
 
