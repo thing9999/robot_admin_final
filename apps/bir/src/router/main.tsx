@@ -7,7 +7,6 @@ import { UpdateMain } from "../page/update";
 import { MapsMain } from "../page/maps";
 import { DotMap } from "../page/dotmap";
 import { Playground } from "../page/playground";
-import { Home } from "../page/home";
 import { Slam } from "../page/slam";
 
 export const routes = createBrowserRouter([

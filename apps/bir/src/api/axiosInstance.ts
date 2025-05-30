@@ -1,8 +1,8 @@
 import axios from "axios";
 
 const axiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_SERVER_HOST_ADDR, // API의 기본 URL
-  timeout: 1000000, // 요청 타임아웃 (1000초)
+  baseURL: `http://${import.meta.env.VITE_SERVER_HOST_ADDR}`, // API의 기본 URL
+  // timeout: 1000000, // 요청 타임아웃 (1000초)
   headers: {
     "Content-Type": "application/json",
     // 필요 시 인증 토큰 추가

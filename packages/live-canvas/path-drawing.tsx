@@ -1,6 +1,14 @@
 import { useRef, useEffect, useState } from "react";
 import * as THREE from "three";
 import { useThree } from "@react-three/fiber";
+import {
+  PathMenuAtom,
+  PathMenuToggle,
+  PathListAtom,
+  SelectedPath,
+} from "./state/path-persist";
+import { useAtom } from "jotai";
+import { v4 } from "uuid";
 
 const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
   const { scene, camera, gl } = useThree();
@@ -12,40 +20,142 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
     ring: null,
     border: null,
   });
-  const [points, setPoints] = useState<THREE.Vector2[]>([]);
+  const [points, setPoints] = useAtom<THREE.Vector2[]>(PathListAtom);
   const [selectedPointIndex, setSelectedPointIndex] = useState<number | null>(
     null
   );
   const [isDragging, setIsDragging] = useState(false);
   const leftMouseStatus = useRef(false);
-
   const selectedPointIndexRef = useRef(selectedPointIndex);
+  const [isDrawLine, setIsDrawLine] = useState(false);
+  const lineDrawRef = useRef(false);
+  const [selectedPoint, setSelectedPoint] = useAtom(SelectedPath);
+  const [pathMenuInfo, setPathMenuInfo] = useAtom(PathMenuAtom);
+  const [pathToggle, setPathToggle] = useAtom(PathMenuToggle);
 
+  // 선 그리기 함수 정의
+  const drawLineFromPoint = (
+    startPoint: THREE.Vector2,
+    scene: THREE.Scene,
+    gl: THREE.WebGLRenderer,
+    camera: THREE.Camera,
+    onComplete?: (result: { points: THREE.Vector2[]; angle: number }) => void
+  ) => {
+    setIsDrawLine(true);
+    lineDrawRef.current = true;
+    const lineGeometry = new THREE.BufferGeometry();
+    const lineMaterial = new THREE.LineBasicMaterial({ color: 0xff0000 }); // 빨간색 선
+    const line = new THREE.Line(lineGeometry, lineMaterial);
+    line.userData = { isLine: true }; // 고유 식별자 추가
+    scene.add(line);
+
+    const points: THREE.Vector2[] = [startPoint.clone()];
+    const positions = new Float32Array([startPoint.x, 0.02, startPoint.y]);
+
+    lineGeometry.setAttribute(
+      "position",
+      new THREE.BufferAttribute(positions, 3)
+    );
+
+    const getMousePosition = (event: MouseEvent) => {
+      const canvas = gl.domElement;
+      const rect = canvas.getBoundingClientRect();
+      const mouse = new THREE.Vector2();
+      mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+      const raycaster = new THREE.Raycaster();
+      raycaster.setFromCamera(mouse, camera);
+      const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+      const intersect = new THREE.Vector3();
+      if (raycaster.ray.intersectPlane(plane, intersect)) {
+        return new THREE.Vector2(intersect.x, intersect.z);
+      }
+      return new THREE.Vector2(0, 0);
+    };
+
+    const handleMouseMove = (event: MouseEvent) => {
+      const position = getMousePosition(event);
+      points[1] = position; // 끝점 업데이트
+      const newPositions = new Float32Array([
+        points[0].x,
+        0.02,
+        points[0].y,
+        points[1].x,
+        0.02,
+        points[1].y,
+      ]);
+      lineGeometry.setAttribute(
+        "position",
+        new THREE.BufferAttribute(newPositions, 3)
+      );
+      lineGeometry.attributes.position.needsUpdate = true;
+    };
+
+    const handleMouseUp = () => {
+      gl.domElement.removeEventListener("mousemove", handleMouseMove);
+      gl.domElement.removeEventListener("mouseup", handleMouseUp);
+      if (onComplete && points.length === 2) {
+        // 각도 계산
+        const deltaX = points[1].x - points[0].x;
+        const deltaY = points[1].y - points[0].y;
+        let angleRad = Math.atan2(deltaY, deltaX);
+        let angleDeg = (angleRad * 180) / Math.PI;
+        if (angleDeg < 0) angleDeg += 360; // 0~360 범위
+        const angle = Math.floor(angleDeg); // 소수점 버림
+
+        onComplete({ points, angle }); // 점 배열과 각도 반환
+      }
+    };
+
+    gl.domElement.addEventListener("mousemove", handleMouseMove);
+    gl.domElement.addEventListener("mouseup", handleMouseUp);
+
+    return () => {
+      gl.domElement.removeEventListener("mousemove", handleMouseMove);
+      gl.domElement.removeEventListener("mouseup", handleMouseUp);
+      scene.remove(line);
+      lineGeometry.dispose();
+      lineMaterial.dispose();
+    };
+  };
   // selectedPointIndexRef 업데이트
   useEffect(() => {
     selectedPointIndexRef.current = selectedPointIndex;
+
+    setSelectedPoint(
+      selectedPointIndex !== null && {
+        idx: selectedPointIndex,
+        ...points[selectedPointIndex],
+      }
+    );
   }, [selectedPointIndex]);
 
-  // 렌더러와 카메라 크기 동기화
   useEffect(() => {
     const resizeRenderer = () => {
-      const width = gl.domElement.clientWidth;
-      const height = gl.domElement.clientHeight;
+      const canvas = gl.domElement;
+      const container = canvas.parentElement;
+      if (!container) return;
+
+      const width = container.clientWidth;
+      const height = container.clientHeight;
       gl.setSize(width, height, false);
-      gl.setPixelRatio(window.devicePixelRatio);
+      gl.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
       if (camera instanceof THREE.PerspectiveCamera) {
         camera.aspect = width / height;
         camera.updateProjectionMatrix();
       } else if (camera instanceof THREE.OrthographicCamera) {
         const aspect = width / height;
         const frustumSize = 10;
-        camera.left = -frustumSize * aspect;
-        camera.right = frustumSize * aspect;
-        camera.top = frustumSize;
-        camera.bottom = -frustumSize;
+        camera.left = (-frustumSize * aspect) / 2;
+        camera.right = (frustumSize * aspect) / 2;
+        camera.top = frustumSize / 2;
+        camera.bottom = -frustumSize / 2;
         camera.updateProjectionMatrix();
       }
     };
+
     resizeRenderer();
     window.addEventListener("resize", resizeRenderer);
     return () => window.removeEventListener("resize", resizeRenderer);
@@ -81,18 +191,21 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
     return mesh;
   };
 
-  // 마우스 위치 계산
   const getMousePosition = (event: MouseEvent) => {
-    const rect = gl.domElement.getBoundingClientRect();
+    const canvas = gl.domElement;
+    const rect = canvas.getBoundingClientRect();
     const mouse = new THREE.Vector2();
     mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
     mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
     const raycaster = new THREE.Raycaster();
     raycaster.setFromCamera(mouse, camera);
     const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
     const intersect = new THREE.Vector3();
-    raycaster.ray.intersectPlane(plane, intersect);
-    return new THREE.Vector2(intersect.x, intersect.z);
+    if (raycaster.ray.intersectPlane(plane, intersect)) {
+      return new THREE.Vector2(intersect.x, intersect.z);
+    }
+    return new THREE.Vector2(0, 0);
   };
 
   // 포인트 선택
@@ -166,6 +279,10 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
     });
   }, [points, scene]);
 
+  useEffect(() => {
+    console.log("idl", lineDrawRef);
+  }, [lineDrawRef]);
+
   // 클릭 및 키보드 이벤트
   useEffect(() => {
     gl.domElement.tabIndex = 0;
@@ -177,14 +294,15 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
         return;
       }
       event.preventDefault();
+      const position = getMousePosition(event);
       const mouse = new THREE.Vector2(
         ((event.clientX - gl.domElement.getBoundingClientRect().left) /
-          gl.domElement.width) *
+          gl.domElement.clientWidth) *
           2 -
           1,
         -(
           (event.clientY - gl.domElement.getBoundingClientRect().top) /
-          gl.domElement.height
+          gl.domElement.clientHeight
         ) *
           2 +
           1
@@ -198,7 +316,9 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
       }
 
       if (event.button === 0) {
-        leftMouseStatus.current = true;
+        // if (lineDrawRef.current === false) {
+        const startPoint = new THREE.Vector2(position.x, position.y); // 원하는 시작점
+
         // 좌클릭: 드래그 또는 새 점 추가
         const clickedPoint = selectPoint(mouse);
         if (
@@ -207,26 +327,30 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
         ) {
           setIsDragging(true);
           gl.domElement.style.cursor = "grabbing";
-          const position = getMousePosition(event);
           setPoints(
             points.map((_, idx) => {
               if (idx === selectedPointIndexRef.current) {
-                return position;
+                return { ...position, idx: v4() };
               }
               return _;
             })
           );
         } else {
-          const position = getMousePosition(event);
-          setPoints((prev) => [...prev, position]);
+          drawLineFromPoint(startPoint, scene, gl, camera, (linePoints) => {
+            lineDrawRef.current = false;
+            console.log(linePoints);
+            setPoints((prev) => [
+              ...prev,
+              { ...position, idx: v4(), angle: linePoints.angle },
+            ]);
+          });
           setSelectedPointIndex(null);
         }
       }
+      // }
     };
 
     const handleMouseMove = (event: MouseEvent) => {
-      console.log(leftMouseStatus.current);
-      if (leftMouseStatus.current === false) return;
       if (isDragging === false) return;
 
       if (selectedPointIndexRef.current === null) {
@@ -262,7 +386,6 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
       }
 
       if (event.button === 0) {
-        leftMouseStatus.current = false;
       }
 
       if (event.button !== 2) {

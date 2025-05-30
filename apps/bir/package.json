@@ -4,9 +4,10 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --host=0.0.0.0",
+    "dev:local": "vite --host=0.0.0.0 --mode local",
+    "dev:nuc1": "vite --host=0.0.0.0 --mode one",
+    "dev:nuc2": "vite --host=0.0.0.0 --mode two",
     "build": "tsc -b && vite build",
-    "lint": "eslint .",
     "preview": "vite preview"
   },
   "dependencies": {

@@ -243,9 +243,9 @@ const SimpleCircleDrawing = ({ isToggle }: { isToggle: boolean }) => {
   useEffect(() => {
     console.log("SimpleCircleDrawing: Registering event listeners");
     const handleMouseDown = (event: MouseEvent) => {
-      console.log(
-        `SimpleCircleDrawing: mousedown event received, mode: ${circleDrawingMode}, Ctrl: ${event.ctrlKey}`
-      );
+      // console.log(
+      //   `SimpleCircleDrawing: mousedown event received, mode: ${circleDrawingMode}, Ctrl: ${event.ctrlKey}`
+      // );
       if (!isToggle) {
         console.log(
           "SimpleCircleDrawing: mousedown ignored, Circle Drawing mode is disabled"
