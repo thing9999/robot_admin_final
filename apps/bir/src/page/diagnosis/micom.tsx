@@ -40,7 +40,7 @@ export default function micom({ micomFilePath }: MicomProps) {
     try {
       setLoading(true); // API 호출 전에 로딩 시작
       const response = await readFile(micomFilePath);
-      setListData(response.readList);
+      setListData(response.fileList);
     } catch (error) {
       console.error("Error fetching logs:", error);
       alert(error);
@@ -52,15 +52,22 @@ export default function micom({ micomFilePath }: MicomProps) {
   // 행 클릭 시 실행되는 함수
   const handleRowClick = (item: string) => {
     // console.log("Clicked item:", item); // 콘솔에 클릭한 항목 출력
-    message.info(`선택한 항목: ${item}`); // 사용자에게 알림 표시
+    // message.info(`선택한 항목: ${item}`); // 사용자에게 알림 표시
     // 여기에 추가 로직을 구현할 수 있습니다 (예: 상태 업데이트, API 호출 등)
+    // console.log("item ::::::::::::: ", item);
     setSelectedItem(item); // 클릭한 항목을 상태에 저장
   };
 
   // Log 데이터 필터링 및 시간, vel_n 데이터 추출
   const filterLogData = (data: string[]) => {
+    console.log("data :::::::::::::: ", data);
+    // console.log("filterLogData 실행");
     const filtered = data
-      .filter((item) => item.includes("b +8 +1 +8 +8 "))
+      // .filter((item) => item.includes("b +8 +1 +8 +8 "))
+      .filter(
+        (item) =>
+          item.includes("b +8 +1 +8 +8 ") || item.includes("b +1 +0 +1 +1 ")
+      )
       .map((item) => {
         // 시간 추출
         const time = extractTime(item);
@@ -68,10 +75,18 @@ export default function micom({ micomFilePath }: MicomProps) {
         // 타임스탬프(sno) 추출: "[INFO] [" 다음의 타임스탬프 부분
         const sno = timeStamp(item);
 
-        // "b +8 +1 +8 +8 " 이후 데이터 추출
-        const dataStartIndex =
-          item.indexOf("b +8 +1 +8 +8 ") + "b +8 +1 +8 +8 ".length;
-        const velData = item.slice(dataStartIndex).trim().split(" ").slice(2); // 세 번째 데이터부터 포함 (인덱스 2부터)
+        // 패턴에 따라 dataStartIndex 계산
+        let dataStartIndex: number = 0;
+        if (item.includes("b +8 +1 +8 +8 ")) {
+          dataStartIndex =
+            item.indexOf("b +8 +1 +8 +8 ") + "b +8 +1 +8 +8 ".length;
+        } else if (item.includes("b +1 +0 +1 +1 ")) {
+          dataStartIndex =
+            item.indexOf("b +1 +0 +1 +1 ") + "b +1 +0 +1 +1 ".length;
+        }
+
+        // velData 추출
+        const velData = item.slice(dataStartIndex).trim().split(" ").slice(2);
 
         // vel_0, vel_1, ... 키로 매핑, + 기호 제거 후 숫자로 변환
         const velObject: { [key: string]: number } = {};
@@ -81,6 +96,7 @@ export default function micom({ micomFilePath }: MicomProps) {
 
         return { time, sno, ...velObject };
       });
+    // console.log("filtered ::::::::::::: ", filtered);
     setFilteredListData(filtered);
   };
 
@@ -127,7 +143,7 @@ export default function micom({ micomFilePath }: MicomProps) {
               padding: "2px 8px",
               marginLeft: "58px",
               border: "1px solid #000000",
-              backgroundColor: "#F6F5ED",
+              // backgroundColor: "#F6F5ED",
               position: "relative", // Spin을 중앙에 고정하기 위한 relative 포지션
             }}
           >
@@ -142,7 +158,7 @@ export default function micom({ micomFilePath }: MicomProps) {
                   display: "flex",
                   justifyContent: "center",
                   alignItems: "center",
-                  backgroundColor: "rgba(255, 255, 255, 0.7)", // 반투명 배경
+                  // backgroundColor: "rgba(255, 255, 255, 0.7)", // 반투명 배경
                   zIndex: 10, // 리스트 위에 표시
                 }}
               >
@@ -166,16 +182,16 @@ export default function micom({ micomFilePath }: MicomProps) {
                   onClick={() => handleRowClick(item)}
                   // 호버 시 색상 반전
                   // 호버 시 파란색 배경과 흰색 텍스트
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.backgroundColor = "#1890ff";
-                    e.currentTarget.style.color = "#fff";
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.backgroundColor =
-                      selectedItem === item ? "#1890ff" : "transparent";
-                    e.currentTarget.style.color =
-                      selectedItem === item ? "#fff" : "#000";
-                  }}
+                  // onMouseEnter={(e) => {
+                  //   e.currentTarget.style.backgroundColor = "#1890ff";
+                  //   e.currentTarget.style.color = "#fff";
+                  // }}
+                  // onMouseLeave={(e) => {
+                  //   e.currentTarget.style.backgroundColor =
+                  //     selectedItem === item ? "#1890ff" : "transparent";
+                  //   e.currentTarget.style.color =
+                  //     selectedItem === item ? "#fff" : "#000";
+                  // }}
                 >
                   {item}
                 </List.Item>

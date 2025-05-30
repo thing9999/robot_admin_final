@@ -39,13 +39,18 @@ const Chart = ({ chartData, selectedLog }: ChartProps) => {
 
   // chartDataList 변경 감지
   useEffect(() => {
-    console.log("chartDataList 변경되었습니다:");
+    // console.log("chartDataList 변경되었습니다:");
     // console.log("chartDataList ::::::::::::::::: ", chartDataList);
     setFilteredData();
   }, [chartDataList]);
 
   useEffect(() => {
-    if (selectedLog && selectedLog.includes("b +8 +1 +8 +8 ")) {
+    // if (selectedLog && selectedLog.includes("b +8 +1 +8 +8 ")) {
+    if (
+      selectedLog &&
+      (selectedLog.includes("b +1 +0 +1 +1 ") ||
+        selectedLog.includes("b +8 +1 +8 +8 "))
+    ) {
       //   console.log("selectedLog ::::: ", selectedLog);
       //   console.log("selectedLog ::::::::::: ", extractTime(selectedLog));
       setFilteredData(selectedLog);
@@ -72,6 +77,8 @@ const Chart = ({ chartData, selectedLog }: ChartProps) => {
         console.warn(`시간 ${sno}에 해당하는 데이터를 찾을 수 없습니다.`);
       }
     }
+
+    // console.log("slicedData ::::::::::::::::: ", slicedData);
 
     setData(slicedData);
   };
