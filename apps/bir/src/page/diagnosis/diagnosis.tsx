@@ -142,6 +142,10 @@ export default function Diagnosis() {
       } else {
         paths = logsInfo.map((file: any) => file.folderPath);
       }
+      console.log(
+        "import.meta.env.VITE_SERVER_HOST_ADDR :::: ",
+        import.meta.env.VITE_SERVER_HOST_ADDR
+      );
       await zipDownload(flag, paths);
     } catch (error) {
       console.error("Error Download logs:", error);
