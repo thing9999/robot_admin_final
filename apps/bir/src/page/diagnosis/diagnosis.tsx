@@ -100,10 +100,6 @@ export default function Diagnosis() {
       setLoading(true); // API 호출 전에 로딩 시작
 
       if (type === "micom") {
-        console.log(
-          "import.meta.env.VITE_SERVER_HOST_ADDR :::: ",
-          import.meta.env.VITE_SERVER_HOST_ADDR
-        );
         const response = await getMicomLogs(startDate, endDate);
         // API 응답에서 파일 리스트 추출 (응답 형식이 { success: boolean, files: [] }라고 가정)
         if (response.success) {

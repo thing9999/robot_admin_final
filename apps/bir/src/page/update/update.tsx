@@ -95,12 +95,9 @@ export default function Update() {
   };
 
   const initializeResumable = (item: any) => {
-    console.log(
-      "Resumable target:",
-      import.meta.env.VITE_SERVER_HOST_ADDR + "/chunkUpload"
-    );
     const resumable = new Resumable({
-      target: import.meta.env.VITE_SERVER_HOST_ADDR + "/chunkUpload",
+      target:
+        "http://" + import.meta.env.VITE_SERVER_HOST_ADDR + "/chunkUpload",
       chunkSize: 10 * 1024 * 1024, // 10MB
       simultaneousUploads: 3,
       testChunks: true,
