@@ -8,7 +8,7 @@ module.exports = () => {
     try {
       const { folderPath, extension } = req.query; // 쿼리 파라미터 추출
 
-      // 폴더 존재 여부 확인 및 생성
+      // 펌웨어 루트 폴더 존재 여부 확인 및 생성
       try {
         await fs.access(process.env.UPLOAD_FIRMWARE_PATH); // 폴더 접근 시도
       } catch {
@@ -16,7 +16,34 @@ module.exports = () => {
         await fs.mkdir(process.env.UPLOAD_FIRMWARE_PATH, { recursive: true });
       }
 
-      // 폴더 존재 여부 확인 및 생성
+      // update_firmware.sh 파일 존재 여부 확인
+      const targetFilePath = path.join(
+        process.env.UPLOAD_FIRMWARE_PATH,
+        "update_firmware.sh"
+      );
+      try {
+        await fs.access(targetFilePath);
+      } catch {
+        // 파일이 없으면 ../maintenance에서 복사
+        const sourceFilePath = path.join(
+          __dirname,
+          "../maintenance",
+          "update_firmware.sh"
+        );
+        try {
+          await fs.access(sourceFilePath); // 소스 파일 존재 여부 확인
+          await fs.copyFile(sourceFilePath, targetFilePath); // 파일 복사
+          console.log(
+            `update_firmware.sh 파일을 ${process.env.UPLOAD_FIRMWARE_PATH}로 복사했습니다.`
+          );
+        } catch {
+          console.warn(
+            `../maintenance 폴더에 update_firmware.sh 파일이 없습니다.`
+          );
+        }
+      }
+
+      // 펌웨어 폴더 존재 여부 확인 및 생성
       try {
         await fs.access(folderPath); // 폴더 접근 시도
       } catch {
