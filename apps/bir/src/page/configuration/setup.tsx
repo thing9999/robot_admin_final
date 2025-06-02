@@ -9,6 +9,8 @@ import Sensors from "./sensors";
 import Vehicle from "./vehicle";
 import Odometry from "./odometry";
 import MicomManager from "./micomManager";
+import Navigation from "./navigation";
+import Localization from "./localization";
 import Robot from "./robot";
 
 // 고유 키 생성 함수 (예: 타임스탬프 또는 UUID 방식)
@@ -41,6 +43,18 @@ export default function Setup() {
       label: "Micom",
       component: MicomManager,
       key: generateUniqueKey("mycomManager"),
+    },
+    {
+      name: "navigation",
+      label: "Navigation",
+      component: Navigation,
+      key: generateUniqueKey("navigation"),
+    },
+    {
+      name: "localization",
+      label: "Localization",
+      component: Localization,
+      key: generateUniqueKey("localization"),
     },
   ]);
   const [activeTab, setActiveTab] = useState(tabData[0].key); // 초기 활성화 탭 키

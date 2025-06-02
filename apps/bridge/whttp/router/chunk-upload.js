@@ -5,8 +5,8 @@ const path = require("path");
 const diskusage = require("diskusage"); // 디스크 사용량 체크
 const router = express.Router();
 
-// 디스크 잔량 기준 (500MB, 바이트 단위)
-const MINIMUM_DISK_SPACE = 500 * 1024 * 1024;
+// 디스크 잔량 기준 (1024MB, 바이트 단위), 첫번째 값
+const MINIMUM_DISK_SPACE = 1024 * 1024 * 1024;
 
 // 임시 업로드 폴더
 const UPLOAD_DIR = path.resolve("./chunk-upload");
@@ -30,8 +30,6 @@ const chunkUpload = () => {
 
   // 청크 업로드 처리
   router.post("/", async (req, res) => {
-    // console.log("POST /chunkUpload 요청:", req.query);
-    // console.log("req.body type:", typeof req.body, "length:", req.body?.length);
     const {
       folderPath,
       extension,
@@ -42,8 +40,6 @@ const chunkUpload = () => {
       resumableTotalSize,
     } = req.query;
 
-    // console.log("req.query ::::::::::::::::::::: ", req.query);
-
     // 필수 파라미터 검증
     if (
       !folderPath ||
@@ -53,7 +49,6 @@ const chunkUpload = () => {
       !resumableIdentifier ||
       !resumableFilename
     ) {
-      // console.log("여기 실행");
       return res.status(400).json({
         success: false,
         message:
@@ -71,12 +66,12 @@ const chunkUpload = () => {
     }
 
     // 파일 확장자 검증
-    // if (!resumableFilename.endsWith(`.${extension}`)) {
-    //   return res.status(400).json({
-    //     success: false,
-    //     message: `파일 확장자는 ${extension}이어야 합니다.`,
-    //   });
-    // }
+    if (!resumableFilename.endsWith(`.${extension}`)) {
+      return res.status(400).json({
+        success: false,
+        message: `파일 확장자는 ${extension}이어야 합니다.`,
+      });
+    }
 
     // 디스크 잔량 체크
     try {
@@ -84,7 +79,7 @@ const chunkUpload = () => {
       if (availableSpace < MINIMUM_DISK_SPACE) {
         return res.status(507).json({
           success: false,
-          message: "서버 스토리지가 부족합니다. (500MB 미만)",
+          message: "서버 스토리지가 부족합니다. (1GB 미만)",
         });
       }
     } catch (error) {
@@ -143,7 +138,7 @@ const chunkUpload = () => {
         });
       }
     } catch (error) {
-      console.error("청크 업로드 중 오류:", error);
+      // console.error("청크 업로드 중 오류:", error);
       return res.status(500).json({
         success: false,
         message: "청크 업로드 중 오류가 발생했습니다.",
@@ -154,8 +149,6 @@ const chunkUpload = () => {
   // 청크 존재 여부 확인 (Resumable.js의 GET 요청 처리)
   router.get("/", async (req, res) => {
     const { resumableChunkNumber, resumableIdentifier } = req.query;
-
-    // console.log("req.query.get :::::::::::::: ", req.query);
 
     if (!resumableChunkNumber || !resumableIdentifier) {
       return res.status(400).json({
