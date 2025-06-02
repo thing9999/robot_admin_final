@@ -23,6 +23,25 @@ import styled from "styled-components";
 
 import { MdHelp } from "react-icons/md";
 
+const layout = {
+  labelCol: { span: 5 },
+  wrapperCol: { span: 20 },
+};
+
+const onFinish = (values: any) => {
+  console.log(values);
+};
+
+const HorizonDiv = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  justify-content: space-between;
+`;
+
+let index = 0;
+
 export default function Localization() {
   const [messageApi, contextHolder] = message.useMessage();
   const [form] = Form.useForm();
@@ -88,6 +107,7 @@ export default function Localization() {
           Parameter를 설정합니다
         </div>
         <Form
+          {...layout}
           form={form}
           name="localization_form_complex"
           onFinish={onFinish}
@@ -129,7 +149,7 @@ export default function Localization() {
                   <HorizonDiv>
                     <Select
                       style={{ width: 300 }}
-                      placeholder="Wheel Type"
+                      placeholder="SLAM Type"
                       options={typeItems.map((item) => ({
                         label: item,
                         value: item,
@@ -162,6 +182,7 @@ export default function Localization() {
               border: "solid 0px #1677FF",
               background: "#1677FF",
               borderRadius: "8px 8px 0px 0px",
+              marginTop: "16px",
             }}
           >
             <span style={{ color: "#FFF" }}>ROS Parmameters </span>

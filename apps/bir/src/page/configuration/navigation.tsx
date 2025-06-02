@@ -127,7 +127,7 @@ export default function Navigation() {
                           gap: "8px",
                         }}
                       >
-                        navigation
+                        Navigation
                         {collapsedModule["group1"] ? (
                           <DownOutlined
                             onClick={() => toggleModuleCollapse("group1")}
