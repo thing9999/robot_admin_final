@@ -1,12 +1,18 @@
 const WebSocket = require("ws");
 const Valkey = require("ioredis");
+const dotenv = require("dotenv");
+
+dotenv.config();
 
 // WebSocket 서버 설정
-const wss = new WebSocket.Server({ port: 3001 });
+const wss = new WebSocket.Server({ port: process.env.SOCKET_PORT });
 const clients = []; // 연결된 클라이언트 저장
 
 // Valkey 클라이언트 설정
-const subscriber = new Valkey({ host: "10.231.181.246", port: 6379 });
+const subscriber = new Valkey({
+  host: process.env.VALKEY_HOST,
+  port: process.env.VALKEY_PORT,
+});
 
 // WebSocket 연결 처리
 wss.on("connection", (ws) => {

@@ -22,7 +22,7 @@ const redis = new Valkey({
 });
 
 const app = express();
-const port = process.env.SERVER_HTTP_PORT;
+const port = process.env.SERVER_PORT;
 
 // CORS 미들웨어
 app.use(cors());
