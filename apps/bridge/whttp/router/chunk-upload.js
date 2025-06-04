@@ -9,7 +9,7 @@ const router = express.Router();
 const MINIMUM_DISK_SPACE = 1024 * 1024 * 1024;
 
 // 임시 업로드 폴더
-const UPLOAD_DIR = path.resolve("./chunk-upload");
+const UPLOAD_DIR = path.resolve("./whttp/chunk-upload");
 
 // 업로드 폴더 존재 체크
 if (!fss.existsSync(UPLOAD_DIR)) {

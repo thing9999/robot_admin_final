@@ -122,7 +122,7 @@ export default function Localization() {
               borderRadius: "8px 8px 0px 0px",
             }}
           >
-            <span style={{ color: "#FFF" }}>SLAM Global Setting</span>
+            <span style={{ color: "#FFF" }}>SLAM Global Setting </span>
             <Tooltip title="SLAM Global Setting">
               <MdHelp
                 style={{

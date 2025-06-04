@@ -313,6 +313,18 @@ export default function Update() {
                       }}
                       showUploadList={false}
                       disabled={isUploading} // 업로드 중 비활성화
+                      beforeUpload={(file) => {
+                        const isBin = file.name
+                          .toLowerCase()
+                          .endsWith(`.${EXTENSION_BIN}`);
+                        if (!isBin) {
+                          messageApi.error(
+                            `확장자가 ${EXTENSION_BIN} 파일만 업로드 가능합니다`
+                          );
+                          return false; // 업로드 중지
+                        }
+                        return true; // 업로드 진행
+                      }}
                     >
                       <Button
                         type="primary"
