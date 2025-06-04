@@ -11,6 +11,7 @@ import {
   Popconfirm,
   message,
   Progress,
+  Modal,
 } from "antd";
 import {
   InfoCircleTwoTone,
@@ -41,16 +42,19 @@ export default function Update() {
   const [uploadProgress, setUploadProgress] = useState<{
     [key: string]: number;
   }>({});
-  const [isUploading, setIsUploading] = useState(false); // 업로드 상태 추가
+  const [isUploading, setIsUploading] = useState(false);
   const resumableRefs = useRef<{ [key: string]: any }>({});
   const [folderInfo, setFolderInfo] = useState({
     folderPath: "",
     extension: "",
     title: "",
   });
+  const [isOverwriteModalVisible, setIsOverwriteModalVisible] = useState(false);
+  const [pendingFile, setPendingFile] = useState<any>(null);
+  const [pendingItem, setPendingItem] = useState<any>(null);
 
   useEffect(() => {
-    console.log("uploadProgress:", uploadProgress); // 디버깅 로그
+    console.log("uploadProgress:", uploadProgress);
   }, [uploadProgress]);
 
   const getFolderFileList = async (folderPath: any, extension: string) => {
@@ -81,6 +85,10 @@ export default function Update() {
       if (response.success) {
         console.log(response.message);
         messageApi.success(response.message);
+        const fileName = filePath.split("/").pop();
+        if (fileName && resumableRefs.current[fileName]) {
+          delete resumableRefs.current[fileName];
+        }
         await getFolderFileList(folderInfo.folderPath, folderInfo.extension);
       } else {
         console.error("Failed to fetch logs:", response.message);
@@ -98,7 +106,7 @@ export default function Update() {
     const resumable = new Resumable({
       target:
         "http://" + import.meta.env.VITE_SERVER_HOST_ADDR + "/chunkUpload",
-      chunkSize: 10 * 1024 * 1024, // 10MB
+      chunkSize: 10 * 1024 * 1024,
       simultaneousUploads: 3,
       testChunks: true,
       method: "multipart",
@@ -106,6 +114,9 @@ export default function Update() {
       query: {
         folderPath: item.path,
         extension: item.extension,
+      },
+      generateUniqueIdentifier: (file: any) => {
+        return `${file.name}-${Date.now()}`;
       },
     });
 
@@ -115,7 +126,7 @@ export default function Update() {
         ...prev,
         [item.name]: progress,
       }));
-    }, 500);
+    }, 100); // throttle 지연 시간을 100ms로 줄여 더 빠르게 반영
 
     resumable.on("fileProgress", (file: any) => {
       console.log(
@@ -126,11 +137,19 @@ export default function Update() {
 
     resumable.on("fileSuccess", (file: any, message: string) => {
       messageApi.success(`${file.fileName} 업로드 완료!`);
-      setUploadProgress((prev) => ({
-        ...prev,
-        [item.name]: 100,
-      }));
-      setIsUploading(false); // 업로드 완료 시 상태 변경
+      setUploadProgress((prev) => {
+        const newProgress = { ...prev, [item.name]: 100 };
+        // 업로드 완료 후 즉시 해당 항목 제거
+        setTimeout(() => {
+          setUploadProgress((current) => {
+            const updated = { ...current };
+            delete updated[item.name];
+            return updated;
+          });
+        }, 1000); // 1초 후 초기화
+        return newProgress;
+      });
+      setIsUploading(false);
       getFolderFileList(item.path, item.extension);
     });
 
@@ -144,12 +163,23 @@ export default function Update() {
       }
       console.error(`Upload error for ${item.name}:`, errorMessage);
       messageApi.error(`${file.fileName} 업로드 실패: ${errorMessage}`);
-      setIsUploading(false); // 에러 발생 시 상태 변경
+      setIsUploading(false);
+      // 에러 발생 시 즉시 해당 항목 제거
+      setUploadProgress((prev) => {
+        const updated = { ...prev };
+        delete updated[item.name];
+        return updated;
+      });
     });
 
     resumable.on("fileAdded", () => {
       console.log(`File added for ${item.name}`);
-      setIsUploading(true); // 업로드 시작 시 상태 변경
+      // 업로드 시작 시 진행률을 명시적으로 0으로 설정
+      setUploadProgress((prev) => ({
+        ...prev,
+        [item.name]: 0,
+      }));
+      setIsUploading(true);
       resumable.upload();
     });
 
@@ -157,44 +187,67 @@ export default function Update() {
   };
 
   const handleUpload = (item: any) => {
-    if (!resumableRefs.current[item.name]) {
-      resumableRefs.current[item.name] = initializeResumable(item);
-    }
+    resumableRefs.current[item.name] = initializeResumable(item);
   };
 
-  // 플로팅 프로그레스 바 스타일
+  const handleOverwriteConfirm = () => {
+    if (pendingFile && pendingItem) {
+      if (!resumableRefs.current[pendingItem.name]) {
+        handleUpload(pendingItem);
+      }
+      const resumable = resumableRefs.current[pendingItem.name];
+      resumable.addFile(pendingFile);
+    }
+    setIsOverwriteModalVisible(false);
+    setPendingFile(null);
+    setPendingItem(null);
+  };
+
+  const handleOverwriteCancel = () => {
+    setIsOverwriteModalVisible(false);
+    setPendingFile(null);
+    setPendingItem(null);
+  };
+
+  const checkFileExists = async (
+    fileName: string,
+    folderPath: string,
+    extension: string
+  ) => {
+    await getFolderFileList(folderPath, extension);
+    return fileList.some((file) => file.name === fileName);
+  };
+
   const progressOverlayStyle: React.CSSProperties = {
     position: "fixed",
     top: "50%",
     left: "50%",
-    transform: "translate(-50%, -50%)", // 화면 중앙 정렬
-    width: "50%", // 화면 너비의 50%로 설정
-    maxWidth: "600px", // 최대 너비 제한
+    transform: "translate(-50%, -50%)",
+    width: "50%",
+    maxWidth: "600px",
     zIndex: 1000,
-    background: "rgba(255, 255, 255, 0.9)", // 반투명 흰색 배경
+    background: "rgba(255, 255, 255, 0.9)",
     padding: "20px",
     borderRadius: "8px",
-    boxShadow: "0 4px 12px rgba(0, 0, 0, 0.2)", // 그림자 효과
-    pointerEvents: isUploading ? "auto" : "none", // 업로드 중일 때만 클릭 방지
+    boxShadow: "0 4px 12px rgba(0, 0, 0, 0.2)",
+    pointerEvents: isUploading ? "auto" : "none",
     opacity: isUploading ? 1 : 0,
     transition: "opacity 0.3s",
   };
 
-  // 하단 요소 클릭 방지용 오버레이 스타일
   const disableOverlayStyle: React.CSSProperties = {
     position: "fixed",
     top: 0,
     left: 0,
     width: "100%",
     height: "100%",
-    zIndex: 999, // 프로그레스 바 아래에 위치
-    background: "rgba(0, 0, 0, 0.3)", // 반투명 검은색 배경
+    zIndex: 999,
+    background: "rgba(0, 0, 0, 0.3)",
     pointerEvents: isUploading ? "auto" : "none",
     opacity: isUploading ? 1 : 0,
     transition: "opacity 0.3s",
   };
 
-  // 전체 진행률 계산
   const overallProgress = Object.values(uploadProgress).length
     ? Math.floor(
         Object.values(uploadProgress).reduce((sum, val) => sum + val, 0) /
@@ -205,9 +258,19 @@ export default function Update() {
   return (
     <>
       {contextHolder}
-      {/* 하단 요소 클릭 방지용 오버레이 */}
+      <Modal
+        title="파일 덮어쓰기 확인"
+        visible={isOverwriteModalVisible}
+        onOk={handleOverwriteConfirm}
+        onCancel={handleOverwriteCancel}
+        okText="덮어쓰기"
+        cancelText="취소"
+        centered
+      >
+        <p>이미 존재하는 파일입니다. 덮어쓰시겠습니까?</p>
+        {pendingFile && <p>파일명: {pendingFile.name}</p>}
+      </Modal>
       <div style={disableOverlayStyle} />
-      {/* 화면 중앙 플로팅 프로그레스 바 */}
       <div style={progressOverlayStyle}>
         {isUploading && (
           <Space direction="vertical" style={{ width: "100%" }}>
@@ -219,7 +282,7 @@ export default function Update() {
             </Typography.Title>
             <Progress
               percent={overallProgress}
-              status="active"
+              status={overallProgress === 100 ? "success" : "active"}
               style={{ padding: "10px" }}
             />
           </Space>
@@ -312,8 +375,8 @@ export default function Update() {
                         resumable.addFile(file);
                       }}
                       showUploadList={false}
-                      disabled={isUploading} // 업로드 중 비활성화
-                      beforeUpload={(file) => {
+                      disabled={isUploading}
+                      beforeUpload={async (file) => {
                         const isBin = file.name
                           .toLowerCase()
                           .endsWith(`.${EXTENSION_BIN}`);
@@ -321,9 +384,21 @@ export default function Update() {
                           messageApi.error(
                             `확장자가 ${EXTENSION_BIN} 파일만 업로드 가능합니다`
                           );
-                          return false; // 업로드 중지
+                          return false;
                         }
-                        return true; // 업로드 진행
+                        handleUpload(item);
+                        const fileExists = await checkFileExists(
+                          file.name,
+                          item.path,
+                          item.extension
+                        );
+                        if (fileExists) {
+                          setPendingFile(file);
+                          setPendingItem(item);
+                          setIsOverwriteModalVisible(true);
+                          return false;
+                        }
+                        return true;
                       }}
                     >
                       <Button
@@ -339,17 +414,11 @@ export default function Update() {
                             title: item.name,
                           });
                         }}
-                        disabled={isUploading} // 업로드 중 비활성화
+                        disabled={isUploading}
                       >
                         {item.name}
                       </Button>
                     </Upload>
-                    {/* {uploadProgress[item.name] !== undefined && (
-                      <Progress
-                        percent={uploadProgress[item.name]}
-                        size="small"
-                      />
-                    )} */}
                     <Button
                       type="text"
                       danger
@@ -361,7 +430,7 @@ export default function Update() {
                           title: item.name,
                         });
                       }}
-                      disabled={isUploading} // 업로드 중 비활성화
+                      disabled={isUploading}
                     >
                       폴더 보기
                     </Button>
@@ -433,7 +502,7 @@ export default function Update() {
                             onConfirm={() => {
                               deleteUpdateFile(item.fullPath);
                             }}
-                            disabled={isUploading} // 업로드 중 비활성화
+                            disabled={isUploading}
                           >
                             <Button
                               type="primary"
@@ -450,7 +519,7 @@ export default function Update() {
                             onConfirm={() => {
                               console.log("실행 합니다");
                             }}
-                            disabled={isUploading} // 업로드 중 비활성화
+                            disabled={isUploading}
                           >
                             <Button
                               type="primary"
