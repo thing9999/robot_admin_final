@@ -10,6 +10,8 @@ import {
   GlobalOutlined,
   FireOutlined,
   DeploymentUnitOutlined,
+  BranchesOutlined,
+  SendOutlined,
 } from "@ant-design/icons";
 import { Outlet, Link } from "react-router";
 import styled from "styled-components";
@@ -38,12 +40,12 @@ const leftItems = [
   {
     key: "4",
     label: "ROUTES",
-    icon: <FireOutlined />,
+    icon: <BranchesOutlined />,
   },
   {
     key: "5",
     label: "NAVIGATION",
-    icon: <DeploymentUnitOutlined />,
+    icon: <SendOutlined />,
   },
   {
     key: "6",
