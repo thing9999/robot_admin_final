@@ -35,7 +35,16 @@ const leftItems = [
     label: <Link to="/maps">MAPS</Link>,
     icon: <GlobalOutlined />,
   },
-
+  {
+    key: "4",
+    label: "ROUTES",
+    icon: <FireOutlined />,
+  },
+  {
+    key: "5",
+    label: "NAVIGATION",
+    icon: <DeploymentUnitOutlined />,
+  },
   {
     key: "6",
     label: <Link to="/diagnosis">DIAGNOSIS</Link>,
