@@ -44,6 +44,7 @@ export const Configuration = () => {
           width: "100px",
           height: "60px",
           fontWeight: "bold",
+          boxShadow: "none",
         }}
         onClick={handleAutoTestClick}
       />

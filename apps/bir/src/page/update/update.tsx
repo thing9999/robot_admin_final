@@ -20,6 +20,7 @@ import {
   UploadOutlined,
   SoundOutlined,
   ExclamationCircleOutlined,
+  QuestionCircleFilled,
 } from "@ant-design/icons";
 import Resumable from "resumablejs";
 import { readFolder, deleteFile } from "../../api/api";
@@ -115,6 +116,7 @@ export default function Update() {
         folderPath: item.path,
         extension: item.extension,
       },
+      //@ts-ignore
       generateUniqueIdentifier: (file: any) => {
         return `${file.name}-${Date.now()}`;
       },
@@ -259,7 +261,14 @@ export default function Update() {
     <>
       {contextHolder}
       <Modal
-        title="파일 덮어쓰기 확인"
+        title={
+          <span>
+            <QuestionCircleFilled
+              style={{ color: "#ff0000", marginRight: "8px" }}
+            />
+            파일 덮어쓰기 확인
+          </span>
+        }
         visible={isOverwriteModalVisible}
         onOk={handleOverwriteConfirm}
         onCancel={handleOverwriteCancel}

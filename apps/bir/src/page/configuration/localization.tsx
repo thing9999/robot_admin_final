@@ -25,7 +25,7 @@ import { MdHelp } from "react-icons/md";
 
 const layout = {
   labelCol: { span: 5 },
-  wrapperCol: { span: 20 },
+  wrapperCol: { span: 24 },
 };
 
 const onFinish = (values: any) => {
