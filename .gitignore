@@ -1,3 +1,6 @@
 node_modules
 .history
 .gitignore
+apps/bir/.env.dev
+apps/bridge/whttp/chunk-upload/*
+apps/background/dist/*
