@@ -52,12 +52,17 @@ const vhToPx = (vh: string): number => {
 };
 
 export default function Robot({ activeTabName }: { activeTabName: string }) {
-  const robotInfo = useSelector(
-    (state: RootState) => state.robotInfo.robotData
-  );
-  const focusInfo = useSelector(
-    (state: RootState) => state.moduleInfo.moduleData
-  );
+  const robotInfo = useSelector((state: RootState) => state);
+
+  if (
+    robotInfo === undefined ||
+    robotInfo === null ||
+    Object.keys(robotInfo).length === 0
+  )
+    return;
+
+  console.log("robotData @@@@@@@@@@ ", robotInfo);
+  const focusInfo = useSelector((state: RootState) => state.moduleInfo);
 
   // console.log("RobotInfo :::: ", robotInfo);
 
@@ -77,7 +82,7 @@ export default function Robot({ activeTabName }: { activeTabName: string }) {
   const [robotType, setRobotType] = useState<string>("");
 
   // 원 상태 관리 (크기 및 색상)
-  const [circleStates, setCircleStates] = useState({
+  const [circleStates, setCircleStates] = useState<any>({
     circle1: { scale: ORIGIN_SHAPE_SCALE, fill: DEFAULT_CIRCLE_COLOR },
     circle2: { scale: ORIGIN_SHAPE_SCALE, fill: DEFAULT_CIRCLE_COLOR },
     circle3: { scale: ORIGIN_SHAPE_SCALE, fill: DEFAULT_CIRCLE_COLOR },
@@ -94,10 +99,9 @@ export default function Robot({ activeTabName }: { activeTabName: string }) {
     let cenRectY = 0;
 
     // 메인 geometry 정보
-    const geometryInfo =
-      robotInfo.robot.base[`geometry${robotInfo.robot.base.geometry_id + 1}`];
+    const geometryInfo: any = robotInfo.base?.geometry1 || {};
 
-    // console.log("geometryInfo :::: ", geometryInfo);
+    console.log("geometryInfo :::: >>> ", geometryInfo);
 
     if (
       focusInfo.tab === "sensors" ||
@@ -193,7 +197,7 @@ export default function Robot({ activeTabName }: { activeTabName: string }) {
     // 이전에 선택된 원이 있다면 원래 상태로 되돌리기
     if (selectedCircle !== null && selectedCircle !== circleIndex) {
       const prevCircleKey = `circle${selectedCircle + 1}`;
-      setCircleStates((prev) => ({
+      setCircleStates((prev: any) => ({
         ...prev,
         [prevCircleKey]: {
           scale: ORIGIN_SHAPE_SCALE,
@@ -203,7 +207,7 @@ export default function Robot({ activeTabName }: { activeTabName: string }) {
     }
 
     // 현재 선택된 원의 크기를 확대하고 색상 변경
-    setCircleStates((prev) => ({
+    setCircleStates((prev: any) => ({
       ...prev,
       [circleKey]: {
         scale: CLICKED_SHAPE_SCALE, // 1.4배 확대
@@ -213,7 +217,7 @@ export default function Robot({ activeTabName }: { activeTabName: string }) {
 
     // 0.3초 후에 크기만 원래로 되돌리고 색상은 유지
     setTimeout(() => {
-      setCircleStates((prev) => ({
+      setCircleStates((prev: any) => ({
         ...prev,
         [circleKey]: {
           scale: ORIGIN_SHAPE_SCALE, // 원래 크기(1)로 복귀

@@ -61,13 +61,13 @@ wss.on("connection", (ws) => {
 //   }
 // });
 
-subscriber.subscribe("estop_switch_status", (err) => {
-  if (err) {
-    console.error("구독 오류:", err);
-  } else {
-    console.log("Valkey: scan 채널 구독 시작");
-  }
-});
+// subscriber.subscribe("estop_switch_status", (err) => {
+//   if (err) {
+//     console.error("구독 오류:", err);
+//   } else {
+//     console.log("Valkey: estop_switch_status 채널 구독 시작");
+//   }
+// });
 
 // Valkey 메시지 수신 시 클라이언트에 브로드캐스트
 subscriber.on("message", (channel, message) => {

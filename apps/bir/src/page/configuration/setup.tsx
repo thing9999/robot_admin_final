@@ -117,7 +117,7 @@ export default function Setup() {
         }}
       >
         <Space direction="vertical" size="middle" style={{ display: "flex" }}>
-          <Space>
+          {/* <Space>
             <Popconfirm title="적용 하시겠습니까?" okText="Yes" cancelText="No">
               <Button
                 icon={<CheckOutlined />}
@@ -135,7 +135,7 @@ export default function Setup() {
             >
               Download Draft
             </Button>
-          </Space>
+          </Space> */}
           <Space
             style={{
               width: "100%",

@@ -28,20 +28,6 @@ const layout = {
   wrapperCol: { span: 24 },
 };
 
-const onFinish = (values: any) => {
-  console.log(values);
-};
-
-const HorizonDiv = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  justify-content: space-between;
-`;
-
-let index = 0;
-
 export default function Localization() {
   const [messageApi, contextHolder] = message.useMessage();
   const [form] = Form.useForm();

@@ -142,3 +142,69 @@ export const deleteFile = async (filePath: string) => {
     throw error;
   }
 };
+
+/**
+ * yaml 파일 읽기
+ * @param filePath
+ * @returns
+ */
+export const readConfig = async (filePath: string, fileName: string) => {
+  try {
+    const response = await axiosInstance.get("/readConfig", {
+      params: { filePath, fileName },
+    });
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching user:", error);
+    throw error;
+  }
+};
+
+/**
+ * yaml 파일 쓰기(생성)
+ * @param filePath
+ * @param fileName
+ * @param data
+ * @returns
+ */
+export const writeConfig = async (
+  filePath: string,
+  fileName: string,
+  jsonData: Object
+) => {
+  try {
+    const response = await axiosInstance.post("/writeConfig", {
+      filePath,
+      fileName,
+      jsonData,
+    });
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching user:", error);
+    throw error;
+  }
+};
+
+export const fileDownload = async (filePath: string, fileName: string) => {
+  try {
+    const response = await axiosInstance.get("/fileDownload", {
+      params: {
+        filePath,
+        fileName,
+      },
+      responseType: "blob", // 파일 다운로드를 위해 blob 타입으로 설정
+    });
+    // Blob을 사용하여 파일 다운로드
+    const url = window.URL.createObjectURL(new Blob([response.data]));
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", fileName);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url);
+  } catch (error) {
+    console.error("Error fetching user:", error);
+    throw error;
+  }
+};

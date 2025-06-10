@@ -49,4 +49,19 @@ const formatDate = (isoDateString: any) => {
   return `${year}/${month}/${day} ${hours}:${minutes}:${seconds}`;
 };
 
-export { to2Fix, extractTime, timeStamp, bytesToTrans, formatDate };
+// 배열을 객체로 변환하는 함수
+const convertToObject = (data: any) => {
+  return data.reduce((obj: any, item: any) => {
+    obj[item.key] = item.value;
+    return obj;
+  }, {});
+};
+
+export {
+  to2Fix,
+  extractTime,
+  timeStamp,
+  bytesToTrans,
+  formatDate,
+  convertToObject,
+};

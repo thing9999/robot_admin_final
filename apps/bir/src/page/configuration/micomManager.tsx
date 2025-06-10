@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useLayoutEffect } from "react";
 import {
   Space,
   message,
@@ -16,9 +16,15 @@ import {
   DownOutlined,
   InfoCircleTwoTone,
   CloseOutlined,
+  CheckOutlined,
+  CloudDownloadOutlined,
 } from "@ant-design/icons";
 
 import { MdHelp } from "react-icons/md";
+
+import { readConfig, writeConfig, fileDownload } from "../../api/api";
+
+import { convertToObject } from "../../utils/common";
 
 const layout = {
   labelCol: { span: 5 },
@@ -27,11 +33,53 @@ const layout = {
 
 export default function MicomManager() {
   const [messageApi, contextHolder] = message.useMessage();
-  const [form] = Form.useForm();
+  const [form_micom] = Form.useForm();
+  const [mycomManagerItems, setMycomManagerItems] = useState<any[]>([]); // 상태로 관리
+  // 각 카드의 열림/닫힘 상태를 관리하는 상태 추가
+  const [collapsedModule, setCollapsedModule] = useState<{
+    [key: string]: boolean;
+  }>({});
+
+  const YAML_NAME = "robot.yaml";
+
+  // yaml 저장
+  const saveConfig = async (jsonData: Object) => {
+    try {
+      const data = { "/**": { ros__parameters: jsonData } };
+
+      const response = await writeConfig(
+        import.meta.env.VITE_DEVICE_CONFIG_PATH,
+        YAML_NAME,
+        data
+      );
+
+      if (response.success) {
+        messageApi.success(response.message);
+      } else {
+        messageApi.warning(response.message);
+      }
+    } catch (error) {
+      console.error("Error fetching logs:", error);
+      alert(error);
+    }
+  };
+
+  // yaml 다운로드
+  const downloadConfig = async () => {
+    try {
+      const response = await fileDownload(
+        import.meta.env.VITE_DEVICE_CONFIG_PATH,
+        YAML_NAME
+      );
+    } catch (error) {
+      console.error("Error fetching logs:", error);
+      alert(error);
+    }
+  };
 
   // 폼 제출 시 데이터 처리
-  const onFinish = (values: any) => {
-    console.log("Submitted Key-Value Pairs:", values.keyValuePairs);
+  const onFinish = (items: any) => {
+    saveConfig(convertToObject(items.mycomManagerItems));
   };
 
   // 행 이동 함수
@@ -46,32 +94,27 @@ export default function MicomManager() {
     }
   };
 
-  // 각 카드의 열림/닫힘 상태를 관리하는 상태 추가
-  const [collapsedModule, setCollapsedModule] = useState<{
-    [key: string]: boolean;
-  }>({});
+  // const onFormChange = () => {
+  //   console.log("micomManager.onFormChange 실행");
+  //   // const odomInfo = {};
+  //   // dispatch(savedOdomStatus(odomInfo));
 
-  const onFormChange = () => {
-    console.log("micomManager.onFormChange 실행");
-    // const odomInfo = {};
-    // dispatch(savedOdomStatus(odomInfo));
+  //   // const focusInfo = {
+  //   //   tab: "odometry",
+  //   //   module: "wheel",
+  //   //   index: 0,
+  //   // };
+  //   // dispatch(savedModuleStatus(focusInfo));
+  //   // const robotInfo = JSON.parse(JSON.stringify(robotData));
+  //   // const robotForm = form.getFieldsValue();
+  //   // robotInfo.sensors.wheels = robotForm.wheelItems;
+  //   // dispatch(savedModuleStatus(robotInfo));
+  // };
 
-    // const focusInfo = {
-    //   tab: "odometry",
-    //   module: "wheel",
-    //   index: 0,
-    // };
-    // dispatch(savedModuleStatus(focusInfo));
-    // const robotInfo = JSON.parse(JSON.stringify(robotData));
-    // const robotForm = form.getFieldsValue();
-    // robotInfo.sensors.wheels = robotForm.wheelItems;
-    // dispatch(savedModuleStatus(robotInfo));
-  };
-
-  useEffect(() => {
-    // 최초 데이터를 store에 전달
-    onFormChange();
-  });
+  // useEffect(() => {
+  //   // 최초 데이터를 store에 전달
+  //   onFormChange();
+  // });
 
   // GEOMETRY 카드 토글 함수
   const toggleModuleCollapse = (fieldName: string) => {
@@ -81,59 +124,92 @@ export default function MicomManager() {
     }));
   };
 
-  // 초기값 세팅 (임시)
-  const mycomManagerItems = {
-    group1: [
-      { key: "MICOM_CAN_EXTENDED", value: 0 },
-      {
-        key: "MICOM_YAML_PATH",
-        value:
-          "/ws/micom_ws/install/amr_micom_manager/share/amr_micom_manager/config",
-      },
-      { key: "MICOM_THREAD_PERIOD_MS", value: 5 },
-      { key: "ROBOT_LOG_ONOFF_SEND", value: 0 },
-      { key: "ROBOT_LOG_ONOFF_SENSOR_INFO", value: 0 },
-      { key: "ROBOT_LOG_ONOFF_INFO", value: 1 },
-      { key: "ROBOT_TYPE", value: 257 }, // 10진수네
-      { key: "ROBOT_BETWEEN_WHEEL_DIST_M", value: 0.56421 },
-    ],
-    group2: [
-      { key: "ROBOT_BATTERY_MAX", value: 57.4 },
-      { key: "ROBOT_BATTERY_MIN", value: 42.0 },
-      { key: "ROBOT_BATTERY_LOW", value: 1.0 },
-      { key: "ROBOT_MAX_TVEL_MS", value: 10 },
-      { key: "ROBOT_MAX_RVEL_DS", value: 50.0 },
-      { key: "ROBOT_MAX_BACK_VEL_MS", value: 0.3 },
-      { key: "ROBOT_TACC_MSS", value: 1.0 },
-      { key: "ROBOT_TDEC_MSS", value: 1.0 },
-    ],
-    group3: [
-      { key: "ROBOT_PUB_DIV_TF_ODOM", value: 2 },
-      { key: "ROBOT_PUB_DIV_TF_ODOM_WHEEL", value: 2 },
-      { key: "ROBOT_PUB_DIV_TF_WHEELLEFT", value: 100 },
-      { key: "ROBOT_PUB_DIV_TF_WHEELRIGHT", value: 100 },
-      { key: "ROBOT_PUB_DIV_LIFT_STATUS", value: 1000 },
-      { key: "ROBOT_PUB_DIV_LIFT_SWITCH_STATUS", value: 1000 },
-      { key: "ROBOT_PUB_DIV_BUMPER_STATUS", value: 500 },
-      { key: "ROBOT_PUB_DIV_ROBOT_STATUS_NEW", value: 2000 },
-      { key: "ROBOT_PUB_DIV_GET_ACC_DEC", value: 10 },
-      { key: "ROBOT_PUB_DIV_BUMPER_REAR_IGNORE", value: 10 },
-    ],
+  const readConfigLn = async () => {
+    try {
+      const response = await readConfig(
+        import.meta.env.VITE_DEVICE_CONFIG_PATH,
+        YAML_NAME
+      );
+      if (response.success) {
+        const data = response.data["/**"].ros__parameters;
+        // 객체를 배열로 변환
+        const formattedData = Object.entries(data).map(([key, value]) => ({
+          key,
+          value: String(value), // Input은 문자열로 처리
+        }));
+        setMycomManagerItems(formattedData); // 상태 업데이트
+        form_micom.setFieldsValue({ mycomManagerItems: formattedData }); // 폼 초기값 설정
+        // console.log("mycomManagerItems:", formattedData);
+      } else {
+        messageApi.warning("robot.yaml 파일이 비어 있습니다");
+      }
+    } catch (error) {
+      console.error("Error fetching logs:", error);
+      alert(error);
+    }
   };
 
+  useLayoutEffect(() => {
+    readConfigLn();
+  }, []);
   return (
     <>
       {contextHolder}
-      <Space direction="vertical" size="middle" style={{ display: "flex" }}>
-        <div style={{ paddingLeft: "0px", color: "#ed2432" }}>
-          <InfoCircleTwoTone twoToneColor="#ed2432" /> MicomManager
-        </div>
-        <Form
-          form={form}
-          name="micom_form_complex"
-          onFinish={onFinish}
-          autoComplete="off"
-        >
+      <Form
+        form={form_micom}
+        name="micom_form_complex"
+        onFinish={onFinish}
+        autoComplete="off"
+      >
+        <Space direction="vertical" size="middle" style={{ display: "flex" }}>
+          <Space
+            direction="horizontal"
+            style={{
+              width: "100%",
+              display: "flex",
+              justifyContent: "space-between",
+            }}
+          >
+            <div style={{ paddingLeft: "0px", color: "#ed2432" }}>
+              <InfoCircleTwoTone twoToneColor="#ed2432" /> MicomManager
+            </div>
+            <div>
+              <Popconfirm
+                title="적용 하시겠습니까?"
+                okText="Yes"
+                cancelText="No"
+                onConfirm={() => form_micom.submit()} // Popconfirm 확인 시 폼 제출
+              >
+                <Button
+                  icon={<CheckOutlined />}
+                  type="primary"
+                  size="middle"
+                  style={{
+                    width: "110px",
+                    marginRight: "10px",
+                  }}
+                >
+                  APPLY
+                </Button>
+              </Popconfirm>
+              <Popconfirm
+                title="다운로드 하시겠습니까?"
+                okText="Yes"
+                cancelText="No"
+                onConfirm={() => downloadConfig()}
+              >
+                <Button
+                  icon={<CloudDownloadOutlined />}
+                  type="primary"
+                  size="middle"
+                  style={{ width: "110px" }}
+                >
+                  Download
+                </Button>
+              </Popconfirm>
+            </div>
+          </Space>
+
           {/* MycomManager 폼 그룹 제목 시작 */}
           <div
             style={{
@@ -159,7 +235,11 @@ export default function MicomManager() {
           {/* MycomManager 폼 리스트 시작 */}
           <div>
             {/* MycomManager 폼 리스트 group1 시작 */}
-            <Form.List name="group1" initialValue={mycomManagerItems.group1}>
+            <Form.List
+              name="mycomManagerItems"
+              initialValue={mycomManagerItems}
+            >
+              {/* <Form.List name="group1" initialValue={mycomManagerItems.group1}> */}
               {(fields, { add, remove, move }) => (
                 <div
                   style={{
@@ -172,27 +252,27 @@ export default function MicomManager() {
                   <Card
                     style={{ width: "100%" }}
                     size="small"
-                    title={
-                      <span
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "8px",
-                        }}
-                      >
-                        group1
-                        {collapsedModule["group1"] ? (
-                          <DownOutlined
-                            onClick={() => toggleModuleCollapse("group1")}
-                          />
-                        ) : (
-                          <UpOutlined
-                            onClick={() => toggleModuleCollapse("group1")}
-                          />
-                        )}
-                      </span>
-                    }
-                    key="1"
+                    // title={
+                    //   <span
+                    //     style={{
+                    //       display: "flex",
+                    //       alignItems: "center",
+                    //       gap: "8px",
+                    //     }}
+                    //   >
+                    //     group1
+                    //     {collapsedModule["group1"] ? (
+                    //       <DownOutlined
+                    //         onClick={() => toggleModuleCollapse("group1")}
+                    //       />
+                    //     ) : (
+                    //       <UpOutlined
+                    //         onClick={() => toggleModuleCollapse("group1")}
+                    //       />
+                    //     )}
+                    //   </span>
+                    // }
+                    // key="1"
                     // extra={
                     //   <Popconfirm
                     //     title="삭제 하시겠습니까?"
@@ -204,359 +284,96 @@ export default function MicomManager() {
                     //   </Popconfirm>
                     // }
                   >
-                    {!collapsedModule["group1"] && (
-                      <>
-                        {fields.map(({ key, name, ...restField }, index) => (
-                          <Space
-                            key={key}
-                            style={{
-                              display: "flex",
-                            }}
-                            align="baseline"
+                    {/* {!collapsedModule["group1"] && ( */}
+                    <>
+                      {fields.map(({ key, name, ...restField }, index) => (
+                        <Space
+                          key={key}
+                          style={{
+                            display: "flex",
+                          }}
+                          align="baseline"
+                        >
+                          <Form.Item
+                            {...restField}
+                            name={[name, "key"]}
+                            rules={[
+                              { required: true, message: "Key를 입력하세요" },
+                            ]}
                           >
-                            <Form.Item
-                              {...restField}
-                              name={[name, "key"]}
-                              rules={[
-                                { required: true, message: "Key를 입력하세요" },
-                              ]}
-                            >
-                              <Input
-                                placeholder="Key"
-                                style={{ width: "30vh" }}
-                              />
-                            </Form.Item>
-                            <Form.Item
-                              {...restField}
-                              name={[name, "value"]}
-                              rules={[
-                                {
-                                  required: true,
-                                  message: "Value를 입력하세요",
-                                },
-                              ]}
-                            >
-                              <Input
-                                placeholder="Value"
-                                style={{ width: "44vh" }}
-                              />
-                            </Form.Item>
-                            <Space>
-                              <UpOutlined
-                                onClick={() =>
-                                  moveItem(index, index - 1, fields, move)
-                                }
-                                style={{
-                                  color: index === 0 ? "#d9d9d9" : "blue",
-                                  cursor:
-                                    index === 0 ? "not-allowed" : "pointer",
-                                }}
-                              />
-                              <DownOutlined
-                                onClick={() =>
-                                  moveItem(index, index + 1, fields, move)
-                                }
-                                style={{
-                                  color:
-                                    index === fields.length - 1
-                                      ? "#d9d9d9"
-                                      : "blue",
-                                  cursor:
-                                    index === fields.length - 1
-                                      ? "not-allowed"
-                                      : "pointer",
-                                }}
-                              />
-                              <MinusCircleOutlined
-                                onClick={() => remove(name)}
-                                style={{ color: "red" }}
-                              />
-                            </Space>
+                            <Input
+                              placeholder="Key"
+                              style={{ width: "30vh" }}
+                            />
+                          </Form.Item>
+                          <Form.Item
+                            {...restField}
+                            name={[name, "value"]}
+                            rules={[
+                              {
+                                required: true,
+                                message: "Value를 입력하세요",
+                              },
+                            ]}
+                          >
+                            <Input
+                              placeholder="Value"
+                              style={{ width: "44vh" }}
+                            />
+                          </Form.Item>
+                          <Space>
+                            <UpOutlined
+                              onClick={() =>
+                                moveItem(index, index - 1, fields, move)
+                              }
+                              style={{
+                                color: index === 0 ? "#d9d9d9" : "blue",
+                                cursor: index === 0 ? "not-allowed" : "pointer",
+                              }}
+                            />
+                            <DownOutlined
+                              onClick={() =>
+                                moveItem(index, index + 1, fields, move)
+                              }
+                              style={{
+                                color:
+                                  index === fields.length - 1
+                                    ? "#d9d9d9"
+                                    : "blue",
+                                cursor:
+                                  index === fields.length - 1
+                                    ? "not-allowed"
+                                    : "pointer",
+                              }}
+                            />
+                            <MinusCircleOutlined
+                              onClick={() => remove(name)}
+                              style={{ color: "red" }}
+                            />
                           </Space>
-                        ))}
-                        <Form.Item>
-                          <Button
-                            type="dashed"
-                            onClick={() => add()}
-                            block
-                            icon={<PlusOutlined />}
-                          >
-                            파라미터 추가
-                          </Button>
-                        </Form.Item>
-                      </>
-                    )}
+                        </Space>
+                      ))}
+                      <Form.Item>
+                        <Button
+                          type="dashed"
+                          onClick={() => add()}
+                          block
+                          icon={<PlusOutlined />}
+                        >
+                          파라미터 추가
+                        </Button>
+                      </Form.Item>
+                    </>
+                    {/* )} */}
                   </Card>
                 </div>
               )}
             </Form.List>
             {/* MycomManager 폼 리스트 group1 종료 */}
-            {/* MycomManager 폼 리스트 group2 시작 */}
-            <Form.List name="group2" initialValue={mycomManagerItems.group2}>
-              {(fields, { add, remove, move }) => (
-                <div
-                  style={{
-                    display: "flex",
-                    rowGap: 16,
-                    flexDirection: "column",
-                    paddingBottom: "10px",
-                  }}
-                >
-                  <Card
-                    style={{ width: "100%" }}
-                    size="small"
-                    title={
-                      <span
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "8px",
-                        }}
-                      >
-                        group2
-                        {collapsedModule["group2"] ? (
-                          <DownOutlined
-                            onClick={() => toggleModuleCollapse("group2")}
-                          />
-                        ) : (
-                          <UpOutlined
-                            onClick={() => toggleModuleCollapse("group2")}
-                          />
-                        )}
-                      </span>
-                    }
-                    key="1"
-                    // extra={
-                    //   <Popconfirm
-                    //     title="삭제 하시겠습니까?"
-                    //     okText="네"
-                    //     cancelText="아니요"
-                    //     onConfirm={() => remove(field.name)}
-                    //   >
-                    //     <CloseOutlined />
-                    //   </Popconfirm>
-                    // }
-                  >
-                    {!collapsedModule["group2"] && (
-                      <>
-                        {fields.map(({ key, name, ...restField }, index) => (
-                          <Space
-                            key={key}
-                            style={{ display: "flex", marginBottom: 8 }}
-                            align="baseline"
-                          >
-                            <Form.Item
-                              {...restField}
-                              name={[name, "key"]}
-                              rules={[
-                                { required: true, message: "Key를 입력하세요" },
-                              ]}
-                            >
-                              <Input
-                                placeholder="Key"
-                                style={{ width: "30vh" }}
-                              />
-                            </Form.Item>
-                            <Form.Item
-                              {...restField}
-                              name={[name, "value"]}
-                              rules={[
-                                {
-                                  required: true,
-                                  message: "Value를 입력하세요",
-                                },
-                              ]}
-                            >
-                              <Input
-                                placeholder="Value"
-                                style={{ width: "44vh" }}
-                              />
-                            </Form.Item>
-                            <Space>
-                              <UpOutlined
-                                onClick={() =>
-                                  moveItem(index, index - 1, fields, move)
-                                }
-                                style={{
-                                  color: index === 0 ? "#d9d9d9" : "blue",
-                                  cursor:
-                                    index === 0 ? "not-allowed" : "pointer",
-                                }}
-                              />
-                              <DownOutlined
-                                onClick={() =>
-                                  moveItem(index, index + 1, fields, move)
-                                }
-                                style={{
-                                  color:
-                                    index === fields.length - 1
-                                      ? "#d9d9d9"
-                                      : "blue",
-                                  cursor:
-                                    index === fields.length - 1
-                                      ? "not-allowed"
-                                      : "pointer",
-                                }}
-                              />
-                              <MinusCircleOutlined
-                                onClick={() => remove(name)}
-                                style={{ color: "red" }}
-                              />
-                            </Space>
-                          </Space>
-                        ))}
-                        <Form.Item>
-                          <Button
-                            type="dashed"
-                            onClick={() => add()}
-                            block
-                            icon={<PlusOutlined />}
-                          >
-                            파라미터 추가
-                          </Button>
-                        </Form.Item>
-                      </>
-                    )}
-                  </Card>
-                </div>
-              )}
-            </Form.List>
-            {/* MycomManager 폼 리스트 group2 종료 */}
-            {/* MycomManager 폼 리스트 group3 시작 */}
-            <Form.List name="group3" initialValue={mycomManagerItems.group3}>
-              {(fields, { add, remove, move }) => (
-                <div
-                  style={{
-                    display: "flex",
-                    rowGap: 16,
-                    flexDirection: "column",
-                    paddingBottom: "10px",
-                  }}
-                >
-                  <Card
-                    style={{ width: "100%" }}
-                    size="small"
-                    title={
-                      <span
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "8px",
-                        }}
-                      >
-                        group3
-                        {collapsedModule["group3"] ? (
-                          <DownOutlined
-                            onClick={() => toggleModuleCollapse("group3")}
-                          />
-                        ) : (
-                          <UpOutlined
-                            onClick={() => toggleModuleCollapse("group3")}
-                          />
-                        )}
-                      </span>
-                    }
-                    key="1"
-                    // extra={
-                    //   <Popconfirm
-                    //     title="삭제 하시겠습니까?"
-                    //     okText="네"
-                    //     cancelText="아니요"
-                    //     onConfirm={() => remove(field.name)}
-                    //   >
-                    //     <CloseOutlined />
-                    //   </Popconfirm>
-                    // }
-                  >
-                    {!collapsedModule["group3"] && (
-                      <>
-                        {fields.map(({ key, name, ...restField }, index) => (
-                          <Space
-                            key={key}
-                            style={{ display: "flex", marginBottom: 8 }}
-                            align="baseline"
-                          >
-                            <Form.Item
-                              {...restField}
-                              name={[name, "key"]}
-                              rules={[
-                                { required: true, message: "Key를 입력하세요" },
-                              ]}
-                            >
-                              <Input
-                                placeholder="Key"
-                                style={{ width: "30vh" }}
-                              />
-                            </Form.Item>
-                            <Form.Item
-                              {...restField}
-                              name={[name, "value"]}
-                              rules={[
-                                {
-                                  required: true,
-                                  message: "Value를 입력하세요",
-                                },
-                              ]}
-                            >
-                              <Input
-                                placeholder="Value"
-                                style={{ width: "44vh" }}
-                              />
-                            </Form.Item>
-                            <Space>
-                              <UpOutlined
-                                onClick={() =>
-                                  moveItem(index, index - 1, fields, move)
-                                }
-                                style={{
-                                  color: index === 0 ? "#d9d9d9" : "blue",
-                                  cursor:
-                                    index === 0 ? "not-allowed" : "pointer",
-                                }}
-                              />
-                              <DownOutlined
-                                onClick={() =>
-                                  moveItem(index, index + 1, fields, move)
-                                }
-                                style={{
-                                  color:
-                                    index === fields.length - 1
-                                      ? "#d9d9d9"
-                                      : "blue",
-                                  cursor:
-                                    index === fields.length - 1
-                                      ? "not-allowed"
-                                      : "pointer",
-                                }}
-                              />
-                              <MinusCircleOutlined
-                                onClick={() => remove(name)}
-                                style={{ color: "red" }}
-                              />
-                            </Space>
-                          </Space>
-                        ))}
-                        <Form.Item>
-                          <Button
-                            type="dashed"
-                            onClick={() => add()}
-                            block
-                            icon={<PlusOutlined />}
-                          >
-                            파라미터 추가
-                          </Button>
-                        </Form.Item>
-                      </>
-                    )}
-                  </Card>
-                </div>
-              )}
-            </Form.List>
-            {/* MycomManager 폼 리스트 group3 종료 */}
           </div>
           {/* MycomManager 폼 리스트 종료 */}
-        </Form>
-      </Space>
+        </Space>
+      </Form>
     </>
   );
 }

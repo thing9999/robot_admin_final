@@ -489,7 +489,7 @@ export default function Odometry() {
                   </HorizonDiv>
                 </Form.Item>
 
-                <Form.Item label="Wheel Diameter" name="wheelDiameter">
+                <Form.Item label="Wheel Radius" name="Wheel Radius">
                   <HorizonDiv>
                     <InputNumber
                       step={1}
@@ -502,6 +502,37 @@ export default function Odometry() {
                       // }
                     />
                     <Tooltip title="로봇 바퀴의 지름 설정">
+                      <MdHelp
+                        style={{
+                          fontSize: "20px",
+                          color: "#000",
+                          verticalAlign: "middle",
+                          paddingBottom: "2px",
+                        }}
+                      />
+                    </Tooltip>
+                    <Button size="small" style={{ marginLeft: "auto" }}>
+                      초기화
+                    </Button>
+                  </HorizonDiv>
+                </Form.Item>
+
+                <Form.Item
+                  label="Wheel Between Distance"
+                  name="Wheel Between Distance"
+                >
+                  <HorizonDiv>
+                    <InputNumber
+                      step={1}
+                      defaultValue={`200`}
+                      // onChange={(value) =>
+                      //   handleInputNumberChange(
+                      //     ["wheelItems", field.name, "poseYaw"],
+                      //     value
+                      //   )
+                      // }
+                    />
+                    <Tooltip title="로봇 바퀴 사이 거리">
                       <MdHelp
                         style={{
                           fontSize: "20px",

@@ -276,7 +276,7 @@ export default function Update() {
         cancelText="취소"
         centered
       >
-        <p>이미 존재하는 파일입니다. 덮어쓰시겠습니까?</p>
+        <p>이미 존재하는 파일명 입니다. 덮어 쓰시겠습니까?</p>
         {pendingFile && <p>파일명: {pendingFile.name}</p>}
       </Modal>
       <div style={disableOverlayStyle} />

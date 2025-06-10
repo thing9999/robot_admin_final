@@ -6,11 +6,14 @@ const setKey = require("./router/set");
 const getKey = require("./router/get");
 const getMicomLogs = require("./router/get-micom-logs");
 const getNaviLogs = require("./router/get-navi-folder-logs");
-const download = require("./router/download");
+const zipDownload = require("./router/zip-download");
 const readFile = require("./router/read-file");
 const readFolder = require("./router/read-folder");
 const deleteFile = require("./router/delete-file");
 const chunkUpload = require("./router/chunk-upload");
+const readConfig = require("./router/read-config");
+const writeConfig = require("./router/write-config");
+const fileDownload = require("./router/file-download");
 const dotenv = require("dotenv");
 
 dotenv.config();
@@ -38,11 +41,14 @@ app.use("/set", setKey(redis));
 app.use("/get", getKey(redis));
 app.use("/getMicomLogs", getMicomLogs());
 app.use("/getNaviLogs", getNaviLogs());
-app.use("/zipDownload", download());
+app.use("/zipDownload", zipDownload());
 app.use("/readFile", readFile());
 app.use("/readFolder", readFolder());
 app.use("/deleteFile", deleteFile());
 app.use("/chunkUpload", chunkUpload());
+app.use("/readConfig", readConfig());
+app.use("/writeConfig", writeConfig());
+app.use("/fileDownload", fileDownload());
 
 // 서버 시작
 app.listen(port, () => {
