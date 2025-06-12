@@ -722,7 +722,7 @@ export default function Vehicle() {
                                     >
                                       <HorizonDiv>
                                         <InputNumber
-                                          step={0.1}
+                                          step={0.01}
                                           defaultValue={
                                             to2Fix(
                                               geometryList[index]?.centerX
@@ -761,7 +761,7 @@ export default function Vehicle() {
                                     >
                                       <HorizonDiv>
                                         <InputNumber
-                                          step={0.1}
+                                          step={0.01}
                                           defaultValue={
                                             to2Fix(
                                               geometryList[index]?.centerY
@@ -801,7 +801,7 @@ export default function Vehicle() {
                                       >
                                         <HorizonDiv>
                                           <InputNumber
-                                            step={0.1}
+                                            step={0.01}
                                             defaultValue={
                                               to2Fix(
                                                 geometryList[index]?.radius
@@ -843,7 +843,7 @@ export default function Vehicle() {
                                         >
                                           <HorizonDiv>
                                             <InputNumber
-                                              step={0.1}
+                                              step={0.01}
                                               defaultValue={
                                                 to2Fix(
                                                   geometryList[index]?.length
@@ -882,7 +882,7 @@ export default function Vehicle() {
                                         >
                                           <HorizonDiv>
                                             <InputNumber
-                                              step={0.1}
+                                              step={0.01}
                                               defaultValue={
                                                 to2Fix(
                                                   geometryList[index]?.width

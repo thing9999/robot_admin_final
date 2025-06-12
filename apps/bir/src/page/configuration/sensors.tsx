@@ -116,6 +116,9 @@ export default function Sensors() {
   // 원본 default_device 값
   const [defaultDevice, setDefaultDevice] = useState<any>({});
 
+  // focus 데이터
+  const [currentFocus, setCurrentFocus] = useState<any>({});
+
   // 폼 데이터
   const [lidarList, setLidarList] = useState<any[]>([]);
   const [cameraList, setCameraList] = useState<any[]>([]);
@@ -220,6 +223,10 @@ export default function Sensors() {
     value: number | null
   ) => {
     console.log("handleInputNumberChange :::::::::::: 실행");
+    console.log("module :::::: ", module); // module 값 확인
+    console.log("index :::::: ", index);
+    console.log("fieldName :::::: ", fieldName);
+    console.log("value :::::: ", value);
     if (module === "lidar") {
       form_sensor.setFieldsValue({
         lidarItems: {
@@ -242,11 +249,9 @@ export default function Sensors() {
 
   // 해당 모듈 영역에 포커스가 가면
   const sensorModuleFocus = (tab: string, module: string, index: number) => {
-    const focusInfo = {
-      tab,
-      module,
-      index,
-    };
+    const focusInfo = { tab, module, index };
+    console.log("sensorModuleFocus :::::::::::: ", focusInfo); // 디버깅
+    setCurrentFocus(focusInfo);
     dispatch(savedModuleStatus(focusInfo));
   };
 
@@ -350,11 +355,15 @@ export default function Sensors() {
         // setCollapsedCamera(initialCollapsedCamera);
 
         // 초기 포커스 설정
-        // if (lidarsArray.length > 0) {
-        //   dispatch(savedModuleStatus({ tab: "sensors", module: "lidar", index: 0 }));
-        // } else if (camerasArray.length > 0) {
-        //   dispatch(savedModuleStatus({ tab: "sensors", module: "camera", index: 0 }));
-        // }
+        if (lidarsArray.length > 0) {
+          dispatch(
+            savedModuleStatus({ tab: "sensors", module: "lidar", index: 0 })
+          );
+        } else if (camerasArray.length > 0) {
+          dispatch(
+            savedModuleStatus({ tab: "sensors", module: "camera", index: 0 })
+          );
+        }
 
         // TODO: 기존값 세팅
       } else {
@@ -381,18 +390,25 @@ export default function Sensors() {
   useEffect(() => {
     dispatch(savedRobotStatus(defaultDevice));
 
-    if (lidarList.length > 0) {
+    // currentFocus.module을 기준으로 디스패치
+    if (currentFocus.module === "lidar" && lidarList.length > 0) {
       dispatch(
-        savedModuleStatus({ tab: "sensors", module: "lidar", index: 0 })
+        savedModuleStatus({
+          tab: "sensors",
+          module: "lidar",
+          index: currentFocus.index || 0,
+        })
       );
-    } else {
-      if (cameraList.length > 0) {
-        dispatch(
-          savedModuleStatus({ tab: "sensors", module: "camera", index: 0 })
-        );
-      }
+    } else if (currentFocus.module === "camera" && cameraList.length > 0) {
+      dispatch(
+        savedModuleStatus({
+          tab: "sensors",
+          module: "camera",
+          index: currentFocus.index || 0,
+        })
+      );
     }
-  }, [lidarList, cameraList, defaultDevice, dispatch]);
+  }, [defaultDevice, dispatch, currentFocus, lidarList, cameraList]);
 
   return (
     <>
