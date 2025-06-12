@@ -34,7 +34,7 @@ module.exports = () => {
       console.error("Error reading File:", error);
       res.json({
         success: false,
-        message: error.message,
+        message: "파일을 찾을 수 없습니다.\n신규 생성하여 주십시요",
       });
     }
   });

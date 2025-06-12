@@ -35,6 +35,7 @@ import { to2Fix } from "../../utils/common";
 import { savedRobotStatus } from "../../reducer/configReducer";
 import { savedModuleStatus } from "../../reducer/moduleReducer";
 import { readConfig, writeConfig, fileDownload } from "../../api/api";
+import { LIDAR_TYPE_LIST } from "../../constants/configuration";
 
 const layout = {
   labelCol: { span: 5 },
@@ -49,7 +50,47 @@ const HorizonDiv = styled.div`
   justify-content: space-between;
 `;
 
-let index = 0;
+// sensors 생성 함수
+const createSensors = (items: any) => {
+  const sensors: any = {};
+
+  // lidarItems 처리
+  items.lidarItems?.forEach((lidar: any, index: any) => {
+    sensors[`lidar${index + 1}`] = {
+      type: lidar.type,
+      topic_name: lidar.topic_name,
+      frame_id: lidar.frame_id,
+      ip_address: lidar.ip_address,
+      pose: {
+        x: lidar.poseX,
+        y: lidar.poseY,
+        z: lidar.poseZ,
+        yaw: lidar.poseYaw,
+        pitch: lidar.posePitch,
+        roll: lidar.poseRoll,
+      },
+    };
+  });
+
+  // cameraItems 처리
+  items.cameraItems?.forEach((camera: any, index: any) => {
+    sensors[`camera${index + 1}`] = {
+      camera_name: camera.camera_name,
+      frame_id: camera.frame_id,
+      serial_no: camera.serial_no,
+      pose: {
+        x: camera.poseX,
+        y: camera.poseY,
+        z: camera.poseZ,
+        yaw: camera.poseYaw,
+        pitch: camera.posePitch,
+        roll: camera.poseRoll,
+      },
+    };
+  });
+
+  return sensors;
+};
 
 export default function Sensors() {
   const dispatch = useDispatch();
@@ -75,8 +116,12 @@ export default function Sensors() {
   // 원본 default_device 값
   const [defaultDevice, setDefaultDevice] = useState<any>({});
 
+  // 폼 데이터
+  const [lidarList, setLidarList] = useState<any[]>([]);
+  const [cameraList, setCameraList] = useState<any[]>([]);
+
   // Lidar Type Select List
-  const items = ["nanoScan3", "tim771s"];
+  // const items = ["nanoScan3", "tim771s"];
 
   // yaml 파일명
   const YAML_NAME = "default_device.yaml";
@@ -108,68 +153,34 @@ export default function Sensors() {
     },
   };
 
-  // 폼 데이터
-  const [lidarList, setLidarList] = useState<any[]>([]);
-  const [cameraList, setCameraList] = useState<any[]>([]);
-
-  const onFormChange = (updatedDefaultDevice = defaultDevice) => {
+  const onFormChange = () => {
     console.log("onFormChange :::::: 실행");
-    console.log("default_device :::::::::::: ", updatedDefaultDevice);
-    // const robotInfo = JSON.parse(JSON.stringify(robotData));
-    // const robotForm = form_sensor.getFieldsValue();
-    // robotInfo.sensors.cameras = robotForm.cameraItems;
-    // robotInfo.sensors.lidars = robotForm.lidarItems;
+    const robotForm = form_sensor.getFieldsValue();
+    const sensors = createSensors(robotForm);
 
-    dispatch(savedRobotStatus(updatedDefaultDevice));
+    // 상태 업데이트
+    setDefaultDevice((prev: any) => {
+      // 이전 sensors와 비교 (선택적)
+      if (JSON.stringify(prev.sensors) === JSON.stringify(sensors)) {
+        return prev;
+      }
+      return { ...prev, sensors };
+    });
   };
 
   const onFinish = (items: any) => {
-    const wDefaultDevice: any = { ...defaultDevice };
-    const sensors: any = {};
+    const sensors = createSensors(items);
 
-    // lidarItems 처리
-    items.lidarItems.forEach((lidar: any, index: number) => {
-      sensors[`lidar${index + 1}`] = {
-        type: lidar.type,
-        topic_name: lidar.topic_name,
-        frame_id: lidar.frame_id,
-        ip_address: lidar.ip_address,
-        pose: {
-          x: lidar.poseX,
-          y: lidar.poseY,
-          z: lidar.poseZ,
-          yaw: lidar.poseYaw,
-          pitch: lidar.posePitch,
-          roll: lidar.poseRoll,
-        },
-      };
+    // 상태 업데이트 및 saveConfig 호출
+    setDefaultDevice((prev: any) => {
+      const updatedDevice = { ...prev, sensors };
+      saveConfig(updatedDevice);
+      return updatedDevice;
     });
-
-    // cameraItems 처리
-    items.cameraItems.forEach((camera: any, index: number) => {
-      sensors[`camera${index + 1}`] = {
-        camera_name: camera.camera_name,
-        frame_id: camera.frame_id,
-        serial_no: camera.serial_no,
-        pose: {
-          x: camera.poseX,
-          y: camera.poseY,
-          z: camera.poseZ,
-          yaw: camera.poseYaw,
-          pitch: camera.posePitch,
-          roll: camera.poseRoll,
-        },
-      };
-    });
-
-    wDefaultDevice.sensors = sensors;
-
-    // 저장 프로세스 시작
-    saveConfig(wDefaultDevice);
   };
 
   // yaml 저장
-  const saveConfig = async (jsonData: Object) => {
+  const saveConfig = async (jsonData: any) => {
     try {
       const response = await writeConfig(
         import.meta.env.VITE_DEVICE_CONFIG_PATH,
@@ -208,7 +219,7 @@ export default function Sensors() {
     index: number,
     value: number | null
   ) => {
-    const fieldPath = ["lidarItems", index, fieldName]; // 예: ["lidarItems", 0, "poseX"]
+    console.log("handleInputNumberChange :::::::::::: 실행");
     if (module === "lidar") {
       form_sensor.setFieldsValue({
         lidarItems: {
@@ -236,15 +247,8 @@ export default function Sensors() {
       module,
       index,
     };
-    // robot status 데이터를 store에 전달
     dispatch(savedModuleStatus(focusInfo));
   };
-
-  // defaultDevice config 상태 변경 시 처리
-  // useEffect(() => {
-  //   console.log("defaultDevice 업데이트됨: ", defaultDevice);
-  //   // dispatch(savedRobotStatus(defaultDevice as any));
-  // }, [defaultDevice]);
 
   const readConfigLn = async () => {
     try {
@@ -254,8 +258,8 @@ export default function Sensors() {
       );
 
       if (response.success) {
-        const newDefaultDevice = { ...response.data };
-        setDefaultDevice(newDefaultDevice);
+        // const newDefaultDevice = { ...response.data };
+        setDefaultDevice(response.data);
         const sensors = response.data.sensors;
 
         // LiDAR와 Camera 데이터 추출
@@ -332,8 +336,6 @@ export default function Sensors() {
           }))
         );
 
-        return newDefaultDevice; // response.data 반환
-
         // 초기 접힘 상태 설정
         // const initialCollapsedLidar = lidarsArray.reduce((acc, _, index) => {
         //   acc[index] = index !== 0; // 첫 번째 LiDAR만 열림
@@ -364,9 +366,6 @@ export default function Sensors() {
         // 파일이 없을 경우(초기세팅)
         messageApi.warning(response.message);
       }
-
-      // TODO:
-      // setListData(response.fileList);
     } catch (error) {
       console.error("Error fetching logs:", error);
       alert(error);
@@ -375,33 +374,25 @@ export default function Sensors() {
     }
   };
 
-  // useEffect(() => {
-  //   console.log("여기 실행");
-  // }, [form_sensor]);
-
   useLayoutEffect(() => {
-    // api 호출
-    readConfigLn().then((newDefaultDevice: any) => {
-      console.log("newDefaultDevice :::::::::: ", newDefaultDevice);
-      // readConfigLn 완료 후 onFormChange 호출
-      if (newDefaultDevice) {
-        onFormChange(newDefaultDevice); // 최신 데이터를 전달
-      }
-    });
-
-    // 최초 focus 정보를 store에 전달
-    // if (lidarList.length > 0) {
-    //   dispatch(
-    //     savedModuleStatus({ tab: "sensors", module: "lidar", index: 0 })
-    //   );
-    // } else {
-    //   if (cameraList.length > 0) {
-    //     dispatch(
-    //       savedModuleStatus({ tab: "sensors", module: "camera", index: 0 })
-    //     );
-    //   }
-    // }
+    readConfigLn();
   }, []);
+
+  useEffect(() => {
+    dispatch(savedRobotStatus(defaultDevice));
+
+    if (lidarList.length > 0) {
+      dispatch(
+        savedModuleStatus({ tab: "sensors", module: "lidar", index: 0 })
+      );
+    } else {
+      if (cameraList.length > 0) {
+        dispatch(
+          savedModuleStatus({ tab: "sensors", module: "camera", index: 0 })
+        );
+      }
+    }
+  }, [lidarList, cameraList, defaultDevice, dispatch]);
 
   return (
     <>
@@ -595,7 +586,7 @@ export default function Sensors() {
                                   style={{ width: 300 }}
                                   placeholder="LiDAR Type"
                                   defaultValue={lidarList[index].type}
-                                  options={items.map((item) => ({
+                                  options={LIDAR_TYPE_LIST.map((item) => ({
                                     label: item,
                                     value: item,
                                   }))}
@@ -1005,14 +996,11 @@ export default function Sensors() {
                         camera_name: initSensors.camera.camera_name,
                         frame_id: initSensors.camera.frame_id,
                         serial_no: initSensors.camera.serial_no,
-                        pose: {
-                          x: initSensors.camera.poseX,
-                          y: initSensors.camera.poseY,
-                          z: initSensors.camera.poseZ,
-                          yaw: initSensors.camera.poseYaw,
-                          pitch: initSensors.camera.posePitch,
-                          roll: initSensors.camera.poseRoll,
-                        },
+                        poseX: initSensors.camera.poseX,
+                        poseY: initSensors.camera.poseY,
+                        poseYaw: initSensors.camera.poseYaw,
+                        posePitch: initSensors.camera.posePitch,
+                        poseRoll: initSensors.camera.poseRoll,
                       });
                       setCameraList((prev) => [
                         ...prev,

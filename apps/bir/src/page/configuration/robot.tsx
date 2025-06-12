@@ -2,8 +2,8 @@ import React, { useState, useEffect, useRef } from "react";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/index";
 import {
-  ROBOT_TYPE_CIRCULAR,
-  ROBOT_TYPE_RECTANGULAR,
+  GEOMETRY_TYPE_CIRCULAR,
+  GEOMETRY_TYPE_RECTANGULAR,
 } from "../../constants/configuration";
 import "./robot.css";
 
@@ -11,9 +11,6 @@ import "./robot.css";
 const DEFAULT_STAGE_WIDTH = "66vh";
 const DEFAULT_STAGE_HEIGHT = "80vh";
 const DEFAULT_STAGE_BACKGROUND = "#FFFFFF";
-const ROBOT_SIZE_WIDTH = 250; // 사각 로봇 가로 길이
-const ROBOT_SIZE_HEIGHT = 400; // 사각 로봇 세로 길이
-const ROBOT_SIZE_RADIUS = 240; // 원형 로봇 지름
 const CIRCLE_RADIUS = 15; // 모듈 원 지름
 const RECT_WIDTH = 15;
 const RECT_HEIGHT = 30;
@@ -21,7 +18,7 @@ const DEFAULT_CIRCLE_COLOR = "#607D8B";
 const SELECTED_CIRCLE_COLOR = "#FF0000";
 const ORIGIN_SHAPE_SCALE = 1;
 const CLICKED_SHAPE_SCALE = 1.4; // 클릭 시 확대 비율
-const DEFAULT_STAGE_RATIO = 150; // 로봇과 모듈 위치 계산 비율
+const DEFAULT_STAGE_RATIO = 300; // 로봇과 모듈 위치 계산 비율
 
 // 창 크기 커스텀 훅
 const useWindowSize = () => {
@@ -52,24 +49,16 @@ const vhToPx = (vh: string): number => {
 };
 
 export default function Robot({ activeTabName }: { activeTabName: string }) {
-  const robotInfo = useSelector((state: RootState) => state);
-
-  if (
-    robotInfo === undefined ||
-    robotInfo === null ||
-    Object.keys(robotInfo).length === 0
-  )
-    return;
-
-  console.log("robotData @@@@@@@@@@ ", robotInfo);
+  const robotInfo = useSelector((state: RootState) => state.robotInfo);
   const focusInfo = useSelector((state: RootState) => state.moduleInfo);
 
-  // console.log("RobotInfo :::: ", robotInfo);
+  console.log("robotInfo @@@@@@@@@@ ", robotInfo);
+  console.log("focusInfo @@@@@@@@@@ ", focusInfo);
 
   const windowSize = useWindowSize();
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // 로봇사이즈 계산
+  // 로봇 사이즈 계산
   const [robotWidth, setRobotWidth] = useState(0);
   const [robotHeight, setRobotHeigh] = useState(0);
   const [robotRadius, setRobotRadius] = useState(0);
@@ -91,6 +80,14 @@ export default function Robot({ activeTabName }: { activeTabName: string }) {
     circle6: { scale: ORIGIN_SHAPE_SCALE, fill: DEFAULT_CIRCLE_COLOR },
   });
 
+  const isValidData =
+    robotInfo !== undefined &&
+    focusInfo !== undefined &&
+    robotInfo !== null &&
+    focusInfo !== null &&
+    Object.keys(robotInfo).length > 0 &&
+    Object.keys(focusInfo).length > 0;
+
   // 로봇 모양 및 모듈 위치 계산
   const makeRobotShape = (w: number, h: number) => {
     let newRectX = 0;
@@ -99,16 +96,14 @@ export default function Robot({ activeTabName }: { activeTabName: string }) {
     let cenRectY = 0;
 
     // 메인 geometry 정보
-    const geometryInfo: any = robotInfo.base?.geometry1 || {};
-
-    console.log("geometryInfo :::: >>> ", geometryInfo);
+    const geometryInfo: any = robotInfo.robotData?.robot?.base?.geometry1 || {};
 
     if (
-      focusInfo.tab === "sensors" ||
-      focusInfo.tab === "odometry" ||
-      focusInfo.tab === "vehicle"
+      focusInfo.moduleData.tab === "sensors" ||
+      focusInfo.moduleData.tab === "odometry" ||
+      focusInfo.moduleData.tab === "vehicle"
     ) {
-      if (geometryInfo.type === ROBOT_TYPE_CIRCULAR) {
+      if (geometryInfo.type === GEOMETRY_TYPE_CIRCULAR) {
         /** 원형 */
         // 로봇 크기 세팅
         const calculatedRadius = geometryInfo.radius * DEFAULT_STAGE_RATIO;
@@ -120,8 +115,8 @@ export default function Robot({ activeTabName }: { activeTabName: string }) {
         // 로봇 중심좌표 추출
         cenRectX = newRectX + calculatedRadius / 2;
         cenRectY = newRectY + calculatedRadius / 2;
-        setRobotType(ROBOT_TYPE_CIRCULAR);
-      } else if (geometryInfo.type === ROBOT_TYPE_RECTANGULAR) {
+        setRobotType(GEOMETRY_TYPE_CIRCULAR);
+      } else if (geometryInfo.type === GEOMETRY_TYPE_RECTANGULAR) {
         /** 사각 */
         // 로봇 크기 세팅
         // 로봇 크기 세팅
@@ -137,55 +132,82 @@ export default function Robot({ activeTabName }: { activeTabName: string }) {
         // 로봇 중심좌표 추출
         cenRectX = newRectX + calculatedWidth / 2;
         cenRectY = newRectY + calculatedHeight / 2;
-        setRobotType(ROBOT_TYPE_RECTANGULAR);
+        setRobotType(GEOMETRY_TYPE_RECTANGULAR);
       }
 
-      // console.log("cenRectX ::: ", cenRectX);
-      // console.log("cenRectY ::: ", cenRectY);
+      const sensors = robotInfo.robotData?.sensors;
 
-      // console.log("activeTabName ;;;;;; ", activeTabName);
+      if (sensors && typeof sensors === "object") {
+        if (focusInfo.moduleData.module === "lidar") {
+          // LiDAR와 Camera 데이터 추출
+          const lidarsArray: any[] = Object.keys(sensors)
+            .filter((key) => key.startsWith("lidar"))
+            .map((key) => sensors[key]);
 
-      console.log("robotInfo?.sensors? ::::::::::: ", robotInfo?.sensors);
-
-      if (focusInfo.module === "lidar") {
-        setModuleInfoList(Object.values(robotInfo?.sensors?.lidars || {}));
-        console.log("lidar 실행 ::::: ", moduleInfoList);
-      } else if (focusInfo.module === "camera") {
-        setModuleInfoList(Object.values(robotInfo?.sensors?.cameras || {}));
-      } else if (activeTabName == "odometry") {
-        // console.log("activeTabName.wheels ::: ", robotInfo?.sensors);
-        setModuleInfoList(
-          Object.values(
-            robotInfo?.sensors?.wheels || [
-              {
-                type: "Differencial",
-                topic_name: "middle_right",
-                radius: 0.001,
-                frame_id: "middle_right",
-                ip_address: "192.168.0.102",
-                poseX: 0,
-                poseY: 0.56,
-                poseYaw: 0,
-              },
-              {
-                type: "Differencial",
-                topic_name: "middle_left",
-                radius: 0.001,
-                frame_id: "middle_left",
-                ip_address: "192.168.0.102",
-                poseX: 0,
-                poseY: -0.56,
-                poseYaw: 0,
-              },
-            ]
-          )
-        );
-        console.log("odometry 실행 ::::: ", moduleInfoList);
-      } else if (activeTabName === "vehicle") {
+          // Form 필드 구조에 맞게 변환
+          const formattedLidarItems = lidarsArray.map((lidar) => ({
+            type: lidar.type,
+            topic_name: lidar.topic_name,
+            frame_id: lidar.frame_id,
+            ip_address: lidar.ip_address,
+            poseX: lidar.pose.x,
+            poseY: lidar.pose.y,
+            poseZ: lidar.pose.z,
+            poseYaw: lidar.pose.yaw,
+            posePitch: lidar.pose.pitch,
+            poseRoll: lidar.pose.roll,
+          }));
+          setModuleInfoList(formattedLidarItems);
+        } else if (focusInfo.moduleData.module === "camera") {
+          const camerasArray: any[] = Object.keys(sensors)
+            .filter((key) => key.startsWith("camera"))
+            .map((key) => sensors[key]);
+          const formattedCameraItems = camerasArray.map((camera) => ({
+            camera_name: camera.camera_name,
+            frame_id: camera.frame_id,
+            serial_no: camera.serial_no,
+            poseX: camera.pose.x,
+            poseY: camera.pose.y,
+            poseZ: camera.pose.z,
+            poseYaw: camera.pose.yaw,
+            posePitch: camera.pose.pitch,
+            poseRoll: camera.pose.roll,
+          }));
+          setModuleInfoList(formattedCameraItems);
+        } else if (activeTabName == "odometry") {
+          setModuleInfoList(
+            Object.values(
+              robotInfo?.robotData?.sensors?.wheels || [
+                {
+                  type: "Differencial",
+                  topic_name: "middle_right",
+                  radius: 0.001,
+                  frame_id: "middle_right",
+                  ip_address: "192.168.0.102",
+                  poseX: 0,
+                  poseY: 0.56,
+                  poseYaw: 0,
+                },
+                {
+                  type: "Differencial",
+                  topic_name: "middle_left",
+                  radius: 0.001,
+                  frame_id: "middle_left",
+                  ip_address: "192.168.0.102",
+                  poseX: 0,
+                  poseY: -0.56,
+                  poseYaw: 0,
+                },
+              ]
+            )
+          );
+        } else if (activeTabName === "vehicle") {
+          setModuleInfoList([]);
+        }
+      } else {
+        // sensors가 유효하지 않을 경우 빈 배열 설정
         setModuleInfoList([]);
       }
-
-      // console.log("focusInfo.module :::::::::::::: ", focusInfo.module);
     }
 
     setRectPosition({ x: newRectX, y: newRectY });
@@ -231,21 +253,31 @@ export default function Robot({ activeTabName }: { activeTabName: string }) {
 
   // 창 크기 및 데이터 변경 시 호출
   useEffect(() => {
-    if (containerRef.current) {
+    if (containerRef.current && isValidData) {
       const width = containerRef.current.clientWidth;
       const height = vhToPx(DEFAULT_STAGE_HEIGHT);
 
       makeRobotShape(width, height);
 
       // 선택된 모듈 반영
-      if (focusInfo.index !== undefined) {
-        changeShapeColor(focusInfo.index, `circle${focusInfo.index + 1}`);
+      if (focusInfo.moduleData.index !== undefined) {
+        changeShapeColor(
+          focusInfo.moduleData.index,
+          `circle${focusInfo.moduleData.index + 1}`
+        );
       }
     }
-
-    // console.log("activeTabName ::: ", activeTabName);
-    // console.log("focusInfo ::: ", focusInfo);
   }, [focusInfo, robotInfo, windowSize]);
+
+  // 데이터가 유효하지 않을 경우 빈 div 반환
+  // if (!isValidData) {
+  //   return <div></div>;
+  // }
+
+  const isValidPosition =
+    rectPosition.x !== 0 &&
+    rectPosition.y !== 0 &&
+    (robotWidth !== 0 || robotRadius !== 0);
 
   return activeTabName === "sensors" ||
     activeTabName === "odometry" ||
@@ -264,7 +296,7 @@ export default function Robot({ activeTabName }: { activeTabName: string }) {
         // boxShadow: "0 4px 8px rgba(0, 0, 0, 0.2)", // 시각적 효과를 위한 그림자 (선택 사항)
       }}
     >
-      {robotType === "rectangular" && (
+      {isValidPosition && robotType === "rectangular" && (
         <div
           className="robot-rect"
           style={{
@@ -275,7 +307,7 @@ export default function Robot({ activeTabName }: { activeTabName: string }) {
           }}
         />
       )}
-      {robotType === "circular" && (
+      {isValidPosition && robotType === "circular" && (
         <div
           className="robot-circle"
           style={{

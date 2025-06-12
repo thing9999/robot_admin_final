@@ -1001,7 +1001,7 @@ export default function Odometry() {
                                 <InputNumber
                                   step={0.01}
                                   value={to2Fix(wheelItem.poseX)}
-                                  onChange={(value) =>
+                                  onChange={(value: any) =>
                                     handleInputNumberChange(
                                       ["wheelItems", field.name, "poseX"],
                                       value

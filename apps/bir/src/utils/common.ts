@@ -1,8 +1,12 @@
-const to2Fix = (num: any) => {
-  num = Number(num);
-  // console.log("to2Fix.num ::: ", num);
-  if (typeof num !== "number") return;
-  return num.toFixed(3);
+const to2Fix = (num: any): string | null => {
+  const parsedNum = Number(num);
+
+  // NaN 또는 숫자가 아닌 경우 처리
+  if (isNaN(parsedNum) || typeof parsedNum !== "number") {
+    return null; // 또는 원하는 대체값, 예: '0.000' 또는 에러 throw
+  }
+
+  return parsedNum.toFixed(3);
 };
 
 // 시간 부분(05:33:01) 추출 함수
