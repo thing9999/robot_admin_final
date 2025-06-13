@@ -87,9 +87,9 @@ export default function Vehicle() {
     },
     geometry: {
       type: "rectangular",
-      radius: 0.3,
-      width: 0.54,
-      length: 0.54,
+      radius: 1.0,
+      width: 0.6,
+      length: 1.3,
       centerX: 0.1,
       centerY: 0.0,
     },

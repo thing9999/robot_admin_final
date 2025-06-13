@@ -18,7 +18,8 @@ module.exports = () => {
 
       // update_firmware.sh 파일 존재 여부 확인
       const targetFilePath = path.join(
-        process.env.UPLOAD_FIRMWARE_PATH,
+        // process.env.UPLOAD_FIRMWARE_PATH,
+        folderPath,
         "update_firmware.sh"
       );
       try {
@@ -32,11 +33,13 @@ module.exports = () => {
         );
         try {
           await fs.access(sourceFilePath); // 소스 파일 존재 여부 확인
+          await fs.mkdir(path.dirname(targetFilePath), { recursive: true });
           await fs.copyFile(sourceFilePath, targetFilePath); // 파일 복사
           console.log(
-            `update_firmware.sh 파일을 ${process.env.UPLOAD_FIRMWARE_PATH}로 복사했습니다.`
+            `update_firmware.sh 파일을 ${targetFilePath}로 복사했습니다.`
           );
-        } catch {
+        } catch (error) {
+          console.log(error);
           console.warn(
             `../maintenance 폴더에 update_firmware.sh 파일이 없습니다.`
           );
