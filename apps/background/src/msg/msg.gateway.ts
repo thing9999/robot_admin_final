@@ -30,7 +30,7 @@ export class MsgGateway {
       console.log(`채널 구독 성공: ${count} 채널`);
     });
 
-    this.sub.subscribe("lidar1", (err, count) => {
+    this.sub.subscribe("scan", (err, count) => {
       if (err) {
         console.error("구독 실패:", err);
         return;
@@ -55,8 +55,10 @@ export class MsgGateway {
     });
 
     this.sub.on("message", (channel, message) => {
+      if (channel === "scan") {
+        console.log(channel);
+      }
       client.send(message);
-      return { message: JSON.stringify(message), type: "test" };
     });
   }
 

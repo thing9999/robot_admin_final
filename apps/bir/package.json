@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --host=0.0.0.0 --mode dev",
+    "dev": "vite --host=0.0.0.0",
     "dev:nuc1": "vite --host=0.0.0.0 --mode one",
     "dev:nuc2": "vite --host=0.0.0.0 --mode two",
     "build": "tsc -b && vite build",
