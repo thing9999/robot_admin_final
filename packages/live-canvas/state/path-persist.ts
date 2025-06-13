@@ -1,24 +1,38 @@
 import { atom } from "jotai";
+import * as THREE from "three";
 
-type Ipp = {
+export type Ipp = {
   idx: string;
-  x: number;
-  y: number;
+  position: { x: number; y: number; z: number };
   angle: number;
   color: string;
   name: string;
-  prs: [{ key: string; val: string }];
+  children: string[];
+  params: [{ key: string; val: string }];
+  mesh: THREE.Mesh;
 };
-
-export const PathListAtom = atom<Ipp[]>([]);
-export const SelectedPath = atom({
-  idx: 0,
+export const CurrentAngleAtom = atom<Ipp>();
+export const DeletePointAtom = atom<Ipp>();
+export const MousePositionAtom = atom({
   x: 0,
   y: 0,
+  idx: "",
+});
+
+export const PathListAtom = atom<Ipp[]>([]);
+
+export const SelectedPath = atom<Ipp>({
+  idx: "",
+  position: { x: 0, y: 0, z: 0 },
   angle: 0,
   color: "",
   name: "",
+  children: [],
+  params: [{ key: "", val: "" }],
+  mesh: new THREE.Mesh(),
 });
+
+export const LineListAtom = atom({});
 
 export const PathMenuAtom = atom({
   open: false,

@@ -1,166 +1,103 @@
 import React, {
   useState,
+  useCallback,
   useEffect,
   useRef,
-  useCallback,
   useMemo,
 } from "react";
-import { Button, Space } from "antd";
+import { Button } from "antd";
 import { PlusCircleOutlined, DeleteOutlined } from "@ant-design/icons";
 import { useAtom } from "jotai";
 import {
   SelectedPath,
-  PathMenuAtom,
   PathListAtom,
+  CurrentAngleAtom,
+  DeletePointAtom,
 } from "../state/path-persist";
-import { v4 } from "uuid";
 
-// 타입 정의
-interface PathPoint {
-  idx: string;
-  x: number;
-  y: number;
-  angle: number;
-}
+const radianToDegree = (radian: number) => {
+  return radian * (180 / Math.PI);
+};
 
-// 스타일 설정 함수
-function setOpacityTwice(targetEl: HTMLElement | null) {
-  if (targetEl) {
-    targetEl.style.background = "#000000";
-  }
-}
+// InputAngle 컴포넌트
+const InputAngle = React.memo(({ row, setPathListData }) => {
+  // 로컬 상태로 입력 값 관리
+  const [localAngle, setLocalAngle] = useState(row.angle);
+  const [currentAngle, setCurrentAngle] = useAtom(CurrentAngleAtom);
 
-// 방향 설정 캔버스 컴포넌트
-const DirectionCanvas: React.FC<{
-  angle: number;
-  onAngleChange: (angle: number) => void;
-}> = ({ angle, onAngleChange }) => {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  // 입력 변경 핸들러
+  const handleChange = useCallback(
+    (e) => {
+      const inputValue = e.target.value;
+      setCurrentAngle({ ...row, angle: inputValue });
+      setLocalAngle(inputValue);
+    },
+    [row.idx, setPathListData]
+  );
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
+  // // 포커스 아웃 시 즉시 업데이트
+  const handleBlur = () => {
+    // const parsedValue = Number.isFinite(parseFloat(localAngle.current))
+    //   ? Math.floor(parseFloat(localAngle.current)) % 360
+    //   : 0;
+    // const normalizedAngle = parsedValue >= 0 ? parsedValue : parsedValue + 360;
 
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    const centerX = canvas.width / 2;
-    const centerY = canvas.height / 2;
-    const radius = canvas.width / 2 - 5;
-
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    ctx.beginPath();
-    ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    if (angle !== undefined) {
-      const angleRad = (angle * Math.PI) / 180;
-      const lineEndX = centerX + radius * Math.cos(angleRad);
-      const lineEndY = centerY + radius * Math.sin(angleRad);
-      ctx.beginPath();
-      ctx.moveTo(centerX, centerY);
-      ctx.lineTo(lineEndX, lineEndY);
-      ctx.strokeStyle = "#ff4d4f";
-      ctx.lineWidth = 3;
-      ctx.stroke();
-    }
-  }, [angle]);
-
-  const handleClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const rect = canvas.getBoundingClientRect();
-    const centerX = canvas.width / 2;
-    const centerY = canvas.height / 2;
-    const mouseX = e.clientX - rect.left - centerX;
-    const mouseY = e.clientY - rect.top - centerY;
-
-    let angleRad = Math.atan2(mouseY, mouseX);
-    let angleDeg = (angleRad * 180) / Math.PI;
-    if (angleDeg < 0) angleDeg += 360;
-
-    onAngleChange(angleDeg);
+    setPathListData((prev) =>
+      prev.map((pld) =>
+        pld.idx === row.idx ? { ...pld, angle: localAngle } : pld
+      )
+    );
   };
 
   return (
-    <canvas
-      ref={canvasRef}
-      width={60}
-      height={60}
-      style={{ cursor: "pointer" }}
-      onClick={handleClick}
+    <input
+      type="number"
+      id={`angle-input-${row.idx}`}
+      name={`angle-${row.idx}`}
+      key={`${row.idx}`}
+      value={localAngle}
+      onChange={handleChange}
+      onClick={(e) => {
+        e.preventDefault();
+        e.target.select();
+      }}
+      onBlur={handleBlur}
+      style={{ width: "60px", color: "#000" }}
     />
   );
-};
+});
 
-// 테이블 행 컴포넌트
+// PathRow 컴포넌트
 const PathRow = React.memo(
-  ({
-    row,
-    idx,
-    setSelectedPathData,
-    handleAngleChange,
-    handleDeletePoint,
-    handleAddPoint,
-  }: {
-    row: PathPoint;
-    idx: number;
-    setSelectedPathData: (data: PathPoint) => void;
-    handleAngleChange: (idx: string, angle: number) => void;
-    handleDeletePoint: (idx: string) => void;
-    handleAddPoint: () => void;
-  }) => {
-    const inputRef = useRef<HTMLInputElement>(null);
-    const [tempAngle, setTempAngle] = useState<string | number>(row.angle ?? 0);
-
-    // angle 변경 시 tempAngle 동기화
-    useEffect(() => {
-      setTempAngle(row.angle ?? 0);
-    }, [row.angle]);
-
-    // 입력 완료 시 상태 업데이트
-    const commitAngleChange = useCallback(() => {
-      const angle = Number.isFinite(parseFloat(String(tempAngle)))
-        ? Math.floor(parseFloat(String(tempAngle))) % 360
-        : 0;
-      const normalizedAngle = angle >= 0 ? angle : angle + 360;
-      handleAngleChange(row.idx, normalizedAngle);
-    }, [tempAngle, row.idx, handleAngleChange]);
+  ({ row, idx, setPathListData, pathListData, setSelectedPathData }) => {
+    const [deletePointAtom, setDeletePointAtom] = useAtom(DeletePointAtom);
+    const handleDeletePoint = (idx: string) => {
+      const updatedList = pathListData.filter((point) => point.idx !== idx);
+      setPathListData(updatedList);
+      setDeletePointAtom(row);
+      // if (selectedPathData?.idx === idx) {
+      setSelectedPathData(null);
+      // }
+    };
 
     return (
       <tr
         key={row.idx}
         id={`tb_${row.idx}`}
-        onClick={() => setSelectedPathData(row)}
+        // onClick={() => setSelectedPathData(row)}
       >
         <td>{idx + 1}</td>
-        <td>{row.x ?? "N/A"}</td>
-        <td>{row.y ?? "N/A"}</td>
+        <td>{row.idx.split("-").pop()}</td>
         <td>
-          <label htmlFor={`angle-input-${row.idx}`} style={{ display: "none" }}>
-            Angle for point {idx + 1}
-          </label>
-          <input
-            ref={inputRef}
-            type="number"
-            id={`angle-input-${row.idx}`}
-            name={`angle-${row.idx}`}
-            value={tempAngle}
-            onChange={(e) => {
-              setTempAngle(e.target.value); // 임시 상태 업데이트
-            }}
-            onBlur={commitAngleChange} // 포커스 아웃 시 상태 커밋
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                commitAngleChange(); // Enter 키로 상태 커밋
-                inputRef.current?.focus(); // 포커스 유지
-              }
-            }}
-            style={{ width: "60px", color: "#000" }}
+          {row.position.x ? Number(row.position.x.toFixed(4)) : "N/A"}
+          <br />
+          {row.position.y ? Number(row.position.y.toFixed(4)) : "N/A"}
+        </td>
+        <td>
+          <InputAngle
+            // pathListData={pathListData}
+            setPathListData={setPathListData}
+            row={row}
           />
           °
         </td>
@@ -175,93 +112,32 @@ const PathRow = React.memo(
               handleDeletePoint(row.idx);
             }}
           />
-          <Button
-            type="text"
-            icon={<PlusCircleOutlined />}
-            style={{ color: "#ff4d4f" }}
-            onClick={(e) => {
-              e.stopPropagation();
-              handleAddPoint();
-            }}
-          />
+          {/* <Button
+          type="text"
+          icon={<PlusCircleOutlined />}
+          style={{ color: "#ff4d4f" }}
+          onClick={(e) => {
+            e.stopPropagation();
+            // handleAddPoint();
+          }}
+        /> */}
         </td>
       </tr>
-    );
-  },
-  (prevProps, nextProps) => {
-    // prop 비교로 리렌더링 최소화
-    return (
-      prevProps.row.idx === nextProps.row.idx &&
-      prevProps.row.x === nextProps.row.x &&
-      prevProps.row.y === nextProps.row.y &&
-      prevProps.row.angle === nextProps.row.angle &&
-      prevProps.idx === nextProps.idx &&
-      prevProps.setSelectedPathData === nextProps.setSelectedPathData &&
-      prevProps.handleAngleChange === nextProps.handleAngleChange &&
-      prevProps.handleDeletePoint === nextProps.handleDeletePoint &&
-      prevProps.handleAddPoint === nextProps.handleAddPoint
     );
   }
 );
 
+// PathForm 컴포넌트 (기존 유지, 필요한 경우 추가 최적화)
 const PathForm = () => {
   const [selectedPathData, setSelectedPathData] = useAtom(SelectedPath);
-  const [pathMenuData, setPathMenuData] = useAtom(PathMenuAtom);
   const [pathListData, setPathListData] = useAtom(PathListAtom);
-  const pointListRef = useRef<HTMLDivElement>(null);
+  const pointListRef = useRef(null);
 
-  // 핸들러 메모이제이션
-  const handleAddPoint = useCallback(() => {
-    const newPoint: PathPoint = {
-      idx: v4(),
-      x: 0,
-      y: 0,
-      angle: 0,
-    };
-    setPathListData((prev) => [...prev, newPoint]);
-    setSelectedPathData(newPoint);
-  }, [setPathListData, setSelectedPathData]);
-
-  const handleDeletePoint = useCallback(
-    (idx: string) => {
-      const updatedList = pathListData.filter((point) => point.idx !== idx);
-      setPathListData(updatedList);
-      if (selectedPathData?.idx === idx) {
-        setSelectedPathData(null);
-      }
-    },
-    [pathListData, selectedPathData, setPathListData, setSelectedPathData]
-  );
-
-  const handleAngleChange = useCallback(
-    (idx: string, angle: number) => {
-      const updatedList = pathListData.map((point) =>
-        point.idx === idx ? { ...point, angle } : point
-      );
-      setPathListData(updatedList);
-      if (selectedPathData?.idx === idx) {
-        setSelectedPathData({ ...selectedPathData, angle });
-      }
-    },
-    [pathListData, selectedPathData, setPathListData, setSelectedPathData]
-  );
-
-  // pathListData 메모이제이션
-  const memoizedPathListData = useMemo(() => pathListData, [pathListData]);
+  const memoPathListData = useMemo(() => pathListData, [pathListData]);
 
   useEffect(() => {
-    console.log("PathListData updated:", memoizedPathListData);
-    memoizedPathListData.forEach((point, index) => {
-      if (
-        point.x === undefined ||
-        point.y === undefined ||
-        point.angle === undefined
-      ) {
-        console.warn(`Invalid point at index ${index}:`, point);
-      }
-    });
-    console.log("ddf");
-  }, [memoizedPathListData]);
+    console.log(selectedPathData);
+  }, [selectedPathData]);
 
   useEffect(() => {
     if (pointListRef.current && selectedPathData?.idx) {
@@ -273,7 +149,7 @@ const PathForm = () => {
         pointListRef.current.querySelectorAll("tr").forEach((tr) => {
           tr.style.background = "";
         });
-        setOpacityTwice(targetRow as HTMLElement);
+        targetRow.style.background = "#000000";
       }
     }
   }, [selectedPathData]);
@@ -295,16 +171,27 @@ const PathForm = () => {
         }}
       >
         <h3 style={{ color: "#ffffff" }}>Path information</h3>
-        <div style={{ height: "100px" }}>
+        <div style={{ minHeight: "50px" }}>
           {selectedPathData && (
             <>
-              <h5 style={{ color: "#ffffff" }}>Detail</h5>
+              {/* <h5 style={{ color: "#ffffff" }}>Selected</h5> */}
               <table className="glass-table scale-in-center">
                 <thead>
                   <tr>
-                    <td>{selectedPathData.idx}</td>
-                    <td>{selectedPathData.x ?? "N/A"}</td>
-                    <td>{selectedPathData.y ?? "N/A"}</td>
+                    <td>
+                      {/* {selectedPathData.idx &&
+                        selectedPathData.idx.split("-").pop()} */}
+                    </td>
+                    <td>
+                      {selectedPathData.position.x
+                        ? Number(selectedPathData.position.x.toFixed(3))
+                        : "N/A"}
+                    </td>
+                    <td>
+                      {selectedPathData.position.y
+                        ? Number(selectedPathData.position.y.toFixed(3))
+                        : "N/A"}
+                    </td>
                     <td>{selectedPathData.angle ?? "N/A"}°</td>
                   </tr>
                   <tr>
@@ -315,57 +202,62 @@ const PathForm = () => {
                   </tr>
                 </thead>
               </table>
-              <div style={{ marginTop: "10px", textAlign: "center" }}>
-                <DirectionCanvas
-                  angle={selectedPathData.angle ?? 0}
-                  onAngleChange={(angle) =>
-                    handleAngleChange(selectedPathData.idx, angle)
-                  }
-                />
-              </div>
             </>
           )}
         </div>
-        {memoizedPathListData && (
-          <>
-            <div
-              style={{
-                overflow: "scroll",
-                height: "500px",
-              }}
-              ref={pointListRef}
-            >
-              <table className="glass-table scale-in-center">
-                <thead>
-                  <tr>
-                    <th>no</th>
-                    <th>x</th>
-                    <th>y</th>
-                    <th>angle</th>
-                    <th>action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {memoizedPathListData.length > 0 &&
-                    memoizedPathListData.map((row, idx) => (
-                      <PathRow
-                        key={row.idx}
-                        row={row}
-                        idx={idx}
-                        setSelectedPathData={setSelectedPathData}
-                        handleAngleChange={handleAngleChange}
-                        handleDeletePoint={handleDeletePoint}
-                        handleAddPoint={handleAddPoint}
-                      />
-                    ))}
-                </tbody>
-              </table>
-            </div>
-          </>
-        )}
+        <br />
+
+        <div
+          style={{
+            overflow: "scroll",
+            height: "500px",
+          }}
+          ref={pointListRef}
+        >
+          <table className="glass-table scale-in-center">
+            <thead>
+              <tr>
+                <th>no</th>
+                <th>uid</th>
+                <th>position</th>
+                <th>angle</th>
+                <th>action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {pathListData.map((row, idx) => {
+                return (
+                  <PathRow
+                    row={row}
+                    idx={idx}
+                    setPathListData={setPathListData}
+                    key={`${idx}`}
+                    pathListData={pathListData}
+                    setSelectedPathData={setSelectedPathData}
+                    // pathListData={memoPathListData}
+                    // setSelectedPathData={setSelectedPathData}
+                    // setPathListData={setPathListData}
+                  />
+                );
+              })}
+              {pathListData.length > 10 &&
+                pathListData.map(() => {
+                  return (
+                    <tr style={{ minHeight: "50px", visibility: "hidden" }}>
+                      <td>&nbsp;</td>
+                      <td>&nbsp;</td>
+                      <td>&nbsp;</td>
+                      <td>&nbsp;</td>
+                      <td>&nbsp;</td>
+                    </tr>
+                  );
+                })}
+            </tbody>
+          </table>
+        </div>
       </div>
     </>
   );
 };
 
-export default PathForm;
+export default React.memo(PathForm);

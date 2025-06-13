@@ -1,3 +1,4 @@
+import React from "react";
 import { useAtom } from "jotai";
 import {
   PathMenuAtom,
@@ -50,7 +51,7 @@ const PathMenu = ({ cData }: any) => {
   );
 };
 
-export const Overlayer = () => {
+export const Overlayer = React.memo(() => {
   const [pathData, setPathData] = useAtom(PathListAtom);
   const [pathToggle, setPathToggle] = useAtom(PathMenuToggle);
 
@@ -151,4 +152,4 @@ export const Overlayer = () => {
       </div> */}
     </>
   );
-};
+});
