@@ -2,26 +2,19 @@ import { OdomData } from "../types/odom";
 
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
-// Odom Data
-interface OdomDataState {
-  odomData: OdomData;
-}
-
 // Odom 초기상태 정의
-const initialState: OdomDataState = {
-  odomData: {},
-};
+const initialState: any = {};
 
 // odom status reducer 정의
-const configReducer = createSlice({
+const odomReducer = createSlice({
   name: "odomStatus",
   initialState,
   reducers: {
-    savedOdomStatus: (state, action: PayloadAction<OdomData>) => {
+    savedOdomStatus: (state, action: PayloadAction<any>) => {
       state.odomData = action.payload;
     },
   },
 });
 
-export const { savedOdomStatus } = configReducer.actions;
-export default configReducer.reducer;
+export const { savedOdomStatus } = odomReducer.actions;
+export default odomReducer.reducer;

@@ -34,7 +34,7 @@ export default function Setup() {
     },
     {
       name: "odometry",
-      label: "Odometry",
+      label: "Motor",
       component: Odometry,
       key: generateUniqueKey("odometry"),
     },

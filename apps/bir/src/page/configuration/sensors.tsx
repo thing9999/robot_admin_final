@@ -123,9 +123,6 @@ export default function Sensors() {
   const [lidarList, setLidarList] = useState<any[]>([]);
   const [cameraList, setCameraList] = useState<any[]>([]);
 
-  // Lidar Type Select List
-  // const items = ["nanoScan3", "tim771s"];
-
   // yaml 파일명
   const YAML_NAME = "default_device.yaml";
 

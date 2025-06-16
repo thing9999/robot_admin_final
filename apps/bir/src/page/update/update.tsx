@@ -579,12 +579,15 @@ export default function Update() {
                   size="small"
                   current={1}
                   items={[
-                    { title: "Finished", description: "This is description" },
+                    {
+                      title: "Finished",
+                      description: "update_firmware.sh Service off",
+                    },
                     {
                       title: "In Progress",
-                      description: "This is description",
+                      description: "update_firmware.sh Running ...",
                     },
-                    { title: "Waiting", description: "This is description" },
+                    { title: "Waiting", description: "update_firmware 완료" },
                   ]}
                 />
               </div>

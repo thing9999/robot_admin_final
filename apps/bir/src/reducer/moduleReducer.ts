@@ -2,15 +2,8 @@ import { ModuleData } from "../types/config";
 
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
-// Module Data
-// interface ModuleDataState {
-//   moduleData: ModuleData;
-// }
-
 // Module Focus 초기상태 정의
-const initialState: any = {
-  // moduleData: {},
-};
+const initialState: any = {};
 
 // Module status reducer 정의
 const moduleReducer = createSlice({

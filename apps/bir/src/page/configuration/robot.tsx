@@ -51,9 +51,13 @@ const vhToPx = (vh: string): number => {
 export default function Robot({ activeTabName }: { activeTabName: string }) {
   const robotInfo = useSelector((state: RootState) => state.robotInfo);
   const focusInfo = useSelector((state: RootState) => state.moduleInfo);
+  const odomInfo = useSelector((state: RootState) => state.odomInfo);
 
   console.log("robotInfo @@@@@@@@@@ ", robotInfo);
   console.log("focusInfo @@@@@@@@@@ ", focusInfo);
+  console.log("odomInfo @@@@@@@@@@ ", odomInfo);
+
+  console.log("activeTabName @@@@@@@@@@ ", activeTabName);
 
   const windowSize = useWindowSize();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -175,32 +179,26 @@ export default function Robot({ activeTabName }: { activeTabName: string }) {
           }));
           setModuleInfoList(formattedCameraItems);
         } else if (activeTabName == "odometry") {
-          setModuleInfoList(
-            Object.values(
-              robotInfo?.robotData?.sensors?.wheels || [
-                {
-                  type: "Differencial",
-                  topic_name: "middle_right",
-                  radius: 0.001,
-                  frame_id: "middle_right",
-                  ip_address: "192.168.0.102",
-                  poseX: 0,
-                  poseY: 0.56,
-                  poseYaw: 0,
-                },
-                {
-                  type: "Differencial",
-                  topic_name: "middle_left",
-                  radius: 0.001,
-                  frame_id: "middle_left",
-                  ip_address: "192.168.0.102",
-                  poseX: 0,
-                  poseY: -0.56,
-                  poseYaw: 0,
-                },
-              ]
-            )
-          );
+          let odomArray = [];
+
+          // odomInfo.odomData가 객체이고 wheelItems 배열을 포함하는 경우
+          if (
+            odomInfo?.odomData &&
+            typeof odomInfo.odomData === "object" &&
+            Array.isArray(odomInfo.odomData.wheelItems)
+          ) {
+            odomArray = odomInfo.odomData.wheelItems;
+          }
+          // odomInfo.odomData 자체가 배열인 경우 (혹시 모를 경우 대비)
+          else if (Array.isArray(odomInfo.odomData)) {
+            odomArray = odomInfo.odomData;
+          }
+
+          const formattedOdomItems = odomArray.map((wheel: any) => ({
+            poseX: wheel.X,
+            poseY: wheel.Y,
+          }));
+          setModuleInfoList(formattedOdomItems);
         } else if (activeTabName === "vehicle") {
           setModuleInfoList([]);
         }
@@ -267,7 +265,7 @@ export default function Robot({ activeTabName }: { activeTabName: string }) {
         );
       }
     }
-  }, [focusInfo, robotInfo, windowSize]);
+  }, [focusInfo, robotInfo, odomInfo, windowSize]);
 
   // 데이터가 유효하지 않을 경우 빈 div 반환
   // if (!isValidData) {
