@@ -1,0 +1,9 @@
+VALKEY_HOST=10.231.181.41
+VALKEY_PORT=6379
+
+SOCKET_PORT=3001
+SERVER_PORT=3003
+
+UPLOAD_FIRMWARE_PATH=/home/drobot/update_firmware
+LOG_MICOMLOG_PATH=/home/drobot/.ros/log
+LOG_NAVILOG_PATH=/home/drobot/.ros/navibag
