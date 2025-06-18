@@ -1,6 +1,6 @@
 const express = require("express");
-const fs = require("fs").promises; // fs.promises 사용
-const path = require("path"); // path 모듈 추가
+const fs = require("fs").promises;
+const path = require("path");
 const yaml = require("js-yaml");
 const router = express.Router();
 
@@ -8,6 +8,17 @@ const router = express.Router();
 const convertToAppropriateType = (obj) => {
   if (typeof obj !== "object" || obj === null) {
     if (typeof obj === "string") {
+      // JSON 문자열 배열인지 확인하고 변환 시도
+      // if (obj.startsWith("[") && obj.endsWith("]")) {
+      //   try {
+      //     const parsed = JSON.parse(obj);
+      //     if (Array.isArray(parsed)) {
+      //       return parsed.map(convertToAppropriateType);
+      //     }
+      //   } catch (e) {
+      //     // JSON 파싱 실패 시 원래 문자열 유지
+      //   }
+      // }
       // 정수 (음수 포함)
       if (/^-?\d+$/.test(obj)) {
         return parseInt(obj, 10);
@@ -16,6 +27,10 @@ const convertToAppropriateType = (obj) => {
       else if (/^-?\d*\.\d+$/.test(obj)) {
         return parseFloat(obj);
       }
+      // 불리언 문자열
+      if (obj === "true") return true;
+      if (obj === "false") return false;
+      if (obj === "null") return null;
     }
     return obj; // 문자열 등은 그대로 유지
   }
@@ -64,11 +79,11 @@ module.exports = () => {
     try {
       const { filePath, fileName, jsonData } = req.body;
 
-      // path가 제공되지 않은 경우 에러 처리
+      // 입력값 검증
       if (!filePath || !fileName || !jsonData) {
         return res.status(400).json({
           success: false,
-          message: "path query parameter is required",
+          message: "filePath, fileName, and jsonData are required",
         });
       }
 
@@ -81,18 +96,24 @@ module.exports = () => {
       // 입력 데이터를 적절한 타입으로 변환
       const convertedData = convertToAppropriateType(jsonData);
 
-      // YAML로 변환, 긴 문자열을 접기 스타일로 변환하지 않도록 설정
+      // YAML로 변환
       let yamlData = yaml.dump(convertedData, {
         indent: 2,
-        forceQuotes: false, // 불필요한 따옴표 방지
+        forceQuotes: false,
         quotingType: '"',
         noCompatMode: true,
-        lineWidth: -1, // 긴 문자열을 접지 않도록 설정
-        noRefs: true, // 참조 변환 비활성화
+        lineWidth: -1,
+        noRefs: true,
       });
 
       // 문자열 값에 쌍따옴표 추가
       yamlData = addQuotesToStrings(yamlData);
+
+      // ros__parameters: {}를 ros__parameters:로 변환
+      yamlData = yamlData.replace(
+        /ros__parameters: {}\n/g,
+        "ros__parameters:\n"
+      );
 
       // 주석과 빈 행 추가를 위한 후처리
       const lines = yamlData.split("\n");
@@ -107,19 +128,12 @@ module.exports = () => {
         }
 
         modifiedLines.push(line);
-
-        // 주석 및 빈 행 추가
-        // if (line.startsWith('model:')) {
-        //   modifiedLines.push(' # tow # conveyor');
-        // } else if (line.startsWith('sensors:')) {
-        //   modifiedLines.push('# Sensor configurations');
-        // } else if (line.startsWith('  base:')) {
-        //   modifiedLines.push('  # Base robot properties');
-        // }
       }
 
       // 최종 YAML 문자열 생성
       yamlData = modifiedLines.join("\n");
+
+      console.log("yamlData :::: ", yamlData);
 
       // YAML 파일 저장
       await fs.writeFile(safeFilePath, yamlData);
@@ -130,7 +144,7 @@ module.exports = () => {
         message: "정상적으로 저장되었습니다",
       });
     } catch (error) {
-      console.error("Error reading File:", error);
+      console.error("Error processing file:", error);
       res.json({
         success: false,
         message: error.message,

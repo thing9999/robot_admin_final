@@ -53,11 +53,11 @@ export default function Robot({ activeTabName }: { activeTabName: string }) {
   const focusInfo = useSelector((state: RootState) => state.moduleInfo);
   const odomInfo = useSelector((state: RootState) => state.odomInfo);
 
-  console.log("robotInfo @@@@@@@@@@ ", robotInfo);
-  console.log("focusInfo @@@@@@@@@@ ", focusInfo);
-  console.log("odomInfo @@@@@@@@@@ ", odomInfo);
+  // console.log("robotInfo @@@@@@@@@@ ", robotInfo);
+  // console.log("focusInfo @@@@@@@@@@ ", focusInfo);
+  // console.log("odomInfo @@@@@@@@@@ ", odomInfo);
 
-  console.log("activeTabName @@@@@@@@@@ ", activeTabName);
+  // console.log("activeTabName @@@@@@@@@@ ", activeTabName);
 
   const windowSize = useWindowSize();
   const containerRef = useRef<HTMLDivElement>(null);

@@ -154,7 +154,6 @@ export default function Sensors() {
   };
 
   const onFormChange = () => {
-    console.log("onFormChange :::::: 실행");
     const robotForm = form_sensor.getFieldsValue();
     const sensors = createSensors(robotForm);
 
@@ -219,11 +218,6 @@ export default function Sensors() {
     index: number,
     value: number | null
   ) => {
-    console.log("handleInputNumberChange :::::::::::: 실행");
-    console.log("module :::::: ", module); // module 값 확인
-    console.log("index :::::: ", index);
-    console.log("fieldName :::::: ", fieldName);
-    console.log("value :::::: ", value);
     if (module === "lidar") {
       form_sensor.setFieldsValue({
         lidarItems: {
@@ -247,7 +241,6 @@ export default function Sensors() {
   // 해당 모듈 영역에 포커스가 가면
   const sensorModuleFocus = (tab: string, module: string, index: number) => {
     const focusInfo = { tab, module, index };
-    console.log("sensorModuleFocus :::::::::::: ", focusInfo); // 디버깅
     setCurrentFocus(focusInfo);
     dispatch(savedModuleStatus(focusInfo));
   };
@@ -361,15 +354,7 @@ export default function Sensors() {
             savedModuleStatus({ tab: "sensors", module: "camera", index: 0 })
           );
         }
-
-        // TODO: 기존값 세팅
       } else {
-        // console.log("response @@@ ::::::::::::::::::::::: ", response);/
-        // TODO: 초기값 세팅
-        // TODO: default_device.yaml 이 없는 경우도 있는지 (예를 들어 초기 세팅)
-        // TODO: 없을 경우 복잡하다. 처음 세팅해야 한다.
-        // messageApi.warning("파일을 찾을 수 없습니다.");
-        // 파일이 없을 경우(초기세팅)
         messageApi.warning(response.message);
       }
     } catch (error) {

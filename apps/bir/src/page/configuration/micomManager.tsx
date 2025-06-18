@@ -141,7 +141,7 @@ export default function MicomManager() {
         form_micom.setFieldsValue({ mycomManagerItems: formattedData }); // 폼 초기값 설정
         // console.log("mycomManagerItems:", formattedData);
       } else {
-        messageApi.warning("robot.yaml 파일이 비어 있습니다");
+        messageApi.warning("localization.yaml 파일이 비어 있습니다");
       }
     } catch (error) {
       console.error("Error fetching logs:", error);

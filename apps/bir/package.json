@@ -7,6 +7,7 @@
     "dev": "vite --host=0.0.0.0",
     "dev:nuc1": "vite --host=0.0.0.0 --mode one",
     "dev:nuc2": "vite --host=0.0.0.0 --mode two",
+    "robot": "vite --host=0.0.0.0 --mode robot",
     "build": "tsc -b && vite build",
     "preview": "vite preview"
   },

@@ -117,7 +117,6 @@ export default function Odometry() {
   };
 
   const onFinish = (items: any) => {
-    console.log("Form submitted:", items);
     const wheels = createWheel(items);
 
     setWheelInfo((prev: any) => {
@@ -125,7 +124,6 @@ export default function Odometry() {
         ...prev,
         ...wheels,
       };
-      console.log("updatedWheel : ", updatedWheel);
       saveConfig(updatedWheel); // 필요 시 활성화
       return updatedWheel;
     });
@@ -136,7 +134,6 @@ export default function Odometry() {
     try {
       const newData = { ...jsonData };
       delete newData.wheelItems;
-      console.log("data ::::::::::::::: ", newData);
       const data = { "/**": { ros__parameters: newData } };
 
       const response = await writeConfig(
@@ -159,7 +156,6 @@ export default function Odometry() {
   // 해당 모듈 영역에 포커스가 가면
   const wheelModuleFocus = (tab: string, module: string, index: number) => {
     const focusInfo = { tab, module, index };
-    console.log("sensorModuleFocus :::::::::::: ", focusInfo); // 디버깅
     setCurrentFocus(focusInfo);
     dispatch(savedModuleStatus(focusInfo));
   };
@@ -206,7 +202,6 @@ export default function Odometry() {
 
   // Form 항목 변경 시 실행되는 함수
   const onFormChange = () => {
-    console.log("vehicle.onFormChange 실행", form_odom.getFieldsValue());
     setWheelInfo(form_odom.getFieldsValue());
   };
 
@@ -260,7 +255,7 @@ export default function Odometry() {
         setWheelInfo(formValues);
         // messageApi.success("Config loaded successfully");
       } else {
-        messageApi.warning(response.message);
+        messageApi.warning("motor.yaml 파일이 비어 있습니다");
       }
     } catch (error: any) {
       console.error("Error fetching logs:", error);
@@ -277,7 +272,6 @@ export default function Odometry() {
   }, []);
 
   useEffect(() => {
-    console.log("여기가 실행되어야 한다 :::: ", wheelInfo);
     dispatch(savedOdomStatus(wheelInfo));
   }, [wheelInfo, dispatch]);
 
@@ -293,8 +287,6 @@ export default function Odometry() {
       [fieldName]: !prev[fieldName],
     }));
   };
-
-  console.log("ODOM_WHEEL_TYPE_LIST:", ODOM_WHEEL_TYPE_LIST); // 디버깅
 
   return (
     <>
@@ -418,7 +410,6 @@ export default function Odometry() {
                         }))}
                         defaultValue={wheelInfo.WHEEL_TYPE}
                         onChange={(value) => {
-                          console.log("value :::: ", value);
                           form_odom.setFieldsValue({ WHEEL_TYPE: value });
                           onFormChange();
                         }}
