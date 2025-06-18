@@ -8,23 +8,22 @@ import {
   MenuFoldOutlined,
   MenuUnfoldOutlined,
   GlobalOutlined,
-  FireOutlined,
-  DeploymentUnitOutlined,
   BranchesOutlined,
   SendOutlined,
 } from "@ant-design/icons";
-import { Outlet, Link } from "react-router";
+import { Outlet, Link, useLocation } from "react-router";
 import styled from "styled-components";
 import lglogo from "../assets/lglogo.png";
 import { Provider } from "react-redux";
 import store from "../store";
+import LiveCanvas from "@common/live-canvas";
 
 const { Header, Content, Footer, Sider } = Layout;
 
 const leftItems = [
   {
     key: "1",
-    label: <Link to="/map/editor">DASHBOARD</Link>,
+    label: <Link to="/dashboard">DASHBOARD</Link>,
     icon: <DashboardOutlined />,
   },
   {
@@ -39,12 +38,12 @@ const leftItems = [
   },
   {
     key: "4",
-    label: "ROUTES",
+    label: <Link to="/routes">ROUTES</Link>,
     icon: <BranchesOutlined />,
   },
   {
     key: "5",
-    label: "NAVIGATION",
+    label: <Link to="/navi">NAVIGATION</Link>,
     icon: <SendOutlined />,
   },
   {
@@ -54,7 +53,7 @@ const leftItems = [
   },
   {
     key: "7",
-    label: <Link to="/update">UPDATE SW</Link>,
+    label: <Link to="/update">UPDATE&nbsp;SW</Link>,
     icon: <CloudOutlined />,
   },
 ];
@@ -101,63 +100,96 @@ const menuStyle: React.CSSProperties = {
 };
 
 const App: React.FC = (): React.ReactNode => {
-  const {
-    token: { colorBgContainer, borderRadiusLG },
-  } = theme.useToken();
-
-  const [collapsed, setCollapsed] = useState(false);
+  // const {
+  //   token: { colorBgContainer, borderRadiusLG },
+  // } = theme.useToken();
 
   const contentStyle: React.CSSProperties = {
     minHeight: "calc(100vh - 64px)",
     marginTop: 64,
     background: "#fff",
-    marginLeft: collapsed ? 80 : 200, // Sider 접힌 상태: 80px, 펼친 상태: 200px
+    // marginLeft: collapsed ? 80 : 200, // Sider 접힌 상태: 80px, 펼친 상태: 200px
     transition: "margin-left 0.2s", // 부드러운 전환 효과 추가
   };
 
-  const toggleCollapsed = () => {
-    setCollapsed(!collapsed);
-  };
+  const [mode, setMode] = useState("");
+  const location = useLocation();
+  useEffect(() => {
+    if (location.pathname.includes("dashboard")) {
+      setMode("db");
+    }
+    if (location.pathname.includes("map")) {
+      setMode("map");
+    }
+    if (location.pathname.includes("routes")) {
+      setMode("routes");
+    }
+  }, []);
 
   return (
     <Provider store={store}>
       <Layout style={{ minHeight: "100vh" }}>
         <Header style={headerStyle}>
           <div style={{ paddingTop: "22px" }}>
-            <img src={lglogo} alt="logo image" height="220" />
+            <img src={lglogo} alt="logo image" height="120" />
           </div>
           <TitleDiv>LGE ROBOT</TitleDiv>
         </Header>
         <Layout
-          style={{
-            background: colorBgContainer,
-            borderRadius: borderRadiusLG,
-          }}
+        // style={
+        //   {
+        //     // background: colorBgContainer,
+        //     // borderRadius: borderRadiusLG,
+        //   }
+        // }
         >
-          <Sider
-            breakpoint="lg"
-            style={sliderStyle}
-            collapsible
-            collapsed={collapsed}
-            onCollapse={setCollapsed}
+          <div
+            style={{
+              width: "160px",
+              position: "fixed",
+              left: "20px",
+              top: "100px",
+              zIndex: 100,
+              borderRadius: "10px",
+              backgroundColor: "#6B7280",
+              color: "#ffffff",
+              padding: "20px",
+              boxShadow:
+                "6px 6px 12px rgba(0, 0, 0, 0.3) -4px -4px 8px rgba(255, 255, 255, 0.2)",
+            }}
           >
-            <div className="demo-logo-vertical" />
-            <Button
-              type="primary"
-              onClick={toggleCollapsed}
-              style={{ margin: 16 }}
-            >
-              {collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-            </Button>
-            <Menu
-              theme="dark"
-              mode="inline"
-              style={menuStyle}
-              items={leftItems}
-              inlineCollapsed={collapsed}
-            />
-          </Sider>
+            {leftItems.map((li, idx) => {
+              return (
+                <>
+                  <div
+                    key={`x_${idx}`}
+                    style={{
+                      float: "left",
+                      display: "flex",
+                      padding: "10px 0 10px 0",
+                    }}
+                  >
+                    {li.icon}&nbsp;
+                    <span style={{ color: "#000000" }}>{li.label}</span>
+                  </div>
+                </>
+              );
+            })}
+          </div>
           <Content style={contentStyle}>
+            <div
+              style={{
+                display:
+                  location.pathname.includes("dashboard") ||
+                  location.pathname.includes("routes") ||
+                  location.pathname.includes("maps")
+                    ? "block"
+                    : "none",
+              }}
+            >
+              <LiveCanvas mode={mode} />
+            </div>
+
             <Outlet />
           </Content>
         </Layout>

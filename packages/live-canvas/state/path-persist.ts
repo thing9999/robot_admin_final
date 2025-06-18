@@ -1,5 +1,4 @@
 import { atom } from "jotai";
-import * as THREE from "three";
 
 export type Ipp = {
   idx: string;
@@ -9,7 +8,7 @@ export type Ipp = {
   name: string;
   children: string[];
   params: [{ key: string; val: string }];
-  mesh: THREE.Mesh;
+  mesh: {};
 };
 export const CurrentAngleAtom = atom<Ipp>();
 export const DeletePointAtom = atom<Ipp>();
@@ -29,7 +28,7 @@ export const SelectedPath = atom<Ipp>({
   name: "",
   children: [],
   params: [{ key: "", val: "" }],
-  mesh: new THREE.Mesh(),
+  mesh: {},
 });
 
 export const LineListAtom = atom({});

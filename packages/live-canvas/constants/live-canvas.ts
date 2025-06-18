@@ -8,4 +8,5 @@ export const COLORS = {
   submap: "#66ccff",
   rearScan: "#33ff33",
   frontScan: "#ff3333",
+  globalMap: "#ffffff",
 };

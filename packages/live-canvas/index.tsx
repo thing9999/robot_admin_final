@@ -1,18 +1,15 @@
 import { useEffect } from "react";
 import "./global.css";
 import Main from "./main";
-import storage from "redux-persist/lib/storage";
-import { Overlayer } from "./overlayer";
 
-function Slam() {
+function Slam({ mode }: { mode: string }) {
   useEffect(() => {
     window.addEventListener("contextmenu", (e) => e.preventDefault());
     return window.addEventListener("contextmenu", (e) => e.preventDefault());
   }, []);
   return (
     <>
-      <Overlayer />
-      <Main env={import.meta.env} />
+      <Main env={import.meta.env} mode={mode} />
     </>
   );
 }

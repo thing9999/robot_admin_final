@@ -31,7 +31,7 @@ export function RobotMarker({
   const pointsRef = useRef<THREE.Points | null>(null);
   const geometryRef = useRef<THREE.BufferGeometry>(new THREE.BufferGeometry());
   const currentPos = useRef(new THREE.Vector2(position.x, position.y));
-  const currentYaw = useRef(yaw);
+  const currentYaw = useRef(yaw % 360); // 초기 yaw 정규화
 
   useEffect(() => {
     if (!arrowRef.current) {
@@ -60,14 +60,31 @@ export function RobotMarker({
   }, [scene]);
 
   useFrame(() => {
+    // 위치 보간
     currentPos.current.lerp(
       new THREE.Vector2(position.x, position.y),
       LERP_FACTOR
     );
-    const deltaYaw = ((yaw - currentYaw.current + 180) % 360) - 180;
+
+    // yaw 정규화 (0° ~ 360°)
+    const normalizedYaw = ((yaw % 360) + 360) % 360;
+
+    // 최소 각도 차이 계산
+    let deltaYaw = normalizedYaw - currentYaw.current;
+    if (deltaYaw > 180) deltaYaw -= 360;
+    if (deltaYaw < -180) deltaYaw += 360;
+
+    // yaw 보간
     currentYaw.current += deltaYaw * LERP_FACTOR;
-    if (currentYaw.current > 360) currentYaw.current -= 360;
-    if (currentYaw.current < 0) currentYaw.current += 360;
+    currentYaw.current = ((currentYaw.current % 360) + 360) % 360; // 재정규화
+
+    // 디버깅 로그
+    // console.log({
+    //   inputYaw: yaw,
+    //   normalizedYaw,
+    //   currentYaw: currentYaw.current,
+    //   deltaYaw,
+    // });
 
     if (arrowRef.current) {
       const dir = new THREE.Vector3(

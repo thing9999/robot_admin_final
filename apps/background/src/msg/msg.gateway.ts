@@ -22,42 +22,27 @@ export class MsgGateway {
 
   @SubscribeMessage("events")
   async onEvent(client: any, data: any) {
-    this.sub.subscribe("cbor", (err, count) => {
-      if (err) {
-        console.error("구독 실패:", err);
-        return;
-      }
-      console.log(`채널 구독 성공: ${count} 채널`);
-    });
+    const subscribeList = [
+      "scan",
+      "submap",
+      "robot_pose",
+      "system_status",
+      "sensor_status",
+      "engine_status",
+      "robot_status",
+      "robot_velocity",
+      "initialpose",
+      "map",
+    ];
 
-    this.sub.subscribe("scan", (err, count) => {
-      if (err) {
-        console.error("구독 실패:", err);
-        return;
-      }
-      console.log(`채널 구독 성공: ${count} 채널`);
-    });
-
-    this.sub.subscribe("submap", (err, count) => {
-      if (err) {
-        console.error("구독 실패:", err);
-        return;
-      }
-      console.log(`채널 구독 성공: ${count} 채널`);
-    });
-
-    this.sub.subscribe("robot_pose", (err, count) => {
-      if (err) {
-        console.error("구독 실패:", err);
-        return;
-      }
-      console.log(`채널 구독 성공: ${count} 채널`);
+    subscribeList.forEach((channelName) => {
+      this.sub.subscribe(channelName, (err, count) => {
+        console.log(count);
+        console.log(channelName);
+      });
     });
 
     this.sub.on("message", (channel, message) => {
-      if (channel === "scan") {
-        console.log(channel);
-      }
       client.send(message);
     });
   }

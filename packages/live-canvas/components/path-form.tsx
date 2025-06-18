@@ -4,9 +4,10 @@ import React, {
   useEffect,
   useRef,
   useMemo,
+  memo,
 } from "react";
 import { Button } from "antd";
-import { PlusCircleOutlined, DeleteOutlined } from "@ant-design/icons";
+import { DeleteOutlined } from "@ant-design/icons";
 import { useAtom } from "jotai";
 import {
   SelectedPath,
@@ -20,7 +21,7 @@ const radianToDegree = (radian: number) => {
 };
 
 // InputAngle 컴포넌트
-const InputAngle = React.memo(({ row, setPathListData }) => {
+const InputAngle = memo(({ row, setPathListData }) => {
   // 로컬 상태로 입력 값 관리
   const [localAngle, setLocalAngle] = useState(row.angle);
   const [currentAngle, setCurrentAngle] = useAtom(CurrentAngleAtom);
@@ -75,9 +76,7 @@ const PathRow = React.memo(
       const updatedList = pathListData.filter((point) => point.idx !== idx);
       setPathListData(updatedList);
       setDeletePointAtom(row);
-      // if (selectedPathData?.idx === idx) {
       setSelectedPathData(null);
-      // }
     };
 
     return (
@@ -94,12 +93,7 @@ const PathRow = React.memo(
           {row.position.y ? Number(row.position.y.toFixed(4)) : "N/A"}
         </td>
         <td>
-          <InputAngle
-            // pathListData={pathListData}
-            setPathListData={setPathListData}
-            row={row}
-          />
-          °
+          <InputAngle setPathListData={setPathListData} row={row} />°
         </td>
         <td>
           <Button
@@ -168,6 +162,9 @@ const PathForm = () => {
           margin: "0 auto",
           padding: "0px 14px 14px 14px",
           background: "rgba(255, 255, 255, 0.434)",
+          borderRadius: "5px",
+          backdropFilter: "blur(1px)",
+          WebkitBackdropFilter: "blur(1px)",
         }}
       >
         <h3 style={{ color: "#ffffff" }}>Path information</h3>
@@ -241,9 +238,12 @@ const PathForm = () => {
                 );
               })}
               {pathListData.length > 10 &&
-                pathListData.map(() => {
+                pathListData.map((r, idx) => {
                   return (
-                    <tr style={{ minHeight: "50px", visibility: "hidden" }}>
+                    <tr
+                      key={idx}
+                      style={{ minHeight: "50px", visibility: "hidden" }}
+                    >
                       <td>&nbsp;</td>
                       <td>&nbsp;</td>
                       <td>&nbsp;</td>
