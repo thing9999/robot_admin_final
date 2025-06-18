@@ -133,7 +133,25 @@ module.exports = () => {
       // 최종 YAML 문자열 생성
       yamlData = modifiedLines.join("\n");
 
-      console.log("yamlData :::: ", yamlData);
+      // 추가: 배열 형식 문자열 치환
+      // "[\"scan\",\"rear_scan\"]" -> ["scan","rear_scan"]
+      yamlData = yamlData.replace(
+        /"\[\\"(.*?)\\"(\s*,\s*\\"(.*?)\\")*\]"/g,
+        (match, p1, p2, p3) => {
+          // 내부 문자열을 배열로 분리
+          const values = (p1 + (p3 ? "," + p3 : ""))
+            .split(",")
+            .map((val) => val.trim());
+          const result = `["${values.join('","')}"]`;
+          return result;
+        }
+      );
+
+      // 이전 요청의 치환 (필요 시 순서 조정)
+      yamlData = yamlData
+        .replace(/("\[")/g, "[")
+        .replace(/("\]")/g, "]")
+        .replace(/\\"/g, '"');
 
       // YAML 파일 저장
       await fs.writeFile(safeFilePath, yamlData);
