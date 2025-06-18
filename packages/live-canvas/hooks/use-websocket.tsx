@@ -10,7 +10,7 @@ import {
 } from "../constants/live-canvas";
 
 const transformPoint = (point: Point, origin: Origin): Point => {
-  const yawRad = Number.isFinite(origin.yaw) ? origin.yaw * (Math.PI / 180) : 0;
+  const yawRad = Number.isFinite(origin.yaw) ? origin.yaw * (Math.PI / 360) : 0;
   const cosTheta = Math.cos(yawRad);
   const sinTheta = Math.sin(yawRad);
   return {
@@ -67,8 +67,16 @@ export const useWebSocket = (
     yaw: number;
   }>({ x: 0, y: 0, yaw: 0 });
 
+  const [sensorState, setSensorState] = useState({});
+  const [engineStatus, setEngineStatus] = useState({});
+  const [robotStatus, setRobotStatus] = useState({});
+  const [robotVelocity, setRobotVelocity] = useState({});
+  const [systemStatus, setSystemStatus] = useState({});
+  const [globalMap, setGlobalMap] = useState({});
+
   const wsRef = useRef<WebSocket | null>(null);
   const accumulatedPointsRef = useRef<number[]>([]);
+  const accumulatedGlobalPointsRef = useRef<number[]>([]);
   const submapDebounceRef = useRef<number | null>(null);
   const rearScanDebounceRef = useRef<number | null>(null);
   const frontScanDebounceRef = useRef<number | null>(null);
@@ -104,6 +112,7 @@ export const useWebSocket = (
           const decoded: WebSocketData = decode(cborData);
 
           if (decoded.type === "submap" && decoded.data.points?.length) {
+            console.log("smsmsmsmsmsmsmsmsmsmsmsmsmsm");
             const origin: Origin = {
               x: decoded.data.origin?.x || 0,
               y: decoded.data.origin?.y || 0,
@@ -131,6 +140,7 @@ export const useWebSocket = (
             if (submapDebounceRef.current) {
               clearTimeout(submapDebounceRef.current);
             }
+            console.log(points);
             submapDebounceRef.current = setTimeout(() => {
               if (points.length > 0) {
                 accumulatedPointsRef.current.push(...points);
@@ -138,6 +148,7 @@ export const useWebSocket = (
                   accumulatedPointsRef.current =
                     accumulatedPointsRef.current.slice(-maxPoints * 3);
                 }
+                console.log(accumulatedPointsRef.current);
                 setSubmapPoints(new Float32Array(accumulatedPointsRef.current));
               } else {
                 console.warn("Slam: 필터링 후 유효한 서브맵 포인트 없음");
@@ -162,10 +173,9 @@ export const useWebSocket = (
           }
 
           if (
-            decoded.type === "scan"
-            // decoded.data.sensor_name === "lidar1"
+            decoded.type === "scan" &&
+            decoded.data.sensor_name === "lidar1"
           ) {
-            console.log(decode);
             const validPoints = decoded.data.points.filter(
               (point) =>
                 Number.isFinite(point.x) &&
@@ -192,7 +202,7 @@ export const useWebSocket = (
           }
 
           if (
-            // decoded.type === "scan" &&
+            decoded.type === "scan" &&
             decoded.data.sensor_name === "lidar2"
           ) {
             const validPoints = decoded.data.points.filter(
@@ -219,6 +229,49 @@ export const useWebSocket = (
               }
             }, DEBOUNCE_MS);
           }
+
+          if (decoded.type === "sensors_status") {
+            setSensorState(decoded.data);
+          }
+
+          if (decoded.type === "engines_status") {
+            console.log("eg");
+            setEngineStatus(decoded.data);
+          }
+
+          if (decoded.type === "robot_velocity") {
+            setRobotVelocity(decoded.data);
+          }
+
+          if (decoded.type === "robot_status") {
+            setRobotStatus(decoded.data);
+          }
+
+          if (decoded.type === "system_status") {
+            setSystemStatus(decoded.data);
+          }
+
+          // if (decoded.type === "map") {
+          //   console.log("xx");
+          // }
+
+          if (decoded.type === "map" && decoded.data.points?.length) {
+            console.log("get map!");
+            // const origin = {
+            //   x: decoded.data.origin?.x || 0,
+            //   y: decoded.data.origin?.y || 0,
+            //   yaw: decoded.data.origin?.yaw || 0,
+            // };
+            // console.log(origin);
+            // const points = new Float32Array(
+            //   decoded.data.points
+            //     .map((point) => transformPoint(point, origin))
+            //     .flatMap(({ x, y }) => [x, y, 0])
+            // );
+            // setGlobalMap(points);
+          }
+          // setGlobalMap(new Float32Array([...decoded.data.points]));
+          // setGlobalMap(new Float32Array([]));
         } catch (error) {
           console.error("Slam: WebSocket 파싱 오류:", error);
         }
@@ -254,5 +307,15 @@ export const useWebSocket = (
     };
   }, []);
 
-  return { submapPoints, rearScanPoints, frontScanPoints, robotPosition };
+  return {
+    submapPoints,
+    rearScanPoints,
+    frontScanPoints,
+    robotPosition,
+    robotVelocity,
+    sensorState,
+    engineStatus,
+    systemStatus,
+    globalMap,
+  };
 };

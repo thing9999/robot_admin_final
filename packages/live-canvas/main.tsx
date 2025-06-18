@@ -2,7 +2,6 @@ import React, { useState, useRef, useEffect } from "react";
 import { Canvas } from "@react-three/fiber";
 import { RobotMarker } from "./components/robot-maker";
 import PathDrawing from "./components/path-drawing";
-import { Overlayer } from "./overlayer";
 import { MAX_POINTS, COLORS } from "./constants/live-canvas";
 import { useWebSocket } from "./hooks/use-websocket";
 import { Particles } from "./components/particles";
@@ -10,20 +9,31 @@ import { CanvasBase } from "./components/canvas-base";
 import { usePictureInPicture } from "./hooks/use-pip-mode";
 import { useAtom } from "jotai";
 import { Ipp, MousePositionAtom, SelectedPath } from "./state/path-persist";
+import { DbMode } from "./components/overlay/db-mode";
+import { MapMode } from "./components/overlay/map-mode";
+import { RouteMode } from "./components/overlay/route-mode";
 
-function Main({ env }: any) {
+function Main({ env, mode }: any) {
   const [pointVisible, setPointVisible] = useState({
     submap: true,
     rear: true,
     front: true,
   });
 
-  const [cameraPosition] = useState<[number, number, number]>([0, 0, 300]);
+  const [cameraPosition] = useState<[number, number, number]>([0, 0, 100]);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [mousePosition, setMousePosition] = useAtom(MousePositionAtom);
-  //
-  const { submapPoints, rearScanPoints, frontScanPoints, robotPosition } =
-    useWebSocket(`ws://${env.VITE_SERVER_HOST_ADDR}/ws`, MAX_POINTS);
+  const {
+    submapPoints,
+    rearScanPoints,
+    frontScanPoints,
+    robotPosition,
+    sensorState,
+    engineStatus,
+    systemStatus,
+    robotVelocity,
+    globalMap,
+  } = useWebSocket(`ws://${env.VITE_SERVER_HOST_ADDR}/ws`, MAX_POINTS);
 
   const { isPiPActive, togglePiP } = usePictureInPicture(canvasRef); // 훅 사용
 
@@ -34,11 +44,6 @@ function Main({ env }: any) {
     ...(pointVisible.front ? [3] : []),
     4,
   ].filter((v, i, a) => a.indexOf(v) === i);
-
-  // useEffect(() => {
-  //   console.log(selectedPoint.clientX);
-  //   console.log(selectedPoint.clientY);
-  // }, [selectedPoint]);
 
   useEffect(() => {
     // const container = containerRef.current;
@@ -55,8 +60,6 @@ function Main({ env }: any) {
       }
     };
 
-    // 이벤트 리스너 추가
-
     document.addEventListener("wheel", handleWheel);
     document.addEventListener("mousedown", handleClick);
 
@@ -67,8 +70,23 @@ function Main({ env }: any) {
     };
   }, []);
 
+  useEffect(() => {
+    console.log("ssssssssssssssssssssssssssss", submapPoints);
+  }, [submapPoints]);
+
   return (
     <div style={{ width: "100%", height: "93vh", position: "relative" }}>
+      {mode === "db" && (
+        <DbMode
+          sensorState={sensorState}
+          engineStatus={engineStatus}
+          systemStatus={systemStatus}
+          robotPosition={robotPosition}
+          robotVelocity={robotVelocity}
+        />
+      )}
+      {mode === "map" && <MapMode />}
+      {mode === "routes" && <RouteMode />}
       <Canvas
         orthographic
         style={{ background: "black", touchAction: "none" }}
@@ -91,10 +109,20 @@ function Main({ env }: any) {
             layer={1}
           />
         )}
+
+        {/* {globalMap && (
+          <Particles
+            points={globalMap}
+            pointColor={COLORS.globalMap}
+            layer={4}
+          />
+        )} */}
+
         {pointVisible.rear && (
           <Particles
             points={rearScanPoints}
             pointColor={COLORS.rearScan}
+            pointSize={2}
             layer={2}
           />
         )}
@@ -102,11 +130,11 @@ function Main({ env }: any) {
           <Particles
             points={frontScanPoints}
             pointColor={COLORS.frontScan}
+            pointSize={2}
             layer={3}
           />
         )}
         <PathDrawing key="path-drawing" isToggle={true} />
-
         <RobotMarker
           position={{ x: robotPosition.x, y: robotPosition.y }}
           yaw={robotPosition.yaw}
@@ -116,8 +144,6 @@ function Main({ env }: any) {
         <div
           style={{
             border: "3px solid #fffff",
-            // width: "50px",
-            // display: "fixed",
             position: "fixed",
             zIndex: 99999999999,
             left: `${mousePosition.x - 21}px`,

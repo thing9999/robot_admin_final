@@ -5,9 +5,9 @@ import { Configuration } from "../page/configuration/";
 import { DiagnosisMain } from "../page/diagnosis";
 import { UpdateMain } from "../page/update";
 import { MapsMain } from "../page/maps";
-import { DotMap } from "../page/dotmap";
+import { Dashboard } from "../page/dashboard";
 import { Playground } from "../page/playground";
-import { Slam } from "../page/slam";
+import { Routesx } from "../page/routesx";
 
 export const routes = createBrowserRouter([
   {
@@ -19,11 +19,7 @@ export const routes = createBrowserRouter([
         element: <App />,
         children: [{ path: "/" }],
       },
-      {
-        path: "slam",
-        element: <App />,
-        children: [{ path: "", element: <Slam /> }],
-      },
+
       {
         path: "topic",
         element: <App />,
@@ -50,10 +46,22 @@ export const routes = createBrowserRouter([
         children: [{ path: "", element: <MapsMain /> }],
       },
       {
-        path: "map",
+        path: "dashboard",
         element: <App />,
-        children: [{ path: "editor", element: <DotMap /> }],
+        children: [{ path: "", element: <Dashboard /> }],
       },
+      {
+        path: "routes",
+        element: <App />,
+        children: [{ path: "", element: <Routesx /> }],
+      },
+      // {
+      //   path: "navi",
+      //   element: <App />,
+      //   children: [{ path: "", element: <Navi /> }],
+      // },
+
+      //routes
     ],
   },
   {
