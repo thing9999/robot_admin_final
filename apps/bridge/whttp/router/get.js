@@ -10,13 +10,11 @@ module.exports = (redis) => {
         success: true,
         data: { key, value },
       });
-      // res.json({ key, value });
     } catch (error) {
       res.json({
         success: false,
         message: error.message,
       });
-      // res.status(500).json({ error: error.message });
     }
   });
 

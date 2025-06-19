@@ -434,13 +434,13 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       // viewType: VIEW_TYPE.TEXT
       let message = "";
       if (step.viewType === VIEW_TYPE.TEXT) {
-        message = "state: " + result.data.value;
+        message = "state : " + result.data.value;
       }
 
       if (step.viewType === VIEW_TYPE.PERCENT) {
-        message = result.data.value + "%";
+        message = result.data.value + " %";
         if (!result.data.value) {
-          message = "0%";
+          message = "0 %";
         }
       }
 

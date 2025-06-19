@@ -73,22 +73,40 @@ export default function Odometry() {
     wheelType: "Differencial",
     wheelDistanceX: 0.518,
     wheelDistanceY: 0.0,
-    gearRate: 1.5,
-    numOfPolePairs: 4,
-    TorqueConstant: 150,
-    EncoderCount: 6000,
-    RobotWheelRadiusM: 0.127,
-    RobotBetweenWheelDistM: 0.5054,
-    RatedCurrent: 100,
-    MaxCurrent: 255,
-    MaxCurrentLimit: 25,
-    HallStep: 26451,
-    HallStepOffset: 1023,
-    VelPidGainP: 3.5,
-    VelPidGainI: 0.5,
-    RatioOfPiToIp: 100,
-    CurrentCtrlDKp: 3.5,
-    CurrentCtrlDKi: 0.5,
+
+    torqueConstant: 150,
+    encoderCount: 6000,
+    ratedCurrent: 100,
+    hallStep: 26451,
+    hallStepOffset: 1023,
+    gearRatio: 300,
+    polePairs: 5,
+    wheelDiameter: 253,
+    maxCurrentI2t: 1800,
+    maxCurrentTorque: 1800,
+    maxVel: 1000,
+    acceleration: 1000,
+    velGainKp: 450,
+    velGainKi: 200,
+    ratioPi2ip: 100,
+    curGainDKp: 50,
+    curGainDKi: 10,
+    curGainDKa: 0,
+    curGainQKp: 50,
+    curGainQKi: 10,
+    curGainQKa: 0,
+    velCtrlLpfCoef: 10,
+    ballscrewLead: 0,
+    jackscrewGearRatio: 0,
+    liftStroke: 0,
+    liftTargetVel: 0,
+    reverseDirection: 1,
+    swapLeftRight: 0,
+    motorVoltage: 1,
+    velCtrlLpf: 1,
+    encHallDirReverse: 0,
+    disableParamUpdate: 0,
+
     wheel: {
       name: "middle_right",
       radius: 0.001,
@@ -230,25 +248,43 @@ export default function Odometry() {
         // Form 값 매핑
         const formValues = {
           WHEEL_TYPE: data.WHEEL_TYPE,
-          wheelItems: wheelArray,
           WHEEL_DISTANCE_X: data.WHEEL_DISTANCE_X,
           WHEEL_DISTANCE_Y: data.WHEEL_DISTANCE_Y,
-          GEAR_RATE: data.GEAR_RATE,
-          NUM_OF_POLE_PAIRS: data.NUM_OF_POLE_PAIRS,
+
           TORQUE_CONSTANT: data.TORQUE_CONSTANT,
           ENCODER_COUNT: data.ENCODER_COUNT,
-          ROBOT_WHEEL_RADIUS_M: data.ROBOT_WHEEL_RADIUS_M,
-          ROBOT_BETWEEN_WHEEL_DIST_M: data.ROBOT_BETWEEN_WHEEL_DIST_M,
           RATED_CURRENT: data.RATED_CURRENT,
-          MAX_CURRENT: data.MAX_CURRENT,
-          MAX_CURRENT_LIMIT: data.MAX_CURRENT_LIMIT,
           HALLSTEP: data.HALLSTEP,
           HALLSTEP_OFFSET: data.HALLSTEP_OFFSET,
-          VEL_PID_GAIN_P: data.VEL_PID_GAIN_P,
-          VEL_PID_GAIN_I: data.VEL_PID_GAIN_I,
-          RATIO_OF_PI_TO_IP: data.RATIO_OF_PI_TO_IP,
-          CURRENT_CTRL_D_KP: data.CURRENT_CTRL_D_KP,
-          CURRENT_CTRL_D_KI: data.CURRENT_CTRL_D_KI,
+          GEAR_RATIO: data.GEAR_RATIO,
+          POLE_PAIRS: data.POLE_PAIRS,
+          WHEEL_DIAMETER: data.WHEEL_DIAMETER,
+          MAX_CURRENT_I2T: data.MAX_CURRENT_I2T,
+          MAX_CURRENT_TORQUE: data.MAX_CURRENT_TORQUE,
+          MAX_VEL: data.MAX_VEL,
+          ACCELERATION: data.ACCELERATION,
+          VEL_GAIN_KP: data.VEL_GAIN_KP,
+          VEL_GAIN_KI: data.VEL_GAIN_KI,
+          RATIO_PI2IP: data.RATIO_PI2IP,
+          CUR_GAIN_D_KP: data.CUR_GAIN_D_KP,
+          CUR_GAIN_D_KI: data.CUR_GAIN_D_KI,
+          CUR_GAIN_D_KA: data.CUR_GAIN_D_KA,
+          CUR_GAIN_Q_KP: data.CUR_GAIN_Q_KP,
+          CUR_GAIN_Q_KI: data.CUR_GAIN_Q_KI,
+          CUR_GAIN_Q_KA: data.CUR_GAIN_Q_KA,
+          VEL_CTRL_LPF_COEF: data.VEL_CTRL_LPF_COEF,
+          BALLSCREW_LEAD: data.BALLSCREW_LEAD,
+          JACKSCREW_GEAR_RATIO: data.JACKSCREW_GEAR_RATIO,
+          LIFT_STROKE: data.LIFT_STROKE,
+          LIFT_TARGET_VEL: data.LIFT_TARGET_VEL,
+          REVERSE_DIRECTION: data.REVERSE_DIRECTION,
+          SWAP_LEFT_RIGHT: data.SWAP_LEFT_RIGHT,
+          MOTOR_VOLTAGE: data.MOTOR_VOLTAGE,
+          VEL_CTRL_LPF: data.VEL_CTRL_LPF,
+          ENC_HALL_DIR_REVERSE: data.ENC_HALL_DIR_REVERSE,
+          DISABLE_PARAM_UPDATE: data.DISABLE_PARAM_UPDATE,
+
+          wheelItems: wheelArray,
         };
 
         form_odom.setFieldsValue(formValues);
@@ -512,54 +548,6 @@ export default function Odometry() {
                 }}
               >
                 <Card style={{ width: "100%" }} size="small">
-                  <Form.Item label="Gear Rate" name="GEAR_RATE">
-                    <HorizonDiv>
-                      <InputNumber
-                        step={0.1}
-                        onChange={(value: any) =>
-                          handleInputNumberChange(["GEAR_RATE"], value)
-                        }
-                        defaultValue={wheelInfo.GEAR_RATE}
-                      />
-                      <Tooltip title="모터에 결합되는 감속기 기어 비율 설정">
-                        <MdHelp
-                          style={{
-                            fontSize: "20px",
-                            color: "#000",
-                            verticalAlign: "middle",
-                            paddingBottom: "2px",
-                          }}
-                        />
-                      </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
-                        초기화
-                      </Button>
-                    </HorizonDiv>
-                  </Form.Item>
-                  <Form.Item label="Motor Pole Pairs" name="NUM_OF_POLE_PAIRS">
-                    <HorizonDiv>
-                      <InputNumber
-                        step={1}
-                        onChange={(value: any) =>
-                          handleInputNumberChange(["NUM_OF_POLE_PAIRS"], value)
-                        }
-                        defaultValue={wheelInfo.NUM_OF_POLE_PAIRS}
-                      />
-                      <Tooltip title="모터 좌석의 극 쌍수를 설정, 극수가 8인경우 4을 입력">
-                        <MdHelp
-                          style={{
-                            fontSize: "20px",
-                            color: "#000",
-                            verticalAlign: "middle",
-                            paddingBottom: "2px",
-                          }}
-                        />
-                      </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
-                        초기화
-                      </Button>
-                    </HorizonDiv>
-                  </Form.Item>
                   <Form.Item label="Torque Constant" name="TORQUE_CONSTANT">
                     <HorizonDiv>
                       <InputNumber
@@ -584,6 +572,7 @@ export default function Odometry() {
                       </Button>
                     </HorizonDiv>
                   </Form.Item>
+
                   <Form.Item label="Encoder Count" name="ENCODER_COUNT">
                     <HorizonDiv>
                       <InputNumber
@@ -608,64 +597,8 @@ export default function Odometry() {
                       </Button>
                     </HorizonDiv>
                   </Form.Item>
-                  <Form.Item label="Wheel Radius" name="ROBOT_WHEEL_RADIUS_M">
-                    <HorizonDiv>
-                      <InputNumber
-                        step={0.001}
-                        onChange={(value: any) =>
-                          handleInputNumberChange(
-                            ["ROBOT_WHEEL_RADIUS_M"],
-                            value
-                          )
-                        }
-                        defaultValue={wheelInfo.ROBOT_WHEEL_RADIUS_M}
-                      />
-                      <Tooltip title="로봇 바퀴의 지름 설정">
-                        <MdHelp
-                          style={{
-                            fontSize: "20px",
-                            color: "#000",
-                            verticalAlign: "middle",
-                            paddingBottom: "2px",
-                          }}
-                        />
-                      </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
-                        초기화
-                      </Button>
-                    </HorizonDiv>
-                  </Form.Item>
-                  <Form.Item
-                    label="Wheel Between Distance"
-                    name="ROBOT_BETWEEN_WHEEL_DIST_M"
-                  >
-                    <HorizonDiv>
-                      <InputNumber
-                        step={0.001}
-                        onChange={(value: any) =>
-                          handleInputNumberChange(
-                            ["ROBOT_BETWEEN_WHEEL_DIST_M"],
-                            value
-                          )
-                        }
-                        defaultValue={wheelInfo.ROBOT_BETWEEN_WHEEL_DIST_M}
-                      />
-                      <Tooltip title="로봇 바퀴 사이 거리">
-                        <MdHelp
-                          style={{
-                            fontSize: "20px",
-                            color: "#000",
-                            verticalAlign: "middle",
-                            paddingBottom: "2px",
-                          }}
-                        />
-                      </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
-                        초기화
-                      </Button>
-                    </HorizonDiv>
-                  </Form.Item>
-                  <Form.Item label="정격전류" name="RATED_CURRENT">
+
+                  <Form.Item label="정격 전류" name="RATED_CURRENT">
                     <HorizonDiv>
                       <InputNumber
                         step={1}
@@ -689,54 +622,7 @@ export default function Odometry() {
                       </Button>
                     </HorizonDiv>
                   </Form.Item>
-                  <Form.Item label="I2T Limit 전류" name="MAX_CURRENT">
-                    <HorizonDiv>
-                      <InputNumber
-                        step={1}
-                        onChange={(value: any) =>
-                          handleInputNumberChange(["MAX_CURRENT"], value)
-                        }
-                        defaultValue={wheelInfo.MAX_CURRENT}
-                      />
-                      <Tooltip title="I2T Limit 계산을 위한 최대 입력 전류 입력">
-                        <MdHelp
-                          style={{
-                            fontSize: "20px",
-                            color: "#000",
-                            verticalAlign: "middle",
-                            paddingBottom: "2px",
-                          }}
-                        />
-                      </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
-                        초기화
-                      </Button>
-                    </HorizonDiv>
-                  </Form.Item>
-                  <Form.Item label="최대 전류" name="MAX_CURRENT_LIMIT">
-                    <HorizonDiv>
-                      <InputNumber
-                        step={1}
-                        onChange={(value: any) =>
-                          handleInputNumberChange(["MAX_CURRENT_LIMIT"], value)
-                        }
-                        defaultValue={wheelInfo.MAX_CURRENT_LIMIT}
-                      />
-                      <Tooltip title="모터 최대 입력 전류 설정">
-                        <MdHelp
-                          style={{
-                            fontSize: "20px",
-                            color: "#000",
-                            verticalAlign: "middle",
-                            paddingBottom: "2px",
-                          }}
-                        />
-                      </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
-                        초기화
-                      </Button>
-                    </HorizonDiv>
-                  </Form.Item>
+
                   <Form.Item label="Hall Step" name="HALLSTEP">
                     <HorizonDiv>
                       <InputNumber
@@ -785,64 +671,17 @@ export default function Odometry() {
                       </Button>
                     </HorizonDiv>
                   </Form.Item>
-                  <Form.Item label="P-Gain" name="VEL_PID_GAIN_P">
-                    <HorizonDiv>
-                      <InputNumber
-                        step={0.1}
-                        onChange={(value: any) =>
-                          handleInputNumberChange(["VEL_PID_GAIN_P"], value)
-                        }
-                        defaultValue={wheelInfo.VEL_PID_GAIN_P}
-                      />
-                      <Tooltip title="PI 속도제어기 P-Gain">
-                        <MdHelp
-                          style={{
-                            fontSize: "20px",
-                            color: "#000",
-                            verticalAlign: "middle",
-                            paddingBottom: "2px",
-                          }}
-                        />
-                      </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
-                        초기화
-                      </Button>
-                    </HorizonDiv>
-                  </Form.Item>
-                  <Form.Item label="I-Gain" name="VEL_PID_GAIN_I">
-                    <HorizonDiv>
-                      <InputNumber
-                        step={0.1}
-                        onChange={(value: any) =>
-                          handleInputNumberChange(["VEL_PID_GAIN_I"], value)
-                        }
-                        defaultValue={wheelInfo.VEL_PID_GAIN_I}
-                      />
-                      <Tooltip title="PI 속도제어기 I-Gain">
-                        <MdHelp
-                          style={{
-                            fontSize: "20px",
-                            color: "#000",
-                            verticalAlign: "middle",
-                            paddingBottom: "2px",
-                          }}
-                        />
-                      </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
-                        초기화
-                      </Button>
-                    </HorizonDiv>
-                  </Form.Item>
-                  <Form.Item label="IP Ratio" name="RATIO_OF_PI_TO_IP">
+
+                  <Form.Item label="Gear Ratio" name="GEAR_RATIO">
                     <HorizonDiv>
                       <InputNumber
                         step={1}
                         onChange={(value: any) =>
-                          handleInputNumberChange(["RATIO_OF_PI_TO_IP"], value)
+                          handleInputNumberChange(["GEAR_RATIO"], value)
                         }
-                        defaultValue={wheelInfo.RATIO_OF_PI_TO_IP}
+                        defaultValue={wheelInfo.GEAR_RATIO}
                       />
-                      <Tooltip title="IP 제어기 비율 설정">
+                      <Tooltip title="Gear Ratio">
                         <MdHelp
                           style={{
                             fontSize: "20px",
@@ -857,16 +696,17 @@ export default function Odometry() {
                       </Button>
                     </HorizonDiv>
                   </Form.Item>
-                  <Form.Item label="P-gain(D-axis)" name="CURRENT_CTRL_D_KP">
+
+                  <Form.Item label="Pole Pairs" name="POLE_PAIRS">
                     <HorizonDiv>
                       <InputNumber
-                        step={0.1}
+                        step={1}
                         onChange={(value: any) =>
-                          handleInputNumberChange(["CURRENT_CTRL_D_KP"], value)
+                          handleInputNumberChange(["POLE_PAIRS"], value)
                         }
-                        defaultValue={wheelInfo.CURRENT_CTRL_D_KP}
+                        defaultValue={wheelInfo.POLE_PAIRS}
                       />
-                      <Tooltip title="D축 PI 전류 제어기 P-Gain">
+                      <Tooltip title="Pole Pairs">
                         <MdHelp
                           style={{
                             fontSize: "20px",
@@ -881,16 +721,637 @@ export default function Odometry() {
                       </Button>
                     </HorizonDiv>
                   </Form.Item>
-                  <Form.Item label="I-gain(D-axis)" name="CURRENT_CTRL_D_KI">
+
+                  <Form.Item label="Wheel Diameter" name="WHEEL_DIAMETER">
                     <HorizonDiv>
                       <InputNumber
-                        step={0.1}
+                        step={1}
                         onChange={(value: any) =>
-                          handleInputNumberChange(["CURRENT_CTRL_D_KI"], value)
+                          handleInputNumberChange(["WHEEL_DIAMETER"], value)
                         }
-                        defaultValue={wheelInfo.CURRENT_CTRL_D_KI}
+                        defaultValue={wheelInfo.WHEEL_DIAMETER}
                       />
-                      <Tooltip title="D축 PI 전류 제어기 I-Gain">
+                      <Tooltip title="Wheel Diameter">
+                        <MdHelp
+                          style={{
+                            fontSize: "20px",
+                            color: "#000",
+                            verticalAlign: "middle",
+                            paddingBottom: "2px",
+                          }}
+                        />
+                      </Tooltip>
+                      <Button size="small" style={{ marginLeft: "auto" }}>
+                        초기화
+                      </Button>
+                    </HorizonDiv>
+                  </Form.Item>
+
+                  <Form.Item label="I2T Limit 전류" name="MAX_CURRENT_I2T">
+                    <HorizonDiv>
+                      <InputNumber
+                        step={1}
+                        onChange={(value: any) =>
+                          handleInputNumberChange(["MAX_CURRENT_I2T"], value)
+                        }
+                        defaultValue={wheelInfo.MAX_CURRENT_I2T}
+                      />
+                      <Tooltip title="I2T Limit 전류">
+                        <MdHelp
+                          style={{
+                            fontSize: "20px",
+                            color: "#000",
+                            verticalAlign: "middle",
+                            paddingBottom: "2px",
+                          }}
+                        />
+                      </Tooltip>
+                      <Button size="small" style={{ marginLeft: "auto" }}>
+                        초기화
+                      </Button>
+                    </HorizonDiv>
+                  </Form.Item>
+
+                  <Form.Item label="최대 전류" name="MAX_CURRENT_TORQUE">
+                    <HorizonDiv>
+                      <InputNumber
+                        step={1}
+                        onChange={(value: any) =>
+                          handleInputNumberChange(["MAX_CURRENT_TORQUE"], value)
+                        }
+                        defaultValue={wheelInfo.MAX_CURRENT_TORQUE}
+                      />
+                      <Tooltip title="모터 최대 입력 전류 설정">
+                        <MdHelp
+                          style={{
+                            fontSize: "20px",
+                            color: "#000",
+                            verticalAlign: "middle",
+                            paddingBottom: "2px",
+                          }}
+                        />
+                      </Tooltip>
+                      <Button size="small" style={{ marginLeft: "auto" }}>
+                        초기화
+                      </Button>
+                    </HorizonDiv>
+                  </Form.Item>
+                  <Form.Item label="최대 속도" name="MAX_VEL">
+                    <HorizonDiv>
+                      <InputNumber
+                        step={1}
+                        onChange={(value: any) =>
+                          handleInputNumberChange(["MAX_VEL"], value)
+                        }
+                        defaultValue={wheelInfo.MAX_VEL}
+                      />
+                      <Tooltip title="최대 속도">
+                        <MdHelp
+                          style={{
+                            fontSize: "20px",
+                            color: "#000",
+                            verticalAlign: "middle",
+                            paddingBottom: "2px",
+                          }}
+                        />
+                      </Tooltip>
+                      <Button size="small" style={{ marginLeft: "auto" }}>
+                        초기화
+                      </Button>
+                    </HorizonDiv>
+                  </Form.Item>
+
+                  <Form.Item label="가속도" name="ACCELERATION">
+                    <HorizonDiv>
+                      <InputNumber
+                        step={1}
+                        onChange={(value: any) =>
+                          handleInputNumberChange(["ACCELERATION"], value)
+                        }
+                        defaultValue={wheelInfo.ACCELERATION}
+                      />
+                      <Tooltip title="가속도">
+                        <MdHelp
+                          style={{
+                            fontSize: "20px",
+                            color: "#000",
+                            verticalAlign: "middle",
+                            paddingBottom: "2px",
+                          }}
+                        />
+                      </Tooltip>
+                      <Button size="small" style={{ marginLeft: "auto" }}>
+                        초기화
+                      </Button>
+                    </HorizonDiv>
+                  </Form.Item>
+                  <Form.Item label="P-Gain" name="VEL_GAIN_KP">
+                    <HorizonDiv>
+                      <InputNumber
+                        step={1}
+                        onChange={(value: any) =>
+                          handleInputNumberChange(["VEL_GAIN_KP"], value)
+                        }
+                        defaultValue={wheelInfo.VEL_GAIN_KP}
+                      />
+                      <Tooltip title="P-Gain">
+                        <MdHelp
+                          style={{
+                            fontSize: "20px",
+                            color: "#000",
+                            verticalAlign: "middle",
+                            paddingBottom: "2px",
+                          }}
+                        />
+                      </Tooltip>
+                      <Button size="small" style={{ marginLeft: "auto" }}>
+                        초기화
+                      </Button>
+                    </HorizonDiv>
+                  </Form.Item>
+                  <Form.Item label="I-Gain" name="VEL_GAIN_KI">
+                    <HorizonDiv>
+                      <InputNumber
+                        step={1}
+                        onChange={(value: any) =>
+                          handleInputNumberChange(["VEL_GAIN_KI"], value)
+                        }
+                        defaultValue={wheelInfo.VEL_GAIN_KI}
+                      />
+                      <Tooltip title="I-Gain">
+                        <MdHelp
+                          style={{
+                            fontSize: "20px",
+                            color: "#000",
+                            verticalAlign: "middle",
+                            paddingBottom: "2px",
+                          }}
+                        />
+                      </Tooltip>
+                      <Button size="small" style={{ marginLeft: "auto" }}>
+                        초기화
+                      </Button>
+                    </HorizonDiv>
+                  </Form.Item>
+                  <Form.Item label="IP Ratio" name="RATIO_PI2IP">
+                    <HorizonDiv>
+                      <InputNumber
+                        step={1}
+                        onChange={(value: any) =>
+                          handleInputNumberChange(["RATIO_PI2IP"], value)
+                        }
+                        defaultValue={wheelInfo.RATIO_PI2IP}
+                      />
+                      <Tooltip title="IP Ratio">
+                        <MdHelp
+                          style={{
+                            fontSize: "20px",
+                            color: "#000",
+                            verticalAlign: "middle",
+                            paddingBottom: "2px",
+                          }}
+                        />
+                      </Tooltip>
+                      <Button size="small" style={{ marginLeft: "auto" }}>
+                        초기화
+                      </Button>
+                    </HorizonDiv>
+                  </Form.Item>
+
+                  <Form.Item label="P-Gain (D-axis)" name="CUR_GAIN_D_KP">
+                    <HorizonDiv>
+                      <InputNumber
+                        step={1}
+                        onChange={(value: any) =>
+                          handleInputNumberChange(["CUR_GAIN_D_KP"], value)
+                        }
+                        defaultValue={wheelInfo.CUR_GAIN_D_KP}
+                      />
+                      <Tooltip title="P-Gain (D-axis)">
+                        <MdHelp
+                          style={{
+                            fontSize: "20px",
+                            color: "#000",
+                            verticalAlign: "middle",
+                            paddingBottom: "2px",
+                          }}
+                        />
+                      </Tooltip>
+                      <Button size="small" style={{ marginLeft: "auto" }}>
+                        초기화
+                      </Button>
+                    </HorizonDiv>
+                  </Form.Item>
+
+                  <Form.Item label="P-Gain (Q-axis)" name="CUR_GAIN_Q_KP">
+                    <HorizonDiv>
+                      <InputNumber
+                        step={1}
+                        onChange={(value: any) =>
+                          handleInputNumberChange(["CUR_GAIN_Q_KP"], value)
+                        }
+                        defaultValue={wheelInfo.CUR_GAIN_Q_KP}
+                      />
+                      <Tooltip title="P-Gain (Q-axis)">
+                        <MdHelp
+                          style={{
+                            fontSize: "20px",
+                            color: "#000",
+                            verticalAlign: "middle",
+                            paddingBottom: "2px",
+                          }}
+                        />
+                      </Tooltip>
+                      <Button size="small" style={{ marginLeft: "auto" }}>
+                        초기화
+                      </Button>
+                    </HorizonDiv>
+                  </Form.Item>
+
+                  <Form.Item label="I-Gain (D-axis)" name="CUR_GAIN_D_KI">
+                    <HorizonDiv>
+                      <InputNumber
+                        step={1}
+                        onChange={(value: any) =>
+                          handleInputNumberChange(["CUR_GAIN_D_KI"], value)
+                        }
+                        defaultValue={wheelInfo.CUR_GAIN_D_KI}
+                      />
+                      <Tooltip title="I-Gain (D-axis)">
+                        <MdHelp
+                          style={{
+                            fontSize: "20px",
+                            color: "#000",
+                            verticalAlign: "middle",
+                            paddingBottom: "2px",
+                          }}
+                        />
+                      </Tooltip>
+                      <Button size="small" style={{ marginLeft: "auto" }}>
+                        초기화
+                      </Button>
+                    </HorizonDiv>
+                  </Form.Item>
+
+                  <Form.Item label="I-Gain (Q-axis)" name="CUR_GAIN_Q_KI">
+                    <HorizonDiv>
+                      <InputNumber
+                        step={1}
+                        onChange={(value: any) =>
+                          handleInputNumberChange(["CUR_GAIN_Q_KI"], value)
+                        }
+                        defaultValue={wheelInfo.CUR_GAIN_Q_KI}
+                      />
+                      <Tooltip title="I-Gain (Q-axis)">
+                        <MdHelp
+                          style={{
+                            fontSize: "20px",
+                            color: "#000",
+                            verticalAlign: "middle",
+                            paddingBottom: "2px",
+                          }}
+                        />
+                      </Tooltip>
+                      <Button size="small" style={{ marginLeft: "auto" }}>
+                        초기화
+                      </Button>
+                    </HorizonDiv>
+                  </Form.Item>
+
+                  <Form.Item label="Anti wind-up (D-axis)" name="CUR_GAIN_D_KA">
+                    <HorizonDiv>
+                      <InputNumber
+                        step={1}
+                        onChange={(value: any) =>
+                          handleInputNumberChange(["CUR_GAIN_D_KA"], value)
+                        }
+                        defaultValue={wheelInfo.CUR_GAIN_D_KA}
+                      />
+                      <Tooltip title="Anti wind-up (D-axis)">
+                        <MdHelp
+                          style={{
+                            fontSize: "20px",
+                            color: "#000",
+                            verticalAlign: "middle",
+                            paddingBottom: "2px",
+                          }}
+                        />
+                      </Tooltip>
+                      <Button size="small" style={{ marginLeft: "auto" }}>
+                        초기화
+                      </Button>
+                    </HorizonDiv>
+                  </Form.Item>
+
+                  <Form.Item label="Anti wind-up (Q-axis)" name="CUR_GAIN_Q_KA">
+                    <HorizonDiv>
+                      <InputNumber
+                        step={1}
+                        onChange={(value: any) =>
+                          handleInputNumberChange(["CUR_GAIN_Q_KA"], value)
+                        }
+                        defaultValue={wheelInfo.CUR_GAIN_Q_KA}
+                      />
+                      <Tooltip title="Anti wind-up (Q-axis)">
+                        <MdHelp
+                          style={{
+                            fontSize: "20px",
+                            color: "#000",
+                            verticalAlign: "middle",
+                            paddingBottom: "2px",
+                          }}
+                        />
+                      </Tooltip>
+                      <Button size="small" style={{ marginLeft: "auto" }}>
+                        초기화
+                      </Button>
+                    </HorizonDiv>
+                  </Form.Item>
+
+                  <Form.Item
+                    label="속도제어기 출력 LPF 계수"
+                    name="VEL_CTRL_LPF_COEF"
+                  >
+                    <HorizonDiv>
+                      <InputNumber
+                        step={1}
+                        onChange={(value: any) =>
+                          handleInputNumberChange(["VEL_CTRL_LPF_COEF"], value)
+                        }
+                        defaultValue={wheelInfo.VEL_CTRL_LPF_COEF}
+                      />
+                      <Tooltip title="속도제어기 출력 LPF 계수">
+                        <MdHelp
+                          style={{
+                            fontSize: "20px",
+                            color: "#000",
+                            verticalAlign: "middle",
+                            paddingBottom: "2px",
+                          }}
+                        />
+                      </Tooltip>
+                      <Button size="small" style={{ marginLeft: "auto" }}>
+                        초기화
+                      </Button>
+                    </HorizonDiv>
+                  </Form.Item>
+
+                  <Form.Item label="Ballscrew Lead" name="BALLSCREW_LEAD">
+                    <HorizonDiv>
+                      <InputNumber
+                        step={1}
+                        onChange={(value: any) =>
+                          handleInputNumberChange(["BALLSCREW_LEAD"], value)
+                        }
+                        defaultValue={wheelInfo.BALLSCREW_LEAD}
+                      />
+                      <Tooltip title="Ballscrew Lead">
+                        <MdHelp
+                          style={{
+                            fontSize: "20px",
+                            color: "#000",
+                            verticalAlign: "middle",
+                            paddingBottom: "2px",
+                          }}
+                        />
+                      </Tooltip>
+                      <Button size="small" style={{ marginLeft: "auto" }}>
+                        초기화
+                      </Button>
+                    </HorizonDiv>
+                  </Form.Item>
+
+                  <Form.Item
+                    label="Jackscrew Gear Ratio"
+                    name="JACKSCREW_GEAR_RATIO"
+                  >
+                    <HorizonDiv>
+                      <InputNumber
+                        step={1}
+                        onChange={(value: any) =>
+                          handleInputNumberChange(
+                            ["JACKSCREW_GEAR_RATIO"],
+                            value
+                          )
+                        }
+                        defaultValue={wheelInfo.JACKSCREW_GEAR_RATIO}
+                      />
+                      <Tooltip title="Jackscrew Gear Ratio">
+                        <MdHelp
+                          style={{
+                            fontSize: "20px",
+                            color: "#000",
+                            verticalAlign: "middle",
+                            paddingBottom: "2px",
+                          }}
+                        />
+                      </Tooltip>
+                      <Button size="small" style={{ marginLeft: "auto" }}>
+                        초기화
+                      </Button>
+                    </HorizonDiv>
+                  </Form.Item>
+
+                  <Form.Item label="Lift Stroke" name="LIFT_STROKE">
+                    <HorizonDiv>
+                      <InputNumber
+                        step={1}
+                        onChange={(value: any) =>
+                          handleInputNumberChange(["LIFT_STROKE"], value)
+                        }
+                        defaultValue={wheelInfo.LIFT_STROKE}
+                      />
+                      <Tooltip title="Lift Stroke">
+                        <MdHelp
+                          style={{
+                            fontSize: "20px",
+                            color: "#000",
+                            verticalAlign: "middle",
+                            paddingBottom: "2px",
+                          }}
+                        />
+                      </Tooltip>
+                      <Button size="small" style={{ marginLeft: "auto" }}>
+                        초기화
+                      </Button>
+                    </HorizonDiv>
+                  </Form.Item>
+
+                  <Form.Item label="Lift 속도" name="LIFT_TARGET_VEL">
+                    <HorizonDiv>
+                      <InputNumber
+                        step={1}
+                        onChange={(value: any) =>
+                          handleInputNumberChange(["LIFT_TARGET_VEL"], value)
+                        }
+                        defaultValue={wheelInfo.LIFT_TARGET_VEL}
+                      />
+                      <Tooltip title="Lift 속도">
+                        <MdHelp
+                          style={{
+                            fontSize: "20px",
+                            color: "#000",
+                            verticalAlign: "middle",
+                            paddingBottom: "2px",
+                          }}
+                        />
+                      </Tooltip>
+                      <Button size="small" style={{ marginLeft: "auto" }}>
+                        초기화
+                      </Button>
+                    </HorizonDiv>
+                  </Form.Item>
+
+                  <Form.Item label="주행 방향 반전" name="REVERSE_DIRECTION">
+                    <HorizonDiv>
+                      <InputNumber
+                        step={1}
+                        onChange={(value: any) =>
+                          handleInputNumberChange(["REVERSE_DIRECTION"], value)
+                        }
+                        defaultValue={wheelInfo.REVERSE_DIRECTION}
+                      />
+                      <Tooltip title="0: 미반전, 1: 반전">
+                        <MdHelp
+                          style={{
+                            fontSize: "20px",
+                            color: "#000",
+                            verticalAlign: "middle",
+                            paddingBottom: "2px",
+                          }}
+                        />
+                      </Tooltip>
+                      <Button size="small" style={{ marginLeft: "auto" }}>
+                        초기화
+                      </Button>
+                    </HorizonDiv>
+                  </Form.Item>
+
+                  <Form.Item label="좌우 방향 반전" name="SWAP_LEFT_RIGHT">
+                    <HorizonDiv>
+                      <InputNumber
+                        step={1}
+                        onChange={(value: any) =>
+                          handleInputNumberChange(["SWAP_LEFT_RIGHT"], value)
+                        }
+                        defaultValue={wheelInfo.SWAP_LEFT_RIGHT}
+                      />
+                      <Tooltip title="0: 미반전, 1: 반전">
+                        <MdHelp
+                          style={{
+                            fontSize: "20px",
+                            color: "#000",
+                            verticalAlign: "middle",
+                            paddingBottom: "2px",
+                          }}
+                        />
+                      </Tooltip>
+                      <Button size="small" style={{ marginLeft: "auto" }}>
+                        초기화
+                      </Button>
+                    </HorizonDiv>
+                  </Form.Item>
+
+                  <Form.Item label="Motor 입력 전압" name="MOTOR_VOLTAGE">
+                    <HorizonDiv>
+                      <InputNumber
+                        step={1}
+                        onChange={(value: any) =>
+                          handleInputNumberChange(["MOTOR_VOLTAGE"], value)
+                        }
+                        defaultValue={wheelInfo.MOTOR_VOLTAGE}
+                      />
+                      <Tooltip title="0: 24V, 1: 48V">
+                        <MdHelp
+                          style={{
+                            fontSize: "20px",
+                            color: "#000",
+                            verticalAlign: "middle",
+                            paddingBottom: "2px",
+                          }}
+                        />
+                      </Tooltip>
+                      <Button size="small" style={{ marginLeft: "auto" }}>
+                        초기화
+                      </Button>
+                    </HorizonDiv>
+                  </Form.Item>
+
+                  <Form.Item
+                    label="속도 제어기 출력 LPF 사용 여부"
+                    name="VEL_CTRL_LPF"
+                  >
+                    <HorizonDiv>
+                      <InputNumber
+                        step={1}
+                        onChange={(value: any) =>
+                          handleInputNumberChange(["VEL_CTRL_LPF"], value)
+                        }
+                        defaultValue={wheelInfo.VEL_CTRL_LPF}
+                      />
+                      <Tooltip title="0: 미사용, 1: 사용">
+                        <MdHelp
+                          style={{
+                            fontSize: "20px",
+                            color: "#000",
+                            verticalAlign: "middle",
+                            paddingBottom: "2px",
+                          }}
+                        />
+                      </Tooltip>
+                      <Button size="small" style={{ marginLeft: "auto" }}>
+                        초기화
+                      </Button>
+                    </HorizonDiv>
+                  </Form.Item>
+
+                  <Form.Item
+                    label="모터 정회전(UVW) 시 Encoder Count 증감 여부"
+                    name="ENC_HALL_DIR_REVERSE"
+                  >
+                    <HorizonDiv>
+                      <InputNumber
+                        step={1}
+                        onChange={(value: any) =>
+                          handleInputNumberChange(
+                            ["ENC_HALL_DIR_REVERSE"],
+                            value
+                          )
+                        }
+                        defaultValue={wheelInfo.ENC_HALL_DIR_REVERSE}
+                      />
+                      <Tooltip title="0: 증가, 1: 감소">
+                        <MdHelp
+                          style={{
+                            fontSize: "20px",
+                            color: "#000",
+                            verticalAlign: "middle",
+                            paddingBottom: "2px",
+                          }}
+                        />
+                      </Tooltip>
+                      <Button size="small" style={{ marginLeft: "auto" }}>
+                        초기화
+                      </Button>
+                    </HorizonDiv>
+                  </Form.Item>
+
+                  <Form.Item
+                    label="Parameter Update 미사용"
+                    name="DISABLE_PARAM_UPDATE"
+                  >
+                    <HorizonDiv>
+                      <InputNumber
+                        step={1}
+                        onChange={(value: any) =>
+                          handleInputNumberChange(
+                            ["DISABLE_PARAM_UPDATE"],
+                            value
+                          )
+                        }
+                        defaultValue={wheelInfo.DISABLE_PARAM_UPDATE}
+                      />
+                      <Tooltip title="Parameter Update 미사용">
                         <MdHelp
                           style={{
                             fontSize: "20px",
