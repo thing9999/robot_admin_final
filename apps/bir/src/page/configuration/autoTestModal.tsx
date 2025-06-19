@@ -112,11 +112,18 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
   const [isSmallModalOpen, setIsSmallModalOpen] = useState(false); // 작은 모달 상태
   const [remainingTime, setRemainingTime] = useState(5); // 남은 시간 상태 추가
   const intervalIds = useRef<NodeJS.Timeout[]>([]); // 인터벌 ID 저장
-  const resolveRef = useRef<(value: any) => void>(); // Promise 해결 함수 저장
+  const resolveRef = useRef<any>(null); // Promise 해결 함수 저장
   const currentStepIndexRef = useRef<number>(0); // 현재 단계 인덱스 저장
-  const updatedMsgRef = useRef<any[]>([]); // 메시지 배열 저장
-  const [estopSwitchStatus, setStopSwitchStatus] = useState("");
   const timerIds = useRef<NodeJS.Timeout[]>([]); // 타이머 ID 저장용 ref 추가
+  const [currentStep, setCurrentStep] = useState<any>(null); // 현재 단계 객체 저장
+
+  const VIEW_TYPE = {
+    OKNG: "okng", // 0: ng, 1: ok
+    CHECK: "check", // 일정 시간 팝업 띄우고 ok, ng
+    TEXT: "text", // 결과 텍스트 출력
+    PERCENT: "percent", // 퍼센트 표시
+    VALUE: "value", // 값이 있으면 ok, 없으면 ng
+  };
 
   const stepListOrgin = [
     {
@@ -127,6 +134,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       sucessMsg: "",
       failMsg: "",
       active: true,
+      viewType: VIEW_TYPE.OKNG,
     },
     {
       no: 2,
@@ -136,148 +144,186 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       sucessMsg: "",
       failMsg: "",
       active: true,
+      viewType: VIEW_TYPE.OKNG,
     },
     {
       no: 3,
-      title: "비상 정지(EMS) 버튼1 신호",
+      title: "비상 정지(EMS) 버튼 신호",
       key: "estop_switch_status",
       desc: "비상정지 버튼 누를 경우 신호 확인",
       sucessMsg: "",
       failMsg: "",
       active: true,
+      viewType: VIEW_TYPE.CHECK,
     },
     {
       no: 4,
+      title: "브레이크 릴리즈 버튼",
+      key: "brake_release_switch",
+      desc: "브레이크 릴리즈 버튼 누른 후 brake 풀림 확인",
+      sucessMsg: "",
+      failMsg: "",
+      active: true,
+      viewType: VIEW_TYPE.CHECK,
+    },
+    {
+      no: 5,
       title: "브레이크 확인",
-      key: "start_switch",
+      key: "brake_status",
       desc: "비상정지 버튼 누른 후 brake 걸림 확인",
       sucessMsg: "",
       failMsg:
         "비상정지를 눌렀으나 Brake가 체결되지 않았습니다\nBrake 설정을 확인해 주세요",
-      active: false,
-    },
-    {
-      no: 5,
-      title: "브레이크 릴리즈 버튼",
-      key: "start_switch",
-      desc: "브레이크 릴리즈 버튼 누른 후 brake 풀림 확인",
-      sucessMsg: "",
-      failMsg: "",
-      active: false,
+      active: true,
+      viewType: VIEW_TYPE.OKNG,
     },
     {
       no: 6,
       title: "IMU",
-      key: "start_switch",
+      key: "",
       desc: "IMU Sensor 동작 확인",
       sucessMsg: "",
       failMsg: "",
       active: false,
+      viewType: VIEW_TYPE.OKNG,
     },
     {
       no: 7,
       title: "CAN 통신",
-      key: "start_switch",
+      key: "",
       desc: "CAN 통신 동작 확인",
       sucessMsg: "",
       failMsg: "",
       active: false,
+      viewType: VIEW_TYPE.OKNG,
     },
     {
       no: 8,
       title: "전방 라이다",
-      key: "start_switch",
+      key: "scan",
       desc: "전진 시 장애물에 의한 정지 확인(Protection)",
       sucessMsg: "",
       failMsg: "",
-      active: false,
+      active: true,
+      viewType: VIEW_TYPE.VALUE,
     },
     {
       no: 9,
       title: "후방 라이다",
-      key: "start_switch",
+      key: "rear_scan",
       desc: "후진 시 장애물에 의한 정지 확인(Protection)",
       sucessMsg: "",
       failMsg: "",
-      active: false,
+      active: true,
+      viewType: VIEW_TYPE.VALUE,
     },
     {
       no: 10,
       title: "범퍼 신호",
-      key: "start_switch",
+      key: "bumper_status",
       desc: "주행 중 범퍼 신호 및 정지 확인",
       sucessMsg: "",
       failMsg: "",
-      active: false,
+      active: true,
+      viewType: VIEW_TYPE.OKNG,
     },
     {
       no: 11,
       title: "FAN 동작",
-      key: "start_switch",
+      key: "",
       desc: "FAN 동작 여부 확인",
       sucessMsg: "",
       failMsg: "",
       active: false,
+      viewType: VIEW_TYPE.OKNG,
     },
     {
       no: 12,
       title: "LED 동작",
-      key: "start_switch",
+      key: "",
       desc: "LED 동작 여부 확인",
       sucessMsg: "",
       failMsg: "",
       active: false,
+      viewType: VIEW_TYPE.OKNG,
     },
     {
       no: 13,
       title: "주행메뉴얼/오토스위치",
-      key: "start_switch",
+      key: "joy_mode",
       desc: "스위치 버튼 신호 확인(수동/자동)",
       sucessMsg: "",
       failMsg: "",
-      active: false,
+      active: true,
+      viewType: VIEW_TYPE.OKNG, // 결과 예외 처리  (0: Auto, 1: Manual)
     },
     {
       no: 14,
       title: "Relay Out Port 1",
-      key: "start_switch",
+      key: "",
       desc: "Port 1 신호 확인",
       sucessMsg: "",
       failMsg: "",
       active: false,
+      viewType: VIEW_TYPE.OKNG,
     },
     {
       no: 15,
       title: "Relay Out Port 2",
-      key: "start_switch",
+      key: "",
       desc: "Port 2 신호 확인",
       sucessMsg: "",
       failMsg: "",
       active: false,
+      viewType: VIEW_TYPE.OKNG,
     },
     {
       no: 16,
       title: "모터 동작",
-      key: "start_switch",
+      key: "encoder_error",
       desc: "전진/후진/회전 동작 확인",
       sucessMsg: "",
       failMsg: "",
-      active: false,
+      active: true,
+      viewType: VIEW_TYPE.OKNG,
+    },
+    {
+      no: 17,
+      title: "모터 전류 Overflow",
+      key: "current_limit",
+      desc: "모터 전류 Overflow",
+      sucessMsg: "",
+      failMsg: "",
+      active: true,
+      viewType: VIEW_TYPE.OKNG,
+    },
+    {
+      no: 18,
+      title: "안전제어기 state",
+      key: "safety_state",
+      desc: "안전제어기 state",
+      sucessMsg: "",
+      failMsg: "",
+      active: true,
+      viewType: VIEW_TYPE.TEXT,
+    },
+    {
+      no: 19,
+      title: "배터리 상태",
+      key: "battery_status",
+      desc: "배터리 상태",
+      sucessMsg: "",
+      failMsg: "",
+      active: true,
+      viewType: VIEW_TYPE.PERCENT,
     },
   ];
-
-  const [stepList, setStepList] = useState(stepListOrgin);
 
   // axios로 서버에 요청 보내는 함수
   const fetchStepStatus = async (key: string) => {
     // setLoading(true);
     try {
       const data = await getStatus(key);
-      console.log("data :::::::::: ", data);
-      // if (data === undefined || data === null) {
-      //   console.log("에러");
-      //   return;
-      // }
       return data;
     } catch (err) {
       // setError('Error loading users');
@@ -304,11 +350,12 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
     const newMessages: any = [];
 
     // stepList를 순회하며 axios 요청
-    for (const step of stepList) {
-      // if (!step.active) continue; // 비활성 단계는 건너뜀
+    for (const step of stepListOrgin) {
+      if (!step.active) continue; // 비활성 단계는 건너뜀
 
       // no: 3일 때 작은 모달 띄우기
-      if (step.no === 3) {
+      if (step.no === 3 || step.no === 4) {
+        setCurrentStep(step); // 현재 단계 객체 저장
         setIsSmallModalOpen(true);
         setRemainingTime(5); // 모달이 열릴 때 타이머 초기화
 
@@ -317,29 +364,33 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
           resolveRef.current = resolve;
         });
         setIsSmallModalOpen(false);
+        setCurrentStep(null); // 모달 닫힐 때 초기화
       }
 
       // 서버에 상태 요청
       const result = await fetchStepStatus(step.key);
 
-      console.log("result :::::: ", result);
-
-      // TODO: 아래 적용해 주어야 한다.
       let isOk = false;
-      // if (result.success) {
-      isOk = result.data.value !== "0";
-      // } else {
-      //   break;
-      // }
+
+      // viewType: VIEW_TYPE.OKNG
+      if (
+        (step.viewType === VIEW_TYPE.OKNG ||
+          step.viewType === VIEW_TYPE.CHECK) &&
+        result.data.value !== "0"
+      ) {
+        isOk = true;
+      }
+
+      // viewType: VIEW_TYPE.VALUE
+      if (step.viewType === VIEW_TYPE.VALUE && result.data.value) {
+        isOk = true;
+      }
 
       let okButtonColor = "";
       let ngButtonColor = "";
-      // 임시
-      if (step.no < 5) {
-        // console.log("result :::::::::::::::::::: ", result);
-        okButtonColor = isOk ? "#ff0000" : "#e4eaf7"; // 빨간색 또는 기본
-        ngButtonColor = !isOk ? "#ff0000" : "#e4eaf7"; // 빨간색 또는 기본
-      }
+
+      okButtonColor = isOk ? "#ff0000" : "#e4eaf7"; // 빨간색 또는 기본
+      ngButtonColor = !isOk ? "#ff0000" : "#e4eaf7"; // 빨간색 또는 기본
 
       let statusIcon = isOk ? (
         <CheckCircleTwoTone />
@@ -347,12 +398,6 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
         <WarningTwoTone twoToneColor="#eb2f96" />
       );
 
-      // 임시
-      if (step.no >= 5) {
-        statusIcon = <WarningTwoTone twoToneColor="#FFEB3B" />;
-      }
-
-      // failMsg가 비어 있지 않을 때만 Tooltip 적용, \n을 줄바꿈으로 처리
       const ngButton = step.failMsg ? (
         <Tooltip
           placement="topLeft"
@@ -373,6 +418,38 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
         </Tooltip>
       ) : (
         <SmallButton style={{ backgroundColor: ngButtonColor }}>NG</SmallButton>
+      );
+
+      const okngPrint = (
+        <>
+          <SmallButton
+            style={{ backgroundColor: okButtonColor, marginRight: "10px" }}
+          >
+            OK
+          </SmallButton>
+          {ngButton}
+        </>
+      );
+
+      // viewType: VIEW_TYPE.TEXT
+      let message = "";
+      if (step.viewType === VIEW_TYPE.TEXT) {
+        message = "state: " + result.data.value;
+      }
+
+      if (step.viewType === VIEW_TYPE.PERCENT) {
+        message = result.data.value + "%";
+        if (!result.data.value) {
+          message = "0%";
+        }
+      }
+
+      const messagePrint = (
+        <>
+          <span style={{ paddingRight: "16px", fontWeight: "bold" }}>
+            {message}
+          </span>
+        </>
       );
 
       newMessages.push(
@@ -401,12 +478,14 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
           </span>
 
           <div>
-            <SmallButton
-              style={{ backgroundColor: okButtonColor, marginRight: "10px" }}
-            >
-              OK
-            </SmallButton>
-            {ngButton}
+            {(step.viewType === VIEW_TYPE.OKNG ||
+              step.viewType === VIEW_TYPE.CHECK ||
+              step.viewType === VIEW_TYPE.VALUE) &&
+              okngPrint}
+
+            {(step.viewType === VIEW_TYPE.TEXT ||
+              step.viewType === VIEW_TYPE.PERCENT) &&
+              messagePrint}
           </div>
         </div>
       );
@@ -414,11 +493,8 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       // 상태 업데이트
       setMsg([...newMessages]);
 
-      console.log("step.key === ", step.key);
-
       // 1초 지연 추가
       await delay(500);
-      // console.log("step.status === ", result);
     }
   };
 
@@ -480,6 +556,8 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
         <Modal
           title="AUTO TEST"
           open={open}
+          classNames={modalClassNames}
+          style={modalStyles.content}
           onOk={() => {
             onAction(); // 확인 버튼에서 함수 호출
             onCancel();
@@ -504,9 +582,9 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
           <div>{msg}</div>
         </Modal>
 
-        {/* 작은 모달 (step.no === 3) */}
+        {/* 작은 모달 (step.no === 3, 4) */}
         <Modal
-          title="Ems Signal Check"
+          title={`${currentStep?.title || "Check"} Check`} // 현재 단계의 title 사용
           open={isSmallModalOpen}
           width={400}
           closable={false}
@@ -517,8 +595,11 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
           }}
         >
           <p style={{ fontWeight: "bold" }}>
-            {stepList[2]?.title} 단계에서 확인이 필요합니다<br></br>estop 버튼을
-            눌러주세요
+            {currentStep?.title || "단계"} 단계에서 확인이 필요합니다
+            <br />
+            {currentStep?.key === "estop_switch_status"
+              ? "estop 버튼을 눌러주세요"
+              : "브레이크 릴리즈 버튼을 눌러주세요"}
             <span style={{ color: "#ff0000" }}>
               <br />
               <center>{remainingTime}초 후 자동으로 닫힙니다</center>

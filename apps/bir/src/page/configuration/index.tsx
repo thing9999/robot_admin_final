@@ -27,11 +27,11 @@ export const Configuration = () => {
 
   return (
     <>
-      {/* <AutoTestModal
+      <AutoTestModal
         open={isModalVisible}
         onAction={handleModalAction}
         onCancel={() => setIsModalVisible(false)}
-      /> */}
+      />
       <FloatButton
         description="AUTO TEST"
         shape="square"

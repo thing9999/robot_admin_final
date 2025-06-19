@@ -12,13 +12,12 @@ export default function Conf() {
       children: <UpDownload />,
       icon: <MinusCircleFilled />,
     },
-    // 에러 나서 주석처리
-    // {
-    //   key: "2",
-    //   label: "Setup",
-    //   children: <Setup />,
-    //   icon: <MinusCircleFilled />,
-    // },
+    {
+      key: "2",
+      label: "Setup",
+      children: <Setup />,
+      icon: <MinusCircleFilled />,
+    },
   ];
 
   return (
