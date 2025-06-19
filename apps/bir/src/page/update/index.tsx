@@ -12,10 +12,10 @@ const MainDiv = styled.div`
 
 export const UpdateMain = () => {
   return (
-    <MainDiv>
+    <>
       <ContentDiv>
         <Update />
       </ContentDiv>
-    </MainDiv>
+    </>
   );
 };
