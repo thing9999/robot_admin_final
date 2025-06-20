@@ -1,4 +1,4 @@
-import { Controller, Get } from "@nestjs/common";
+import { Controller, Get, Query } from "@nestjs/common";
 import { FileService } from "./file.service";
 
 @Controller("")
@@ -14,6 +14,19 @@ export class FileController {
       );
 
       return JSON.stringify({ files: files });
+    } catch (error) {
+      return JSON.stringify({ error: error.message });
+    }
+  }
+
+  @Get("pick")
+  async onPickFiles(@Query("fname") fname: string) {
+    try {
+      console.log(fname);
+
+      this.valkey;
+
+      return JSON.stringify({ status: "ok" });
     } catch (error) {
       return JSON.stringify({ error: error.message });
     }

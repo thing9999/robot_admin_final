@@ -6,10 +6,23 @@ const FileListModal: React.FC = () => {
   const [filesList, setFilesList] = useState<string[]>([]);
 
   const showModal = () => {
-    fetch("http://localhost:3000/list").then((res) => {
-      setFilesList([...setFilesList?.data?.files]);
-    });
+    const getFileList = async () => {
+      const res = await fetch("http://10.231.181.187:3000/list");
+      const data = await res.json();
+      setFilesList(data.files);
+    };
+    getFileList();
     setIsModalOpen(true);
+  };
+
+  const requestOpenFile = (filename: string) => {
+    const requestFile = async () => {
+      const res = await fetch(
+        `http://10.231.181.187:3000/pick&fname=${filename}`
+      );
+      const data = await res.json();
+    };
+    requestFile();
   };
 
   const handleOk = () => {
@@ -23,7 +36,7 @@ const FileListModal: React.FC = () => {
   return (
     <>
       <Button type="primary" onClick={showModal}>
-        Open Modal
+        파일 목록 보기
       </Button>
       <Modal
         title="File List"
@@ -36,7 +49,11 @@ const FileListModal: React.FC = () => {
           <div>no files</div>
         ) : (
           filesList.map((raw) => {
-            return <div>{raw}</div>;
+            return (
+              <button key={raw} onClick={() => requestOpenFile(raw)}>
+                {raw}
+              </button>
+            );
           })
         )}
       </Modal>
