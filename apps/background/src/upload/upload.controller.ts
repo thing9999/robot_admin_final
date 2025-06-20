@@ -4,19 +4,17 @@ import {
   UploadedFile,
   UploadedFiles,
   UseInterceptors,
-} from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
-import * as yaml from 'js-yaml';
+} from "@nestjs/common";
+import { FileInterceptor } from "@nestjs/platform-express";
+import * as yaml from "js-yaml";
 
 @Controller()
 export class UploadController {
   constructor() {}
 
-  @Post('/up')
-  @UseInterceptors(FileInterceptor('file'))
+  @Post("/up")
+  @UseInterceptors(FileInterceptor("file"))
   uploadFile(@UploadedFile() file: Express.Multer.File) {
-    // console.log('up router');
-    // console.log();
     const parseData = JSON.parse(file.buffer.toString());
     const yamld = yaml.dump(parseData, {
       indent: 2, // 들여쓰기

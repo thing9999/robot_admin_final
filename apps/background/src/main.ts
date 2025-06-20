@@ -1,6 +1,5 @@
 import { NestFactory } from "@nestjs/core";
 import { AppModule } from "./app.module";
-import { WsAdapter } from "@nestjs/platform-ws";
 import { CustomWsAdapter } from "./msg/ws-adapter";
 
 async function bootstrap() {
