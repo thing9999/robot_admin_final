@@ -37,26 +37,6 @@ export function CanvasBase({
     }
   }, [camera, cameraPosition]);
 
-  useFrame(() => {
-    // if (controlsRef.current) {
-      const { x, y, z } = camera.position;
-      const zoom = camera.zoom;
-      const newInfo = {
-        position: { x: x.toFixed(2), y: y.toFixed(2), z: z.toFixed(2) },
-        zoom: zoom.toFixed(2),
-        // panning: { x: targetX.toFixed(2), y: targetY.toFixed(2) },
-      };
-      console.log(newInfo)
-      // 상태 변경 시에만 업데이트
-      // setCameraInfo((prev) => {
-      //   if (JSON.stringify(prev) !== JSON.stringify(newInfo)) {
-      //     return newInfo;
-      //   }
-      //   return prev;
-      // });
-    }
-  });
-
   return (
     <OrbitControls
       ref={orbitControlsRef}

@@ -5,7 +5,7 @@ import PathDrawing from "./components/path-drawing";
 import { MAX_POINTS, COLORS } from "./constants/live-canvas";
 import { useWebSocket } from "./hooks/use-websocket";
 import { Particles } from "./components/particles";
-// import { CanvasBase } from "./components/canvas-base";
+import { CanvasBase } from "./components/canvas-base";
 import { usePictureInPicture } from "./hooks/use-pip-mode";
 import { useAtom } from "jotai";
 import { Ipp, MousePositionAtom, SelectedPath } from "./state/path-persist";
@@ -24,7 +24,7 @@ function Main({ env, mode }: any) {
   // const { camera } = useThree();
   const orbitControlsRef = useRef<any>(null);
 
-  // const [cameraPosition] = useState<[number, number, number]>([0, 0, 200]);
+  const [cameraPosition] = useState<[number, number, number]>([0, 0, 200]);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [mousePosition, setMousePosition] = useAtom(MousePositionAtom);
   const {
@@ -127,6 +127,10 @@ function Main({ env, mode }: any) {
           target={[0, 0, 0]}
         /> */}
         {/* <OrthographicCamera makeDefault position={[0, 0, 5]} /> */}
+        <CanvasBase
+          cameraPosition={cameraPosition}
+          enabledLayers={enabledLayers}
+        />
         <gridHelper
           args={[1000, 250, 0x303030, 0x303030]}
           rotation={[-Math.PI / 2, 0, 0]}
