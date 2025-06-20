@@ -1,17 +1,18 @@
-import React, { useState, useRef, useEffect } from "react";
-import { Canvas } from "@react-three/fiber";
+import { useState, useRef, useEffect } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { RobotMarker } from "./components/robot-maker";
 import PathDrawing from "./components/path-drawing";
 import { MAX_POINTS, COLORS } from "./constants/live-canvas";
 import { useWebSocket } from "./hooks/use-websocket";
 import { Particles } from "./components/particles";
-import { CanvasBase } from "./components/canvas-base";
+// import { CanvasBase } from "./components/canvas-base";
 import { usePictureInPicture } from "./hooks/use-pip-mode";
 import { useAtom } from "jotai";
 import { Ipp, MousePositionAtom, SelectedPath } from "./state/path-persist";
 import { DbMode } from "./components/overlay/db-mode";
 import { MapMode } from "./components/overlay/map-mode";
 import { RouteMode } from "./components/overlay/route-mode";
+import { OrbitControls, OrthographicCamera } from "@react-three/drei";
 
 function Main({ env, mode }: any) {
   const [pointVisible, setPointVisible] = useState({
@@ -20,7 +21,10 @@ function Main({ env, mode }: any) {
     front: true,
   });
 
-  const [cameraPosition] = useState<[number, number, number]>([0, 0, 200]);
+  // const { camera } = useThree();
+  const orbitControlsRef = useRef<any>(null);
+
+  // const [cameraPosition] = useState<[number, number, number]>([0, 0, 200]);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [mousePosition, setMousePosition] = useAtom(MousePositionAtom);
   const {
@@ -46,8 +50,7 @@ function Main({ env, mode }: any) {
   ].filter((v, i, a) => a.indexOf(v) === i);
 
   useEffect(() => {
-    // const container = containerRef.current;
-
+    // console.log(mode);
     // 마우스 휠 이벤트 핸들러
     const handleWheel = (event) => {
       setMousePosition(null);
@@ -70,9 +73,30 @@ function Main({ env, mode }: any) {
     };
   }, []);
 
-  useEffect(() => {
-    console.log("ssssssssssssssssssssssssssss", submapPoints);
-  }, [submapPoints]);
+  // useFrame(() => {
+  //   if (controlsRef.current) {
+  //     const { x, y, z } = camera.position;
+  //     const zoom = camera.zoom;
+  //     const { x: targetX, y: targetY } = controlsRef.current.target;
+  //     const newInfo = {
+  //       position: { x: x.toFixed(2), y: y.toFixed(2), z: z.toFixed(2) },
+  //       zoom: zoom.toFixed(2),
+  //       panning: { x: targetX.toFixed(2), y: targetY.toFixed(2) },
+  //     };
+
+  //     // 상태 변경 시에만 업데이트
+  //     setCameraInfo((prev) => {
+  //       if (JSON.stringify(prev) !== JSON.stringify(newInfo)) {
+  //         return newInfo;
+  //       }
+  //       return prev;
+  //     });
+  //   }
+  // });
+
+  // useEffect(() => {
+  //   console.log("ssssssssssssssssssssssssssss", submapPoints);
+  // }, [submapPoints]);
 
   return (
     <div style={{ width: "100%", height: "100vh", position: "relative" }}>
@@ -88,14 +112,21 @@ function Main({ env, mode }: any) {
       {mode === "map" && <MapMode />}
       {mode === "routes" && <RouteMode />}
       <Canvas
-        orthographic
+        // orthographic
         style={{ background: "black", touchAction: "none" }}
         ref={canvasRef}
       >
-        <CanvasBase
-          cameraPosition={cameraPosition}
-          enabledLayers={enabledLayers}
-        />
+        {/* <OrbitControls
+          ref={orbitControlsRef}
+          enableRotate={false}
+          enableZoom={true}
+          enablePan={true}
+          minDistance={10}
+          maxDistance={500}
+          enableDamping={false}
+          target={[0, 0, 0]}
+        /> */}
+        {/* <OrthographicCamera makeDefault position={[0, 0, 5]} /> */}
         <gridHelper
           args={[1000, 250, 0x303030, 0x303030]}
           rotation={[-Math.PI / 2, 0, 0]}

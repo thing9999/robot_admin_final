@@ -12,13 +12,13 @@ import { Routesx } from "../page/routesx";
 export const routes = createBrowserRouter([
   {
     path: "/",
-    // element: <Home />,
+    // element: <App />,
     children: [
-      {
-        path: "/",
-        element: <App />,
-        children: [{ path: "/", element: <Dashboard /> }],
-      },
+      // {
+      //   path: "/",
+      //   element: <App />,
+      //   children: [{ path: "", element: "" }],
+      // },
 
       {
         path: "topic",

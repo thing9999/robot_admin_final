@@ -1,6 +1,6 @@
 import { useRef, useEffect } from "react";
 import * as THREE from "three";
-import { useThree } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import { CameraPoseAtom } from "../state/camera-action";
 import { useAtom } from "jotai";
@@ -12,25 +12,10 @@ export function CanvasBase({
   cameraPosition: [number, number, number];
   enabledLayers: number[];
 }) {
-  const { camera } = useThree();
   const orbitControlsRef = useRef<any>(null);
   const [cameraPos, setCameraPos] = useAtom(CameraPoseAtom);
 
-  //다른 컴포넌트에서 카메라 조절시
-  useEffect(() => {
-    console.log(cameraPos);
-
-    camera.position.set(0, 0, 10);
-    camera.lookAt(0, 0, 0);
-    camera.updateProjectionMatrix();
-    // camera.lookAt(cameraPos[0], cameraPos[1], cameraPos[2]);
-    // camera.updateProjectionMatrix();
-  }, [cameraPos]);
-
-  useEffect(() => {
-    console.log("sdfsdf");
-    console.log(camera.position);
-  }, [camera.position]);
+  const { scene, camera, gl } = useThree();
 
   useEffect(() => {
     // camera.layers.disableAll();
@@ -51,6 +36,26 @@ export function CanvasBase({
       console.log("Slam: 카메라 위치 실제 변경:", cameraPosition);
     }
   }, [camera, cameraPosition]);
+
+  useFrame(() => {
+    // if (controlsRef.current) {
+      const { x, y, z } = camera.position;
+      const zoom = camera.zoom;
+      const newInfo = {
+        position: { x: x.toFixed(2), y: y.toFixed(2), z: z.toFixed(2) },
+        zoom: zoom.toFixed(2),
+        // panning: { x: targetX.toFixed(2), y: targetY.toFixed(2) },
+      };
+      console.log(newInfo)
+      // 상태 변경 시에만 업데이트
+      // setCameraInfo((prev) => {
+      //   if (JSON.stringify(prev) !== JSON.stringify(newInfo)) {
+      //     return newInfo;
+      //   }
+      //   return prev;
+      // });
+    }
+  });
 
   return (
     <OrbitControls

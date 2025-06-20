@@ -82,7 +82,6 @@ export const useWebSocket = (
   const frontScanDebounceRef = useRef<number | null>(null);
 
   useEffect(() => {
-    // console.log("Memory:", info.memory);
     let reconnectTimeout: number;
 
     const connect = () => {
@@ -112,7 +111,6 @@ export const useWebSocket = (
           const decoded: WebSocketData = decode(cborData);
 
           if (decoded.type === "submap" && decoded.data.points?.length) {
-            console.log("smsmsmsmsmsmsmsmsmsmsmsmsmsm");
             const origin: Origin = {
               x: decoded.data.origin?.x || 0,
               y: decoded.data.origin?.y || 0,
@@ -140,7 +138,7 @@ export const useWebSocket = (
             if (submapDebounceRef.current) {
               clearTimeout(submapDebounceRef.current);
             }
-            console.log(points);
+
             submapDebounceRef.current = setTimeout(() => {
               if (points.length > 0) {
                 accumulatedPointsRef.current.push(...points);
@@ -148,7 +146,7 @@ export const useWebSocket = (
                   accumulatedPointsRef.current =
                     accumulatedPointsRef.current.slice(-maxPoints * 3);
                 }
-                console.log(accumulatedPointsRef.current);
+
                 setSubmapPoints(new Float32Array(accumulatedPointsRef.current));
               } else {
                 console.warn("Slam: 필터링 후 유효한 서브맵 포인트 없음");
@@ -256,19 +254,13 @@ export const useWebSocket = (
 
           if (decoded.type === "map" && decoded.data.points?.length) {
             console.log("get map!");
-            const origin = {
-              x: decoded.data.origin?.x || 0,
-              y: decoded.data.origin?.y || 0,
-              yaw: decoded.data.origin?.yaw || 0,
-            };
 
-            const points = new Float32Array(
-              decoded.data.points
-                .map((point) => transformPoint(point, origin))
-                .flatMap(({ x, y }) => [x, y, 0])
+            // console.log(decoded.data.points);
+            setGlobalMap(
+              new Float32Array(
+                decoded.data.points.flatMap(({ x, y }) => [x, y, 0])
+              )
             );
-            console.log(decoded.data.points);
-            setGlobalMap(points);
           }
           // setGlobalMap(new Float32Array([...decoded.data.points]));
           // setGlobalMap(new Float32Array([]));

@@ -101,10 +101,6 @@ const menuStyle: React.CSSProperties = {
 };
 
 const App: React.FC = (): React.ReactNode => {
-  // const {
-  //   token: { colorBgContainer, borderRadiusLG },
-  // } = theme.useToken();
-
   const contentStyle: React.CSSProperties = {
     minHeight: "calc(100vh - 64px)",
     // marginTop: 64,
@@ -131,20 +127,10 @@ const App: React.FC = (): React.ReactNode => {
     <Provider store={store}>
       <Layout style={{ minHeight: "100vh" }}>
         <Header style={headerStyle}>
-          {/* <div style={{ paddingTop: "22px" }}>
-            <img src={lglogo} alt="logo image" height="120" />
-          </div> */}
           <TitleDiv>LGE ROBOT</TitleDiv>
         </Header>
-        <Layout
-        // style={
-        //   {
-        //     // background: colorBgContainer,
-        //     // borderRadius: borderRadiusLG,
-        //   }
-        // }
-        >
-          <div
+        <Layout>
+          {/* <div
             style={{
               width: "160px",
               position: "fixed",
@@ -176,7 +162,8 @@ const App: React.FC = (): React.ReactNode => {
                 </>
               );
             })}
-          </div>
+          </div> */}
+
           <Content style={contentStyle}>
             <div
               style={{
