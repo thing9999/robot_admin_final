@@ -30,10 +30,10 @@ export class FileService {
       if (!stats.isDirectory()) {
         throw new Error(`Path is not a directory: ${folderPath}`);
       }
-
+      console.log("ee");
       // 폴더 내 항목 읽기
       const items = await fs.readdir(folderPath, { withFileTypes: true });
-
+      //   console.log(items);
       // 파일 필터링
       const files = items
         .filter((item) => item.isFile())
@@ -42,6 +42,7 @@ export class FileService {
 
       return files;
     } catch (error) {
+      //   return error;
       throw new Error(`Failed to read folder: ${error.message}`);
     }
   }

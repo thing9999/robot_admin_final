@@ -21,7 +21,6 @@ function Main({ env, mode }: any) {
     front: true,
   });
 
-  // const { camera } = useThree();
   const orbitControlsRef = useRef<any>(null);
 
   const [cameraPosition] = useState<[number, number, number]>([0, 0, 200]);

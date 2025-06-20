@@ -8,6 +8,8 @@ import {
 } from "../../state/path-persist";
 import { Card } from "./card";
 import { CameraPoseAtom } from "../../state/camera-action";
+import axiosInstance from "../../../../apps/bir/src/api/axiosInstance";
+import FileListModal from "./modal/file-list-modal";
 
 export const DbMode = memo(
   ({
@@ -48,7 +50,7 @@ export const DbMode = memo(
             위치 초기화
           </button>
           <br />
-          <button>맵 열기</button>
+          <FileListModal />
         </Card>
 
         <Card
