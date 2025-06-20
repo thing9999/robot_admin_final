@@ -17,7 +17,7 @@ export const routes = createBrowserRouter([
       {
         path: "/",
         element: <App />,
-        children: [{ path: "/" }],
+        children: [{ path: "/", element: <Dashboard /> }],
       },
 
       {
