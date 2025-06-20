@@ -1,7 +1,7 @@
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useState } from "react";
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
-import { OrbitControls } from "@react-three/drei";
+import { OrbitControls, OrthographicCamera } from "@react-three/drei";
 import { CameraPoseAtom } from "../state/camera-action";
 import { useAtom } from "jotai";
 
@@ -17,8 +17,33 @@ export function CanvasBase({
 
   const { scene, camera, gl } = useThree();
 
+  const controlsRef = useRef();
+  const [cameraInfo, setCameraInfo] = useState({
+    position: { x: 0, y: 0, z: 0 },
+    zoom: 0,
+    target: { x: 0, y: 0 },
+  });
+
+  // 초기 카메라 설정
   useEffect(() => {
-    // camera.layers.disableAll();
+    console.log(
+      orbitControlsRef.current.targetX / orbitControlsRef.current.targetY
+    );
+    camera.position.set(0, 0, 200);
+    // camera.lookAt(0, 0, 0);
+    camera.near = 10;
+    camera.far = 500;
+    camera.updateProjectionMatrix();
+  }, [cameraPos]);
+
+  // 카메라 상태 실시간 조회
+  // useFrame(() => {
+  //   console.log(camera.position);
+  //   console.log(OrbitControls.target);
+  // });
+
+  useEffect(() => {
+    camera.layers.disableAll();
     enabledLayers.forEach((layer) => camera.layers.enable(layer));
     const [x, y, z] = cameraPosition;
     if (
@@ -35,18 +60,38 @@ export function CanvasBase({
       }
       console.log("Slam: 카메라 위치 실제 변경:", cameraPosition);
     }
+
+    // OrbitControls change 이벤트로 변경 감지
+    const handleChange = () => {
+      const { x, y, z } = camera.position;
+      const { x: targetX, y: targetY } = orbitControlsRef.current.target;
+      console.log(
+        `Camera Changed - Position: x=${x.toFixed(2)}, y=${y.toFixed(2)}, z=${z.toFixed(2)}`
+      );
+      console.log(
+        `LookAt (Target): x=${targetX.toFixed(2)}, y=${targetY.toFixed(2)}`
+      );
+    };
+    orbitControlsRef.current.addEventListener("change", handleChange);
+
+    return () => {
+      orbitControlsRef.current.removeEventListener("change", handleChange);
+    };
   }, [camera, cameraPosition]);
 
   return (
-    <OrbitControls
-      ref={orbitControlsRef}
-      enableRotate={false}
-      enableZoom={true}
-      enablePan={true}
-      minDistance={10}
-      maxDistance={500}
-      enableDamping={false}
-      target={[0, 0, 0]}
-    />
+    <>
+      <OrbitControls
+        ref={orbitControlsRef}
+        enableRotate={false}
+        enableZoom={true}
+        enablePan={true}
+        minDistance={10}
+        maxDistance={500}
+        enableDamping={false}
+        target={[cameraPos[0], cameraPos[1], cameraPos[2]]}
+      />
+      {/* <OrthographicCamera makeDefault position={[0, 0, 0]} /> */}
+    </>
   );
 }

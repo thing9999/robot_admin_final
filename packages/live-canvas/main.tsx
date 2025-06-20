@@ -112,21 +112,10 @@ function Main({ env, mode }: any) {
       {mode === "map" && <MapMode />}
       {mode === "routes" && <RouteMode />}
       <Canvas
-        // orthographic
+        orthographic
         style={{ background: "black", touchAction: "none" }}
         ref={canvasRef}
       >
-        {/* <OrbitControls
-          ref={orbitControlsRef}
-          enableRotate={false}
-          enableZoom={true}
-          enablePan={true}
-          minDistance={10}
-          maxDistance={500}
-          enableDamping={false}
-          target={[0, 0, 0]}
-        /> */}
-        {/* <OrthographicCamera makeDefault position={[0, 0, 5]} /> */}
         <CanvasBase
           cameraPosition={cameraPosition}
           enabledLayers={enabledLayers}
