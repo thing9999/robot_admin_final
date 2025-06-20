@@ -33,7 +33,7 @@ function Main({ env, mode }: any) {
     systemStatus,
     robotVelocity,
     globalMap,
-  } = useWebSocket(`ws://${env.VITE_SERVER_HOST_ADDR}/ws`, MAX_POINTS);
+  } = useWebSocket(`ws://${env.VITE_SOCKET_ADDR}/ws`, MAX_POINTS);
 
   const { isPiPActive, togglePiP } = usePictureInPicture(canvasRef); // 훅 사용
 
