@@ -70,11 +70,12 @@ const TitleDiv = styled.div`
 
 const headerStyle: React.CSSProperties = {
   display: "flex",
+  background: "rgba(0, 0, 0, 0.1)",
   alignItems: "center",
   paddingLeft: "10px",
   position: "fixed",
   width: "100%",
-  height: "64px",
+  height: "34px",
   zIndex: 1,
 };
 
@@ -106,7 +107,7 @@ const App: React.FC = (): React.ReactNode => {
 
   const contentStyle: React.CSSProperties = {
     minHeight: "calc(100vh - 64px)",
-    marginTop: 64,
+    // marginTop: 64,
     background: "#fff",
     // marginLeft: collapsed ? 80 : 200, // Sider 접힌 상태: 80px, 펼친 상태: 200px
     transition: "margin-left 0.2s", // 부드러운 전환 효과 추가
@@ -130,9 +131,9 @@ const App: React.FC = (): React.ReactNode => {
     <Provider store={store}>
       <Layout style={{ minHeight: "100vh" }}>
         <Header style={headerStyle}>
-          <div style={{ paddingTop: "22px" }}>
+          {/* <div style={{ paddingTop: "22px" }}>
             <img src={lglogo} alt="logo image" height="120" />
-          </div>
+          </div> */}
           <TitleDiv>LGE ROBOT</TitleDiv>
         </Header>
         <Layout

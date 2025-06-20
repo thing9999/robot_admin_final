@@ -5,12 +5,12 @@ import {
   WsResponse,
 } from "@nestjs/websockets";
 import { Server } from "ws";
-import { from, map, Observable, Subscription } from "rxjs";
-
 import Valkey from "iovalkey";
 import { Inject } from "@nestjs/common";
 
-@WebSocketGateway(8001)
+@WebSocketGateway({
+  port: 8001,
+})
 export class MsgGateway {
   @WebSocketServer()
   server: Server;

@@ -272,13 +272,13 @@ const SimpleCircleDrawing = ({ isToggle }: { isToggle: boolean }) => {
           startPoint.current.y
         );
         scene.add(centerSpriteRef.current);
-        console.log(
-          `SimpleCircleDrawing: Added initial center sprite at: ${startPoint.current.x}, ${startPoint.current.y}`
-        );
+        // console.log(
+        //   `SimpleCircleDrawing: Added initial center sprite at: ${startPoint.current.x}, ${startPoint.current.y}`
+        // );
       }
-      console.log(
-        `SimpleCircleDrawing: Mouse down at: ${startPoint.current.x}, ${startPoint.current.y}`
-      );
+      // console.log(
+      //   `SimpleCircleDrawing: Mouse down at: ${startPoint.current.x}, ${startPoint.current.y}`
+      // );
     };
 
     const handleMouseMove = (event: MouseEvent) => {

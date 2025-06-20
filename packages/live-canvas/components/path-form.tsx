@@ -38,11 +38,6 @@ const InputAngle = memo(({ row, setPathListData }) => {
 
   // // 포커스 아웃 시 즉시 업데이트
   const handleBlur = () => {
-    // const parsedValue = Number.isFinite(parseFloat(localAngle.current))
-    //   ? Math.floor(parseFloat(localAngle.current)) % 360
-    //   : 0;
-    // const normalizedAngle = parsedValue >= 0 ? parsedValue : parsedValue + 360;
-
     setPathListData((prev) =>
       prev.map((pld) =>
         pld.idx === row.idx ? { ...pld, angle: localAngle } : pld

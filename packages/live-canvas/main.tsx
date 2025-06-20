@@ -20,7 +20,7 @@ function Main({ env, mode }: any) {
     front: true,
   });
 
-  const [cameraPosition] = useState<[number, number, number]>([0, 0, 100]);
+  const [cameraPosition] = useState<[number, number, number]>([0, 0, 200]);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [mousePosition, setMousePosition] = useAtom(MousePositionAtom);
   const {
@@ -75,7 +75,7 @@ function Main({ env, mode }: any) {
   }, [submapPoints]);
 
   return (
-    <div style={{ width: "100%", height: "93vh", position: "relative" }}>
+    <div style={{ width: "100%", height: "100vh", position: "relative" }}>
       {mode === "db" && (
         <DbMode
           sensorState={sensorState}
@@ -110,13 +110,13 @@ function Main({ env, mode }: any) {
           />
         )}
 
-        {/* {globalMap && (
+        {globalMap && (
           <Particles
             points={globalMap}
             pointColor={COLORS.globalMap}
             layer={4}
           />
-        )} */}
+        )}
 
         {pointVisible.rear && (
           <Particles
@@ -145,7 +145,7 @@ function Main({ env, mode }: any) {
           style={{
             border: "3px solid #fffff",
             position: "fixed",
-            zIndex: 99999999999,
+            zIndex: 9999,
             left: `${mousePosition.x - 21}px`,
             top: `${mousePosition.y + 20}px`,
           }}

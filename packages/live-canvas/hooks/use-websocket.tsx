@@ -72,7 +72,7 @@ export const useWebSocket = (
   const [robotStatus, setRobotStatus] = useState({});
   const [robotVelocity, setRobotVelocity] = useState({});
   const [systemStatus, setSystemStatus] = useState({});
-  const [globalMap, setGlobalMap] = useState({});
+  const [globalMap, setGlobalMap] = useState<Float32Array>(new Float32Array(0));
 
   const wsRef = useRef<WebSocket | null>(null);
   const accumulatedPointsRef = useRef<number[]>([]);
@@ -235,7 +235,6 @@ export const useWebSocket = (
           }
 
           if (decoded.type === "engines_status") {
-            console.log("eg");
             setEngineStatus(decoded.data);
           }
 
@@ -257,18 +256,19 @@ export const useWebSocket = (
 
           if (decoded.type === "map" && decoded.data.points?.length) {
             console.log("get map!");
-            // const origin = {
-            //   x: decoded.data.origin?.x || 0,
-            //   y: decoded.data.origin?.y || 0,
-            //   yaw: decoded.data.origin?.yaw || 0,
-            // };
-            // console.log(origin);
-            // const points = new Float32Array(
-            //   decoded.data.points
-            //     .map((point) => transformPoint(point, origin))
-            //     .flatMap(({ x, y }) => [x, y, 0])
-            // );
-            // setGlobalMap(points);
+            const origin = {
+              x: decoded.data.origin?.x || 0,
+              y: decoded.data.origin?.y || 0,
+              yaw: decoded.data.origin?.yaw || 0,
+            };
+
+            const points = new Float32Array(
+              decoded.data.points
+                .map((point) => transformPoint(point, origin))
+                .flatMap(({ x, y }) => [x, y, 0])
+            );
+            console.log(decoded.data.points);
+            setGlobalMap(points);
           }
           // setGlobalMap(new Float32Array([...decoded.data.points]));
           // setGlobalMap(new Float32Array([]));

@@ -7,6 +7,7 @@ import {
   PathListAtom,
 } from "../../state/path-persist";
 import { Card } from "./card";
+import { CameraPoseAtom } from "../../state/camera-action";
 
 export const DbMode = memo(
   ({
@@ -16,6 +17,7 @@ export const DbMode = memo(
     robotPosition,
     robotVelocity,
   }) => {
+    const [robotPos, setRobotPos] = useAtom(CameraPoseAtom);
     // useEffect(() => {
     //   console.log(robotPosition, robotVelocity);
     // }, [robotVelocity]);
@@ -24,21 +26,46 @@ export const DbMode = memo(
       <>
         <Card
           style={{
-            width: "250px",
-            height: "450px",
+            background: "rgba(255, 255, 255)",
+            borderRadius: "5px",
+            border: "1px solid rgba(255, 255, 255, 0.3)",
+            width: "225px",
+            height: "200px",
             display: "flex",
             position: "absolute",
             padding: "20px",
-            top: "45px",
-            left: "205px",
+            top: "100px",
+            left: "215px",
+            zIndex: "50",
+            flexDirection: "column",
+          }}
+        >
+          <button
+            onClick={() => {
+              setRobotPos([0, 0, robotPos[2] + 1]);
+            }}
+          >
+            위치 초기화
+          </button>
+          <br />
+          <button>맵 열기</button>
+        </Card>
+
+        <Card
+          style={{
+            width: "250px",
+            height: "150px",
+            display: "flex",
+            position: "absolute",
+            padding: "20px",
+            top: "390px",
+            left: "215px",
             zIndex: 1,
             flexDirection: "column",
           }}
         >
           <h3>Sensor State</h3>
-          LiDAR data : {sensorState?.status?.lidar?.scan
-            ? "true"
-            : "false"}{" "}
+          LiDAR data : {sensorState?.status?.lidar?.scan ? "true" : "false"}
           /&nbsp;
           {sensorState?.status?.lidar?.rear_scan ? "true" : "false"}
           <br />
