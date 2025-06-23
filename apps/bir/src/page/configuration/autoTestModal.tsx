@@ -33,7 +33,7 @@ const globalStyles = `
   }
   .my-modal-content {
     border: 1px solid #333;
-    height: 420px !important; /* 메인 모달 높이 고정 */
+    height: 800px !important; /* 메인 모달 높이 고정 */
   }
   .small-modal-content {
     border: 1px solid #333;
@@ -91,8 +91,8 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
     body: {
       boxShadow: "inset 0 0 5px #999",
       borderRadius: 5,
-      height: "300px",
-      maxHeight: "300px", // 높이 대신 최대 높이 설정
+      height: "660px",
+      maxHeight: "660px", // 높이 대신 최대 높이 설정
       overflowY: "auto", // 세로 스크롤 활성화
       padding: "10px 10px",
     },
@@ -202,38 +202,9 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       active: true,
       viewType: VIEW_TYPE.STATUS,
     },
+
     {
       no: 2,
-      title: "스타트 버튼 신호",
-      key: "start_switch",
-      desc: "리셋 버튼 동작 여부 확인",
-      sucessMsg: "",
-      failMsg: "",
-      active: true,
-      viewType: VIEW_TYPE.CHECK,
-    },
-    {
-      no: 3,
-      title: "비상 정지(EMS) 버튼 신호",
-      key: "estop_switch_status",
-      desc: "비상정지 버튼 누를 경우 신호 확인",
-      sucessMsg: "",
-      failMsg: "",
-      active: true,
-      viewType: VIEW_TYPE.CHECK,
-    },
-    {
-      no: 4,
-      title: "브레이크 릴리즈 버튼",
-      key: "brake_release_switch",
-      desc: "브레이크 릴리즈 버튼 누른 후 brake 풀림 확인",
-      sucessMsg: "",
-      failMsg: "",
-      active: true,
-      viewType: VIEW_TYPE.CHECK,
-    },
-    {
-      no: 5,
       title: "브레이크 확인",
       key: "brake_status",
       desc: "비상정지 버튼 누른 후 brake 걸림 확인",
@@ -244,7 +215,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       viewType: VIEW_TYPE.OKNG,
     },
     {
-      no: 6,
+      no: 3,
       title: "IMU",
       key: "",
       desc: "IMU Sensor 동작 확인",
@@ -254,7 +225,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       viewType: VIEW_TYPE.OKNG,
     },
     {
-      no: 7,
+      no: 4,
       title: "CAN 통신",
       key: "",
       desc: "CAN 통신 동작 확인",
@@ -264,7 +235,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       viewType: VIEW_TYPE.OKNG,
     },
     {
-      no: 8,
+      no: 5,
       title: "전방 라이다",
       key: "scan",
       desc: "전진 시 장애물에 의한 정지 확인(Protection)",
@@ -274,7 +245,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       viewType: VIEW_TYPE.VALUE,
     },
     {
-      no: 9,
+      no: 6,
       title: "후방 라이다",
       key: "rear_scan",
       desc: "후진 시 장애물에 의한 정지 확인(Protection)",
@@ -283,18 +254,9 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       active: true,
       viewType: VIEW_TYPE.VALUE,
     },
+
     {
-      no: 10,
-      title: "범퍼 신호",
-      key: "bumper_status",
-      desc: "주행 중 범퍼 신호 및 정지 확인",
-      sucessMsg: "",
-      failMsg: "",
-      active: true,
-      viewType: VIEW_TYPE.CHECK,
-    },
-    {
-      no: 11,
+      no: 7,
       title: "FAN 동작",
       key: "",
       desc: "FAN 동작 여부 확인",
@@ -304,7 +266,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       viewType: VIEW_TYPE.OKNG,
     },
     {
-      no: 12,
+      no: 8,
       title: "LED 동작",
       key: "",
       desc: "LED 동작 여부 확인",
@@ -314,7 +276,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       viewType: VIEW_TYPE.OKNG,
     },
     {
-      no: 13,
+      no: 9,
       title: "주행메뉴얼/오토스위치",
       key: "joy_mode",
       desc: "스위치 버튼 신호 확인(수동/자동)",
@@ -324,7 +286,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       viewType: VIEW_TYPE.AUTOMANUAL, // 결과 예외 처리  (0: Auto, 1: Manual)
     },
     {
-      no: 14,
+      no: 10,
       title: "Relay Out Port 1",
       key: "",
       desc: "Port 1 신호 확인",
@@ -334,7 +296,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       viewType: VIEW_TYPE.OKNG,
     },
     {
-      no: 15,
+      no: 11,
       title: "Relay Out Port 2",
       key: "",
       desc: "Port 2 신호 확인",
@@ -344,7 +306,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       viewType: VIEW_TYPE.OKNG,
     },
     {
-      no: 16,
+      no: 12,
       title: "모터 동작",
       key: "encoder_error",
       desc: "전진/후진/회전 동작 확인",
@@ -354,7 +316,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       viewType: VIEW_TYPE.OKNG,
     },
     {
-      no: 17,
+      no: 13,
       title: "모터 전류 Overflow",
       key: "current_limit",
       desc: "모터 전류 Overflow",
@@ -364,7 +326,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       viewType: VIEW_TYPE.OKNG,
     },
     {
-      no: 18,
+      no: 14,
       title: "안전제어기 state",
       key: "safety_state",
       desc: "안전제어기 state",
@@ -374,7 +336,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       viewType: VIEW_TYPE.TEXT,
     },
     {
-      no: 19,
+      no: 15,
       title: "배터리 상태",
       key: "battery_status",
       desc: "배터리 상태",
@@ -384,7 +346,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       viewType: VIEW_TYPE.PERCENT,
     },
     {
-      no: 19,
+      no: 16,
       title: "전자석 체결",
       key: "magnetic_enable_cmd",
       desc: "전자석 체결",
@@ -392,6 +354,46 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       failMsg: "",
       active: true,
       viewType: VIEW_TYPE.OKNG,
+    },
+    {
+      no: 17,
+      title: "스타트 버튼 신호",
+      key: "start_switch",
+      desc: "리셋 버튼 동작 여부 확인",
+      sucessMsg: "",
+      failMsg: "",
+      active: true,
+      viewType: VIEW_TYPE.CHECK,
+    },
+    {
+      no: 18,
+      title: "비상 정지(EMS) 버튼 신호",
+      key: "estop_switch_status",
+      desc: "비상정지 버튼 누를 경우 신호 확인",
+      sucessMsg: "",
+      failMsg: "",
+      active: true,
+      viewType: VIEW_TYPE.CHECK,
+    },
+    {
+      no: 19,
+      title: "브레이크 릴리즈 버튼",
+      key: "brake_release_switch",
+      desc: "브레이크 릴리즈 버튼 누른 후 brake 풀림 확인",
+      sucessMsg: "",
+      failMsg: "",
+      active: true,
+      viewType: VIEW_TYPE.CHECK,
+    },
+    {
+      no: 20,
+      title: "범퍼 신호",
+      key: "bumper_status",
+      desc: "주행 중 범퍼 신호 및 정지 확인",
+      sucessMsg: "",
+      failMsg: "",
+      active: true,
+      viewType: VIEW_TYPE.CHECK,
     },
   ];
 
