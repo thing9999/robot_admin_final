@@ -55,8 +55,17 @@ const formatDate = (isoDateString: any) => {
 
 // 배열을 객체로 변환하는 함수
 const convertToObject = (data: any) => {
+  // data가 배열이 아니거나 undefined/null인 경우 빈 객체 반환
+  if (!Array.isArray(data)) {
+    console.warn("convertToObject: Input data is not an array", data);
+    return {};
+  }
+
   return data.reduce((obj: any, item: any) => {
-    obj[item.key] = item.value;
+    // item과 item.key, item.value가 유효한지 확인
+    if (item && item.key && item.value !== undefined) {
+      obj[item.key] = item.value;
+    }
     return obj;
   }, {});
 };

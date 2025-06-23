@@ -123,7 +123,73 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
     TEXT: "text", // 결과 텍스트 출력
     PERCENT: "percent", // 퍼센트 표시
     VALUE: "value", // 값이 있으면 ok, 없으면 ng
+    AUTOMANUAL: "automanual", // 0: auto, 1: manual
+    STATUS: "status",
   };
+
+  const statusList = [
+    {
+      code: "0",
+      label: "ROBOT_STATUS_UNKNOWN",
+      title: "UNKNOWN",
+    },
+    {
+      code: "1",
+      label: "ROBOT_STATUS_NORMAL",
+      title: "NORMAL",
+    },
+    {
+      code: "2",
+      label: "ROBOT_STATUS_CHARGING",
+      title: "CHARGING",
+    },
+    {
+      code: "3",
+      label: "ROBOT_STATUS_DEAD_SAFETY_MCU",
+      title: "DEAD SAFETY MCU",
+    },
+    {
+      code: "4",
+      label: "ROBOT_STATUS_DEAD_EMS",
+      title: "DEAD EMS",
+    },
+    {
+      code: "5",
+      label: "ROBOT_STATUS_DEAD_MOTOR_CAN",
+      title: "DEAD MOTOR CAN",
+    },
+    {
+      code: "6",
+      label: "ROBOT_STATUS_DEAD_UNKNOWN",
+      title: "DEAD UNKNOWN",
+    },
+    {
+      code: "7",
+      label: "ROBOT_STATUS_DEAD_2",
+      title: "DEAD 2",
+    },
+    {
+      code: "8",
+      label: "ROBOT_STATUS_SENSOR_PROTECTION",
+      title: "SENSOR_PROTECTION",
+    },
+
+    {
+      code: "9",
+      label: "ROBOT_STATUS_SENSOR_WARNING",
+      title: "Unknown",
+    },
+    {
+      code: "10",
+      label: "ROBOT_STATUS_LIDAR_DUST_ERROR",
+      title: "LIDAR DUST ERROR",
+    },
+    {
+      code: "1",
+      label: "ROBOT_STATUS_LIDAR_DUST_WARNING",
+      title: "LIDAR DUST WARNING",
+    },
+  ];
 
   const stepListOrgin = [
     {
@@ -132,9 +198,9 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       key: "robot_status",
       desc: "로봇 상태 확인",
       sucessMsg: "",
-      failMsg: "",
+      failMsg: "로봇 상태 확인",
       active: true,
-      viewType: VIEW_TYPE.OKNG,
+      viewType: VIEW_TYPE.STATUS,
     },
     {
       no: 2,
@@ -144,7 +210,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       sucessMsg: "",
       failMsg: "",
       active: true,
-      viewType: VIEW_TYPE.OKNG,
+      viewType: VIEW_TYPE.CHECK,
     },
     {
       no: 3,
@@ -225,7 +291,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       sucessMsg: "",
       failMsg: "",
       active: true,
-      viewType: VIEW_TYPE.OKNG,
+      viewType: VIEW_TYPE.CHECK,
     },
     {
       no: 11,
@@ -255,7 +321,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       sucessMsg: "",
       failMsg: "",
       active: true,
-      viewType: VIEW_TYPE.OKNG, // 결과 예외 처리  (0: Auto, 1: Manual)
+      viewType: VIEW_TYPE.AUTOMANUAL, // 결과 예외 처리  (0: Auto, 1: Manual)
     },
     {
       no: 14,
@@ -294,7 +360,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       desc: "모터 전류 Overflow",
       sucessMsg: "",
       failMsg: "",
-      active: true,
+      active: false,
       viewType: VIEW_TYPE.OKNG,
     },
     {
@@ -316,6 +382,16 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       failMsg: "",
       active: true,
       viewType: VIEW_TYPE.PERCENT,
+    },
+    {
+      no: 19,
+      title: "전자석 체결",
+      key: "magnetic_enable_cmd",
+      desc: "전자석 체결",
+      sucessMsg: "",
+      failMsg: "",
+      active: true,
+      viewType: VIEW_TYPE.OKNG,
     },
   ];
 
@@ -353,36 +429,37 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
     for (const step of stepListOrgin) {
       if (!step.active) continue; // 비활성 단계는 건너뜀
 
-      // no: 3일 때 작은 모달 띄우기
-      if (step.no === 3 || step.no === 4) {
+      let isOk = false;
+
+      // 서버에 상태 요청
+      const result = await fetchStepStatus(step.key);
+
+      let checkRes = false;
+      if (step.viewType === VIEW_TYPE.CHECK && result.data.value === "0") {
         setCurrentStep(step); // 현재 단계 객체 저장
         setIsSmallModalOpen(true);
         setRemainingTime(5); // 모달이 열릴 때 타이머 초기화
 
         // 작은 모달에서 확인 버튼을 누를 때까지 대기
-        await new Promise((resolve) => {
+        const res: boolean = await new Promise((resolve) => {
           resolveRef.current = resolve;
         });
+        checkRes = res;
+        // isOk = true
+        console.log("res :::::::::::::::::: ", res);
         setIsSmallModalOpen(false);
         setCurrentStep(null); // 모달 닫힐 때 초기화
       }
 
-      // 서버에 상태 요청
-      const result = await fetchStepStatus(step.key);
-
-      let isOk = false;
-
-      // viewType: VIEW_TYPE.OKNG
       if (
         (step.viewType === VIEW_TYPE.OKNG ||
           step.viewType === VIEW_TYPE.CHECK) &&
-        result.data.value !== "0"
+        result.data.value === "1"
       ) {
         isOk = true;
-      }
-
-      // viewType: VIEW_TYPE.VALUE
-      if (step.viewType === VIEW_TYPE.VALUE && result.data.value) {
+      } else if (step.viewType === VIEW_TYPE.VALUE && result.data.value) {
+        isOk = true;
+      } else if (checkRes === true) {
         isOk = true;
       }
 
@@ -392,33 +469,45 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       okButtonColor = isOk ? "#ff0000" : "#e4eaf7"; // 빨간색 또는 기본
       ngButtonColor = !isOk ? "#ff0000" : "#e4eaf7"; // 빨간색 또는 기본
 
-      let statusIcon = isOk ? (
-        <CheckCircleTwoTone />
-      ) : (
-        <WarningTwoTone twoToneColor="#eb2f96" />
-      );
+      let statusIcon = <CheckCircleTwoTone />;
+      if (
+        step.viewType === VIEW_TYPE.OKNG ||
+        step.viewType === VIEW_TYPE.VALUE ||
+        step.viewType === VIEW_TYPE.CHECK
+      ) {
+        statusIcon = isOk ? (
+          <CheckCircleTwoTone />
+        ) : (
+          <WarningTwoTone twoToneColor="#eb2f96" />
+        );
+      } else {
+        statusIcon = <CheckCircleTwoTone />;
+      }
 
-      const ngButton = step.failMsg ? (
-        <Tooltip
-          placement="topLeft"
-          title={
-            <div>
-              {step.failMsg.split("\n").map((line, index) => (
-                <React.Fragment key={index}>
-                  {line}
-                  {index < step.failMsg.split("\n").length - 1 && <br />}
-                </React.Fragment>
-              ))}
-            </div>
-          }
-        >
+      const ngButton =
+        step.failMsg && !isOk ? (
+          <Tooltip
+            placement="topLeft"
+            title={
+              <div>
+                {step.failMsg.split("\n").map((line, index) => (
+                  <React.Fragment key={index}>
+                    {line}
+                    {index < step.failMsg.split("\n").length - 1 && <br />}
+                  </React.Fragment>
+                ))}
+              </div>
+            }
+          >
+            <SmallButton style={{ backgroundColor: ngButtonColor }}>
+              NG
+            </SmallButton>
+          </Tooltip>
+        ) : (
           <SmallButton style={{ backgroundColor: ngButtonColor }}>
             NG
           </SmallButton>
-        </Tooltip>
-      ) : (
-        <SmallButton style={{ backgroundColor: ngButtonColor }}>NG</SmallButton>
-      );
+        );
 
       const okngPrint = (
         <>
@@ -444,9 +533,25 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
         }
       }
 
+      if (step.viewType === VIEW_TYPE.AUTOMANUAL) {
+        message = result.data.value === "0" ? "Auto" : "Manual";
+      }
+
+      if (step.viewType === VIEW_TYPE.VALUE && result.data.value) {
+        isOk = true;
+      }
+
+      if (step.viewType === VIEW_TYPE.STATUS) {
+        for (const status of statusList) {
+          if (result.data.value === status.code) {
+            message = status.title;
+          }
+        }
+      }
+
       const messagePrint = (
         <>
-          <span style={{ paddingRight: "16px", fontWeight: "bold" }}>
+          <span style={{ paddingRight: "0px", fontWeight: "bold" }}>
             {message}
           </span>
         </>
@@ -484,7 +589,9 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
               okngPrint}
 
             {(step.viewType === VIEW_TYPE.TEXT ||
-              step.viewType === VIEW_TYPE.PERCENT) &&
+              step.viewType === VIEW_TYPE.PERCENT ||
+              step.viewType === VIEW_TYPE.AUTOMANUAL ||
+              step.viewType === VIEW_TYPE.STATUS) &&
               messagePrint}
           </div>
         </div>
@@ -502,6 +609,8 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
   useEffect(() => {
     let timer: NodeJS.Timeout | null = null;
     let countdown: NodeJS.Timeout | null = null;
+    let statusInterval: NodeJS.Timeout | null = null;
+    let previousValue: string | null = null; // 이전 상태 값 저장
 
     if (isSmallModalOpen) {
       // 5초 후 모달 닫기
@@ -520,14 +629,37 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
           return prev - 1;
         });
       }, 1000);
+
+      // 0.1초 간격으로 상태 조회
+      statusInterval = setInterval(async () => {
+        try {
+          const result = await fetchStepStatus(currentStep.key);
+          const currentValue = result.data.value;
+
+          // 이전 값과 비교하여 변경 감지
+          if (
+            previousValue !== null &&
+            previousValue === "0" &&
+            currentValue === "1"
+          ) {
+            setIsSmallModalOpen(false); // 모달 닫기
+            resolveRef.current?.(true); // Promise 해결
+            clearInterval(statusInterval!); // 상태 조회 중지
+          }
+          previousValue = currentValue; // 현재 값을 이전 값으로 저장
+        } catch (err) {
+          console.error("Status fetch error:", err);
+        }
+      }, 100); // 0.1초 간격
     }
 
     // 정리 함수
     return () => {
       if (timer) clearTimeout(timer);
       if (countdown) clearInterval(countdown);
+      if (statusInterval) clearInterval(statusInterval);
     };
-  }, [isSmallModalOpen]);
+  }, [isSmallModalOpen, currentStep]);
 
   useEffect(() => {
     if (open) {
