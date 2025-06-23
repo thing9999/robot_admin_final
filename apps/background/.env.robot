@@ -1,0 +1,2 @@
+VALKEY_HOST = 'localhost'
+VALKEY_PORT = '6379
