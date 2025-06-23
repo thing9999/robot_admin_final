@@ -5,9 +5,9 @@ import Valkey from "iovalkey";
 @Controller("")
 export class FileController {
   constructor(
-    private fileService: FileService,
-    @Inject("pub") private readonly pub: Valkey,
-    @Inject("sub") private readonly sub: Valkey
+    private fileService: FileService
+    // @Inject("pub") private readonly pub: Valkey,
+    // @Inject("sub") private readonly sub: Valkey
   ) {}
 
   @Get("list")
@@ -28,7 +28,7 @@ export class FileController {
   async onPickFiles(@Query("fname") fname: string) {
     try {
       console.log(fname);
-      if (fname) this.pub.publish("set_map", fname);
+      // if (fname) this.pub.publish("set_map", fname);
       return JSON.stringify({ status: "ok" });
     } catch (error) {
       return JSON.stringify({ error: error.message });

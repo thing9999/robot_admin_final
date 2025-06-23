@@ -13,6 +13,7 @@ export class FileService {
    * @returns 파일 이름 배열 (디렉토리 제외)
    * @throws 폴더가 존재하지 않거나 접근 불가 시 에러
    */
+
   async getFileNames(
     relativePath: string,
     extension?: string
