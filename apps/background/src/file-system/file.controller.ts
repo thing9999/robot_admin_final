@@ -24,8 +24,6 @@ export class FileController {
     try {
       console.log(fname);
 
-      this.valkey;
-
       return JSON.stringify({ status: "ok" });
     } catch (error) {
       return JSON.stringify({ error: error.message });

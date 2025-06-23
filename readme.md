@@ -24,3 +24,7 @@
 
   - 초기설치
     `pnpm i`
+
+- pm2 명령어 참조
+
+  https://pm2.keymetrics.io/docs/usage/quick-start/
