@@ -3,6 +3,7 @@ import { FileService } from "./file.service";
 import Valkey from "iovalkey";
 
 @Module({
+  imports: [],
   providers: [
     FileService,
     {
