@@ -19,18 +19,13 @@ export class FileService {
   ): Promise<string[]> {
     try {
       const folderPath = path.resolve(this.basePath, relativePath);
-      //   if (!folderPath.startsWith(this.basePath)) {
-      //     throw new Error(
-      //       "Invalid folder path: Access outside allowed directory"
-      //     );
-      //   }
 
       // 폴더 존재 여부 확인
       const stats = await fs.stat(folderPath);
       if (!stats.isDirectory()) {
         throw new Error(`Path is not a directory: ${folderPath}`);
       }
-      console.log("ee");
+
       // 폴더 내 항목 읽기
       const items = await fs.readdir(folderPath, { withFileTypes: true });
       //   console.log(items);
