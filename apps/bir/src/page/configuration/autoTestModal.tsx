@@ -275,18 +275,9 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       active: false,
       viewType: VIEW_TYPE.OKNG,
     },
+
     {
       no: 9,
-      title: "주행메뉴얼/오토스위치",
-      key: "joy_mode",
-      desc: "스위치 버튼 신호 확인(수동/자동)",
-      sucessMsg: "",
-      failMsg: "",
-      active: true,
-      viewType: VIEW_TYPE.AUTOMANUAL, // 결과 예외 처리  (0: Auto, 1: Manual)
-    },
-    {
-      no: 10,
       title: "Relay Out Port 1",
       key: "",
       desc: "Port 1 신호 확인",
@@ -296,7 +287,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       viewType: VIEW_TYPE.OKNG,
     },
     {
-      no: 11,
+      no: 10,
       title: "Relay Out Port 2",
       key: "",
       desc: "Port 2 신호 확인",
@@ -306,7 +297,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       viewType: VIEW_TYPE.OKNG,
     },
     {
-      no: 12,
+      no: 11,
       title: "모터 동작",
       key: "encoder_error",
       desc: "전진/후진/회전 동작 확인",
@@ -316,7 +307,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       viewType: VIEW_TYPE.OKNG,
     },
     {
-      no: 13,
+      no: 12,
       title: "모터 전류 Overflow",
       key: "current_limit",
       desc: "모터 전류 Overflow",
@@ -325,8 +316,29 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       active: false,
       viewType: VIEW_TYPE.OKNG,
     },
+
+    {
+      no: 13,
+      title: "전자석 체결",
+      key: "magnetic_enable_cmd",
+      desc: "전자석 체결",
+      sucessMsg: "",
+      failMsg: "",
+      active: true,
+      viewType: VIEW_TYPE.OKNG,
+    },
     {
       no: 14,
+      title: "주행메뉴얼/오토스위치",
+      key: "joy_mode",
+      desc: "스위치 버튼 신호 확인(수동/자동)",
+      sucessMsg: "",
+      failMsg: "",
+      active: true,
+      viewType: VIEW_TYPE.AUTOMANUAL, // 결과 예외 처리  (0: Auto, 1: Manual)
+    },
+    {
+      no: 15,
       title: "안전제어기 state",
       key: "safety_state",
       desc: "안전제어기 state",
@@ -336,7 +348,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       viewType: VIEW_TYPE.TEXT,
     },
     {
-      no: 15,
+      no: 16,
       title: "배터리 상태",
       key: "battery_status",
       desc: "배터리 상태",
@@ -344,16 +356,6 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       failMsg: "",
       active: true,
       viewType: VIEW_TYPE.PERCENT,
-    },
-    {
-      no: 16,
-      title: "전자석 체결",
-      key: "magnetic_enable_cmd",
-      desc: "전자석 체결",
-      sucessMsg: "",
-      failMsg: "",
-      active: true,
-      viewType: VIEW_TYPE.OKNG,
     },
     {
       no: 17,
