@@ -14,7 +14,7 @@ import { MapMode } from "./components/overlay/map-mode";
 import { RouteMode } from "./components/overlay/route-mode";
 import { OrbitControls, OrthographicCamera } from "@react-three/drei";
 
-function Main({ env, mode }: any) {
+function Main({ mode }: any) {
   const [pointVisible, setPointVisible] = useState({
     submap: true,
     rear: true,
@@ -36,7 +36,7 @@ function Main({ env, mode }: any) {
     systemStatus,
     robotVelocity,
     globalMap,
-  } = useWebSocket(`ws://${env.VITE_SOCKET_ADDR}/ws`, MAX_POINTS);
+  } = useWebSocket(`ws://${import.meta.env.VITE_SOCKET_ADDR}/ws`, MAX_POINTS);
 
   const { isPiPActive, togglePiP } = usePictureInPicture(canvasRef); // 훅 사용
 

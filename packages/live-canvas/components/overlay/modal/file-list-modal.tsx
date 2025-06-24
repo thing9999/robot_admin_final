@@ -1,16 +1,17 @@
-import React, { useState } from "react";
-import { Button, Modal } from "antd";
+import React, { useEffect, useState } from "react";
+import { Button, Modal, Select } from "antd";
 
 const FileListModal: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [filesList, setFilesList] = useState<string[]>([]);
 
+  const getFileList = async () => {
+    const res = await fetch(`http://${import.meta.env.VITE_SERVER_MQ}/list`);
+    const data = await res.json();
+    setFilesList(data.files);
+  };
+
   const showModal = () => {
-    const getFileList = async () => {
-      const res = await fetch("http://10.231.181.187:3000/list");
-      const data = await res.json();
-      setFilesList(data.files);
-    };
     getFileList();
     setIsModalOpen(true);
   };
@@ -33,12 +34,30 @@ const FileListModal: React.FC = () => {
     setIsModalOpen(false);
   };
 
+  useEffect(() => {
+    console.log(import.meta.env.VIITE_SERVER_MQ);
+    getFileList();
+  }, []);
+
   return (
     <>
       <Button type="primary" onClick={showModal}>
         파일 목록 보기
       </Button>
-      <Modal
+      <Select
+        showSearch
+        placeholder="Select a person"
+        optionFilterProp="label"
+        // onChange={onChange}
+        // onSearch={onSearch}
+        options={
+          filesList &&
+          filesList.map((f) => {
+            return { value: f.name, label: f.name };
+          })
+        }
+      />
+      {/* <Modal
         title="File List"
         closable={{ "aria-label": "Custom Close Button" }}
         open={isModalOpen}
@@ -56,7 +75,7 @@ const FileListModal: React.FC = () => {
             );
           })
         )}
-      </Modal>
+      </Modal> */}
     </>
   );
 };

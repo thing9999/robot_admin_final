@@ -17,7 +17,7 @@ import { ValkeyService } from "./valkey/valkey.service";
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: `.env.${process.env.NODE_ENV}` || `.env.robot`,
+      envFilePath: `.env.${process.env.NODE_ENV}`,
     }),
     ValkeyModule,
     UploadModule,

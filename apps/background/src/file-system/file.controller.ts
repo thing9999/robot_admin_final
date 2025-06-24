@@ -1,6 +1,5 @@
 import { Controller, Get, Inject, Query } from "@nestjs/common";
 import { FileService } from "./file.service";
-import Valkey from "iovalkey";
 
 @Controller("")
 export class FileController {
