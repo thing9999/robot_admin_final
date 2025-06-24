@@ -50,7 +50,7 @@ export class MsgGateway implements OnGatewayConnection, OnGatewayDisconnect {
                   message: parsedMessage,
                 });
               }
-              client.send(message);
+              client.send(message, { binary: true });
             }
           });
         }

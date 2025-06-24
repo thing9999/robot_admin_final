@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { decode } from "cbor2";
+
 import {
   MAX_POINTS,
   WS_RECONNECT_INTERVAL,
@@ -86,6 +87,7 @@ export const useWebSocket = (
 
     const connect = () => {
       const ws = new WebSocket(url);
+
       wsRef.current = ws;
 
       ws.onopen = () => {
@@ -94,21 +96,11 @@ export const useWebSocket = (
         clearTimeout(reconnectTimeout);
       };
 
-      ws.onmessage = (event) => {
+      ws.onmessage = async (event) => {
         try {
-          let cborData: Uint8Array;
-          if (typeof event.data === "string") {
-            const hexString = event.data.replace(/\s/g, "");
-            cborData = new Uint8Array(
-              hexString.match(/.{1,2}/g)!.map((byte) => parseInt(byte, 16))
-            );
-          } else if (event.data instanceof ArrayBuffer) {
-            cborData = new Uint8Array(event.data);
-          } else {
-            throw new Error("지원되지 않는 데이터 형식 수신");
-          }
+          const reciveData = await event.data.text();
 
-          const decoded: WebSocketData = decode(cborData);
+          const decoded: WebSocketData = decode(reciveData);
 
           if (decoded.type === "submap" && decoded.data.points?.length) {
             const origin: Origin = {
@@ -265,7 +257,7 @@ export const useWebSocket = (
           // setGlobalMap(new Float32Array([...decoded.data.points]));
           // setGlobalMap(new Float32Array([]));
         } catch (error) {
-          console.error("Slam: WebSocket 파싱 오류:", error);
+          console.error(error);
         }
       };
 
