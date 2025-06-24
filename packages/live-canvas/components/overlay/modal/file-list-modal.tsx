@@ -41,9 +41,10 @@ const FileListModal: React.FC = () => {
 
   return (
     <>
-      <Button type="primary" onClick={showModal}>
+      {/* <Button type="primary" onClick={showModal}>
         파일 목록 보기
-      </Button>
+      </Button> */}
+
       <Select
         showSearch
         placeholder="Select a person"
@@ -53,7 +54,7 @@ const FileListModal: React.FC = () => {
         options={
           filesList &&
           filesList.map((f) => {
-            return { value: f.name, label: f.name };
+            return { value: f, label: f };
           })
         }
       />
