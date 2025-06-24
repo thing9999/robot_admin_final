@@ -36,12 +36,6 @@ export function CanvasBase({
     camera.updateProjectionMatrix();
   }, [cameraPos]);
 
-  // 카메라 상태 실시간 조회
-  // useFrame(() => {
-  //   console.log(camera.position);
-  //   console.log(OrbitControls.target);
-  // });
-
   useEffect(() => {
     camera.layers.disableAll();
     enabledLayers.forEach((layer) => camera.layers.enable(layer));

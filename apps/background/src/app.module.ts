@@ -17,14 +17,12 @@ import { ValkeyService } from "./valkey/valkey.service";
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: ".env.local",
+      envFilePath: `.env.${process.env.NODE_ENV}`,
     }),
     ValkeyModule,
     UploadModule,
-
     SubmapModule,
     FileModule,
-
     MsgModule,
   ],
   controllers: [UploadController, AppController, FileController],
