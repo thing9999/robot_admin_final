@@ -2,7 +2,11 @@ import { useRef, useEffect, useState } from "react";
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls, OrthographicCamera } from "@react-three/drei";
-import { CameraPoseAtom } from "../state/camera-action";
+import {
+  CameraPoseAtom,
+  TrackingModeAtom,
+  ZoomLevelAtom,
+} from "../state/camera-action";
 import { useAtom } from "jotai";
 
 export function CanvasBase({
@@ -24,17 +28,22 @@ export function CanvasBase({
     target: { x: 0, y: 0 },
   });
 
+  const [zoomLevel, setZoomLevel] = useAtom(ZoomLevelAtom);
+  const [trackingMode, setTrackingMode] = useAtom(TrackingModeAtom);
+
   // 초기 카메라 설정
   useEffect(() => {
-    console.log(
-      orbitControlsRef.current.targetX / orbitControlsRef.current.targetY
-    );
-    camera.position.set(0, 0, 200);
-    // camera.lookAt(0, 0, 0);
+    // console.log(
+    //   orbitControlsRef.current.targetX / orbitControlsRef.current.targetY
+    // );
+
+    camera.position.set(cameraPos[0], cameraPos[1], 100);
+
     camera.near = 10;
     camera.far = 500;
+    camera.zoom = zoomLevel;
     camera.updateProjectionMatrix();
-  }, [cameraPos]);
+  }, [cameraPos, zoomLevel]);
 
   useEffect(() => {
     camera.layers.disableAll();

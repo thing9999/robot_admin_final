@@ -13,6 +13,7 @@ import { DbMode } from "./components/overlay/db-mode";
 import { MapMode } from "./components/overlay/map-mode";
 import { RouteMode } from "./components/overlay/route-mode";
 import { OrbitControls, OrthographicCamera } from "@react-three/drei";
+import { CameraPoseAtom, TrackingModeAtom } from "./state/camera-action";
 
 function Main({ mode }: any) {
   const [pointVisible, setPointVisible] = useState({
@@ -39,6 +40,8 @@ function Main({ mode }: any) {
   } = useWebSocket(`ws://${import.meta.env.VITE_SOCKET_ADDR}/ws`, MAX_POINTS);
 
   const { isPiPActive, togglePiP } = usePictureInPicture(canvasRef); // 훅 사용
+  const [trackingMode, setTrackingMode] = useAtom(TrackingModeAtom);
+  const [cameraPose, setCameraPose] = useAtom(CameraPoseAtom);
 
   const enabledLayers = [
     0,
@@ -71,6 +74,12 @@ function Main({ mode }: any) {
       document.removeEventListener("click", handleClick);
     };
   }, []);
+
+  useEffect(() => {
+    if (trackingMode) {
+      setCameraPose([robotPosition.x, robotPosition.y, cameraPose[2]]);
+    }
+  }, [robotPosition, trackingMode]);
 
   // useFrame(() => {
   //   if (controlsRef.current) {

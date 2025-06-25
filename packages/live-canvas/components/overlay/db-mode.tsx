@@ -7,7 +7,7 @@ import {
   PathListAtom,
 } from "../../state/path-persist";
 import { Card } from "./card";
-import { CameraPoseAtom } from "../../state/camera-action";
+import { CameraPoseAtom, ZoomLevelAtom } from "../../state/camera-action";
 import axiosInstance from "../../../../apps/bir/src/api/axiosInstance";
 import FileListModal from "./modal/file-list-modal";
 
@@ -20,9 +20,7 @@ export const DbMode = memo(
     robotVelocity,
   }) => {
     const [robotPos, setRobotPos] = useAtom(CameraPoseAtom);
-    // useEffect(() => {
-    //   console.log(robotPosition, robotVelocity);
-    // }, [robotVelocity]);
+    const [zoomLevel, setZoomlevel] = useAtom(ZoomLevelAtom);
 
     return (
       <>
@@ -42,13 +40,7 @@ export const DbMode = memo(
             flexDirection: "column",
           }}
         >
-          <button
-            onClick={() => {
-              setRobotPos([0, 0, robotPos[2] + 1]);
-            }}
-          >
-            위치 초기화
-          </button>
+          <button onClick={() => {}}>위치 초기화</button>
           <br />
           <FileListModal />
         </Card>
@@ -131,6 +123,44 @@ export const DbMode = memo(
           &nbsp;-yaw:{Number(robotVelocity.vyaw).toFixed(2)}
           <br />
           <div style={{ bottom: 10 }}></div>
+        </div>
+        <div
+          style={{
+            width: "150px",
+            border: "1px solid rgba(255, 255, 255, 0.3)",
+            background: "#ffffff",
+            height: "100px",
+            display: "flex",
+            position: "absolute",
+            padding: "20px",
+            bottom: "50px",
+            left: "50%",
+            zIndex: "50",
+            flexDirection: "row",
+          }}
+        >
+          <button
+            onClick={() => {
+              setZoomlevel(zoomLevel * 1.2);
+            }}
+          >
+            +
+          </button>
+          <button
+            onClick={() => {
+              setZoomlevel(zoomLevel / 1.2);
+            }}
+          >
+            -
+          </button>
+          <button>3</button>
+          <button
+            onClick={() => {
+              setRobotPos([0, 0, robotPos[2] + 1]);
+            }}
+          >
+            4
+          </button>
         </div>
       </>
     );
