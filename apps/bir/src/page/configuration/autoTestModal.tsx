@@ -685,6 +685,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       <ConfigProvider
         modal={{
           classNames: modalClassNames,
+          //@ts-ignore
           styles: modalStyles,
         }}
       >

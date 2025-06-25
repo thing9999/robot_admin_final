@@ -70,6 +70,14 @@ const convertToObject = (data: any) => {
   }, {});
 };
 
+// 배열값을 문자형태로 치환
+const arrayToString = (value: any): string => {
+  if (Array.isArray(value)) {
+    return JSON.stringify(value);
+  }
+  return String(value ?? "");
+};
+
 export {
   to2Fix,
   extractTime,
@@ -77,4 +85,5 @@ export {
   bytesToTrans,
   formatDate,
   convertToObject,
+  arrayToString,
 };
