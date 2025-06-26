@@ -3,7 +3,7 @@ import styled, { createGlobalStyle } from "styled-components";
 import Update from "./update";
 
 const ContentDiv = styled.div`
-  padding: 64px 24px 24px 230px;
+  padding: 64px 24px 24px 30px;
 `;
 
 const MainDiv = styled.div`

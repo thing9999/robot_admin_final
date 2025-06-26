@@ -7,7 +7,7 @@ import { CodeOutlined } from "@ant-design/icons";
 import AutoTestModal from "./autoTestModal";
 
 const ContentDiv = styled.div`
-  padding: 64px 24px 24px 230px;
+  padding: 64px 24px 24px 30px;
 `;
 
 export const Configuration = () => {

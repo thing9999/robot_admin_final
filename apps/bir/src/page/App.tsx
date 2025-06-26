@@ -100,16 +100,26 @@ const menuStyle: React.CSSProperties = {
 };
 
 const App: React.FC = (): React.ReactNode => {
+  const [collapsed, setCollapsed] = useState(false);
+  const location = useLocation();
+
   const contentStyle: React.CSSProperties = {
     minHeight: "calc(100vh - 64px)",
     // marginTop: 64,
     background: "#fff",
-    // marginLeft: collapsed ? 80 : 200, // Sider 접힌 상태: 80px, 펼친 상태: 200px
+    marginLeft:
+      location.pathname.includes("dashboard") ||
+      location.pathname.includes("routes") ||
+      location.pathname.includes("maps")
+        ? 0
+        : collapsed
+        ? 80
+        : 200, // dashboard 경로일 때만 marginLeft 적용
     transition: "margin-left 0.2s", // 부드러운 전환 효과 추가
   };
 
   const [mode, setMode] = useState("");
-  const location = useLocation();
+
   useEffect(() => {
     if (location.pathname.includes("dashboard")) {
       setMode("db");
@@ -167,8 +177,8 @@ const App: React.FC = (): React.ReactNode => {
             breakpoint="lg"
             style={sliderStyle}
             collapsible
-            // collapsed={collapsed}
-            // onCollapse={setCollapsed}
+            collapsed={collapsed}
+            onCollapse={setCollapsed}
           >
             <div className="demo-logo-vertical" />
             {/* <Button
