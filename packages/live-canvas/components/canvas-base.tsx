@@ -33,31 +33,33 @@ export function CanvasBase({
   const [zoomLevel, setZoomLevel] = useAtom(ZoomLevelAtom);
   const [trackingMode, setTrackingMode] = useAtom(TrackingModeAtom);
 
-  useFrame(() => {
-    if (orbitControlsRef.current) {
-      const [targetX, targetY] = cameraPos;
-      const currentTarget = orbitControlsRef.current.target;
-      if (currentTarget.x !== targetX || currentTarget.y !== targetY) {
-        orbitControlsRef.current.target.set(targetX, targetY, basePositionZ);
-        orbitControlsRef.current.update();
-      }
-      if (camera.position.z !== basePositionZ) {
-        camera.position.z = basePositionZ;
-        camera.updateProjectionMatrix();
-      }
-    }
-  });
+  // useFrame(() => {
+  //   if (orbitControlsRef.current) {
+  //     const [targetX, targetY] = cameraPos;
+  //     const currentTarget = orbitControlsRef.current.target;
+  //     if (currentTarget.x !== targetX || currentTarget.y !== targetY) {
+  //       orbitControlsRef.current.target.set(targetX, targetY, basePositionZ);
+  //       orbitControlsRef.current.update();
+  //     }
+  //     if (camera.position.z !== basePositionZ) {
+  //       camera.position.z = basePositionZ;
+  //       camera.updateProjectionMatrix();
+  //     }
+  //   }
+  // });
   // 초기 카메라 설정
   useEffect(() => {
-    // console.log(
-    //   orbitControlsRef.current.targetX / orbitControlsRef.current.targetY
-    // );
     camera.position.set(cameraPos[0], cameraPos[1], basePositionZ);
     // camera.near = 10;
     // camera.far = 500;
     // camera.zoom = zoomLevel;
     camera.updateProjectionMatrix();
   }, [cameraPos]);
+
+  useEffect(() => {
+    camera.zoom = zoomLevel;
+    camera.updateProjectionMatrix();
+  }, [zoomLevel]);
 
   useEffect(() => {
     camera.layers.disableAll();
@@ -80,14 +82,15 @@ export function CanvasBase({
 
     // OrbitControls change 이벤트로 변경 감지
     const handleChange = () => {
-      const { x, y, z } = camera.position;
-      const { x: targetX, y: targetY } = orbitControlsRef.current.target;
-      console.log(
-        `Camera Changed - Position: x=${x.toFixed(2)}, y=${y.toFixed(2)}, z=${z.toFixed(2)}`
-      );
-      console.log(
-        `LookAt (Target): x=${targetX.toFixed(2)}, y=${targetY.toFixed(2)}`
-      );
+      console.log(camera.zoom);
+      // const { x, y, z } = camera.position;
+      // const { x: targetX, y: targetY } = orbitControlsRef.current.target;
+      // console.log(
+      //   `Camera Changed - Position: x=${x.toFixed(2)}, y=${y.toFixed(2)}, z=${z.toFixed(2)}`
+      // );
+      // console.log(
+      //   `LookAt (Target): x=${targetX.toFixed(2)}, y=${targetY.toFixed(2)}`
+      // );
     };
     orbitControlsRef.current.addEventListener("change", handleChange);
 
@@ -108,7 +111,6 @@ export function CanvasBase({
         enableDamping={false}
         target={[cameraPos[0], cameraPos[1], 0]}
       />
-      {/* <OrthographicCamera makeDefault position={[0, 0, 0]} /> */}
     </>
   );
 }

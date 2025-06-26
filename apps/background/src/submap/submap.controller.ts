@@ -1,13 +1,24 @@
 import { Controller, Get, Inject, Param, Query } from "@nestjs/common";
 import Valkey from "iovalkey";
+import { ValkeyService } from "src/valkey/valkey.service";
 
 @Controller("submap")
 export class SubmapController {
-  constructor(@Inject("VALKEY") private readonly valkey: Valkey) {}
+  constructor(private readonly valkeyService: ValkeyService) {}
 
-  @Get("/")
-  async getSubmap(@Query("page") page: any) {
-    // console.log(await this.valkey.get("robot_status"));
-    return await this.valkey.get(`submap_${page}`);
+  @Get("all")
+  async getAllSubMap() {
+    try {
+      this.valkeyService.pub(
+        "request_current_map",
+        JSON.stringify({
+          data: "",
+          type: "request_current_map",
+        })
+      );
+      return "ok";
+    } catch (e) {
+      return e;
+    }
   }
 }

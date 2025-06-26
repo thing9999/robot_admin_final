@@ -12,7 +12,6 @@ import { Ipp, MousePositionAtom, SelectedPath } from "./state/path-persist";
 import { DbMode } from "./components/overlay/db-mode";
 import { MapMode } from "./components/overlay/map-mode";
 import { RouteMode } from "./components/overlay/route-mode";
-import { OrbitControls, OrthographicCamera } from "@react-three/drei";
 import { CameraPoseAtom, TrackingModeAtom } from "./state/camera-action";
 
 function Main({ mode }: any) {
@@ -27,6 +26,7 @@ function Main({ mode }: any) {
   const [cameraPosition] = useState<[number, number, number]>([0, 0, 200]);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [mousePosition, setMousePosition] = useAtom(MousePositionAtom);
+
   const {
     submapPoints,
     rearScanPoints,
@@ -80,31 +80,6 @@ function Main({ mode }: any) {
       setCameraPose([robotPosition.x, robotPosition.y, cameraPose[2]]);
     }
   }, [robotPosition, trackingMode]);
-
-  // useFrame(() => {
-  //   if (controlsRef.current) {
-  //     const { x, y, z } = camera.position;
-  //     const zoom = camera.zoom;
-  //     const { x: targetX, y: targetY } = controlsRef.current.target;
-  //     const newInfo = {
-  //       position: { x: x.toFixed(2), y: y.toFixed(2), z: z.toFixed(2) },
-  //       zoom: zoom.toFixed(2),
-  //       panning: { x: targetX.toFixed(2), y: targetY.toFixed(2) },
-  //     };
-
-  //     // 상태 변경 시에만 업데이트
-  //     setCameraInfo((prev) => {
-  //       if (JSON.stringify(prev) !== JSON.stringify(newInfo)) {
-  //         return newInfo;
-  //       }
-  //       return prev;
-  //     });
-  //   }
-  // });
-
-  // useEffect(() => {
-  //   console.log("ssssssssssssssssssssssssssss", submapPoints);
-  // }, [submapPoints]);
 
   return (
     <div style={{ width: "100%", height: "100vh", position: "relative" }}>
@@ -167,7 +142,10 @@ function Main({ mode }: any) {
             layer={3}
           />
         )}
-        <PathDrawing key="path-drawing" isToggle={true} />
+        {mode === "routes" && (
+          <PathDrawing key="path-drawing" isToggle={true} />
+        )}
+
         <RobotMarker
           position={{ x: robotPosition.x, y: robotPosition.y }}
           yaw={robotPosition.yaw}

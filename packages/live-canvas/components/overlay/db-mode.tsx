@@ -7,7 +7,11 @@ import {
   PathListAtom,
 } from "../../state/path-persist";
 import { Card } from "./card";
-import { CameraPoseAtom, ZoomLevelAtom } from "../../state/camera-action";
+import {
+  CameraPoseAtom,
+  TrackingModeAtom,
+  ZoomLevelAtom,
+} from "../../state/camera-action";
 import axiosInstance from "../../../../apps/bir/src/api/axiosInstance";
 import FileListModal from "./modal/file-list-modal";
 
@@ -21,6 +25,7 @@ export const DbMode = memo(
   }) => {
     const [robotPos, setRobotPos] = useAtom(CameraPoseAtom);
     const [zoomLevel, setZoomlevel] = useAtom(ZoomLevelAtom);
+    const [trackingmode, setTrackingMode] = useAtom(TrackingModeAtom);
 
     return (
       <>
@@ -153,13 +158,23 @@ export const DbMode = memo(
           >
             -
           </button>
-          <button>3</button>
           <button
             onClick={() => {
-              setRobotPos([0, 0, robotPos[2] + 1]);
+              setTrackingMode(!trackingmode);
             }}
           >
-            4
+            trackingmode : {trackingmode ? "active" : "deactive"}
+          </button>
+          <button
+            onClick={() => {
+              setTrackingMode(true);
+              setTimeout(() => {
+                setTrackingMode(false);
+              });
+              // setTrackingMode(false);
+            }}
+          >
+            goto robot
           </button>
         </div>
       </>
