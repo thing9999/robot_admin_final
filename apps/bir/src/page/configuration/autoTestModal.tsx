@@ -621,7 +621,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       timer = setTimeout(() => {
         setIsSmallModalOpen(false);
         resolveRef.current?.(false);
-      }, 5000);
+      }, 10000);
 
       // 1초마다 남은 시간 갱신
       countdown = setInterval(() => {

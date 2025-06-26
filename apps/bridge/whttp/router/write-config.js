@@ -187,8 +187,6 @@ module.exports = () => {
         .replace(/'(\d+\.\d+)'/g, "$1") // "'1.23'" -> 1.23
         .replace(/(\w+):\n\s*\[/g, "$1: ["); // key:\n\s*[ -> key: [
 
-      console.log("yamlData :: ", yamlData);
-
       // YAML 파일 저장
       await fs.writeFile(safeFilePath, yamlData);
 
