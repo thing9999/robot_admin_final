@@ -442,7 +442,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       if (step.viewType === VIEW_TYPE.CHECK && result.data.value === "0") {
         setCurrentStep(step); // 현재 단계 객체 저장
         setIsSmallModalOpen(true);
-        setRemainingTime(5); // 모달이 열릴 때 타이머 초기화
+        setRemainingTime(10); // 모달이 열릴 때 타이머 초기화
 
         // 작은 모달에서 확인 버튼을 누를 때까지 대기
         const res: boolean = await new Promise((resolve) => {
