@@ -37,12 +37,12 @@ export function Particles({
       <pointsMaterial
         color={pointColor}
         size={pointSize}
-        sizeAttenuation
-        transparent
+        sizeAttenuation={true}
+        transparent={false}
         depthWrite={false}
         depthTest={false}
         map={circleTexture}
-        alphaTest={0.5}
+        // alphaTest={0.5}
       />
     </points>
   );

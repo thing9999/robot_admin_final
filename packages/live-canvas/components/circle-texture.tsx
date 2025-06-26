@@ -9,7 +9,7 @@ export const circleTexture = (() => {
   if (!context) return null;
   context.beginPath();
   context.arc(size / 2, size / 2, size / 2 - 2, 0, Math.PI * 2);
-  context.fillStyle = "white";
+  context.fillStyle = "#ffffff";
   context.fill();
   const texture = new THREE.CanvasTexture(canvas);
   texture.needsUpdate = true;

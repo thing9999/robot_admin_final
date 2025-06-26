@@ -9,7 +9,7 @@ function Slam({ mode }: { mode: string }) {
   }, []);
   return (
     <>
-      <Main env={import.meta.env} mode={mode} />
+      <Main mode={mode} />
     </>
   );
 }
