@@ -81,6 +81,10 @@ function Main({ mode }: any) {
     }
   }, [robotPosition, trackingMode]);
 
+  useEffect(() => {
+    console.log(mode);
+  }, [mode]);
+
   return (
     <div style={{ width: "100%", height: "100vh", position: "relative" }}>
       {mode === "db" && (
@@ -142,8 +146,10 @@ function Main({ mode }: any) {
             layer={3}
           />
         )}
-        {mode === "routes" && (
+        {mode === "routes" ? (
           <PathDrawing key="path-drawing" isToggle={true} />
+        ) : (
+          ""
         )}
 
         <RobotMarker

@@ -33,23 +33,8 @@ export function CanvasBase({
   const [zoomLevel, setZoomLevel] = useAtom(ZoomLevelAtom);
   const [trackingMode, setTrackingMode] = useAtom(TrackingModeAtom);
 
-  // useFrame(() => {
-  //   if (orbitControlsRef.current) {
-  //     const [targetX, targetY] = cameraPos;
-  //     const currentTarget = orbitControlsRef.current.target;
-  //     if (currentTarget.x !== targetX || currentTarget.y !== targetY) {
-  //       orbitControlsRef.current.target.set(targetX, targetY, basePositionZ);
-  //       orbitControlsRef.current.update();
-  //     }
-  //     if (camera.position.z !== basePositionZ) {
-  //       camera.position.z = basePositionZ;
-  //       camera.updateProjectionMatrix();
-  //     }
-  //   }
-  // });
   // 초기 카메라 설정
   useEffect(() => {
-    console.log(camera.position);
     camera.position.set(cameraPos[0], cameraPos[1], basePositionZ);
     // camera.near = 10;
     // camera.far = 500;
@@ -83,7 +68,7 @@ export function CanvasBase({
 
     // OrbitControls change 이벤트로 변경 감지
     const handleChange = () => {
-      console.log(camera.zoom);
+      // console.log(camera.zoom);
       // const { x, y, z } = camera.position;
       // const { x: targetX, y: targetY } = orbitControlsRef.current.target;
       // console.log(
