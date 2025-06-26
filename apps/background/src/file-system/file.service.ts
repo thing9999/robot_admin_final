@@ -29,7 +29,7 @@ export class FileService {
 
       // 폴더 내 항목 읽기
       const items = await fs.readdir(folderPath, { withFileTypes: true });
-      //   console.log(items);
+
       // 파일 필터링
       const files = items
         .filter((item) => item.isFile())
