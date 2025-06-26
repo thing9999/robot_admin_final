@@ -114,7 +114,7 @@ const App: React.FC = (): React.ReactNode => {
         ? 0
         : collapsed
         ? 80
-        : 200, // dashboard 경로일 때만 marginLeft 적용
+        : 200,
     transition: "margin-left 0.2s", // 부드러운 전환 효과 추가
   };
 
