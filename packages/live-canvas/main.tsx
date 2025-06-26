@@ -139,13 +139,14 @@ function Main({ mode }: any) {
             points={submapPoints}
             pointColor={COLORS.submap}
             layer={1}
+            pointSize={2}
           />
         )}
-
         {globalMap && (
           <Particles
             points={globalMap}
             pointColor={COLORS.globalMap}
+            pointSize={4}
             layer={4}
           />
         )}
@@ -154,7 +155,7 @@ function Main({ mode }: any) {
           <Particles
             points={rearScanPoints}
             pointColor={COLORS.rearScan}
-            pointSize={2}
+            pointSize={4}
             layer={2}
           />
         )}
@@ -162,7 +163,7 @@ function Main({ mode }: any) {
           <Particles
             points={frontScanPoints}
             pointColor={COLORS.frontScan}
-            pointSize={2}
+            pointSize={4}
             layer={3}
           />
         )}
