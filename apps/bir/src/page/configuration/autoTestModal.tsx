@@ -110,7 +110,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
 
   const [msg, setMsg] = useState<any>("");
   const [isSmallModalOpen, setIsSmallModalOpen] = useState(false); // 작은 모달 상태
-  const [remainingTime, setRemainingTime] = useState(5); // 남은 시간 상태 추가
+  const [remainingTime, setRemainingTime] = useState(10); // 남은 시간 상태 추가
   const intervalIds = useRef<NodeJS.Timeout[]>([]); // 인터벌 ID 저장
   const resolveRef = useRef<any>(null); // Promise 해결 함수 저장
   const currentStepIndexRef = useRef<number>(0); // 현재 단계 인덱스 저장
