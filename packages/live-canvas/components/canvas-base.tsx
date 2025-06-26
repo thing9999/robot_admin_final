@@ -49,6 +49,7 @@ export function CanvasBase({
   // });
   // 초기 카메라 설정
   useEffect(() => {
+    console.log(camera.position);
     camera.position.set(cameraPos[0], cameraPos[1], basePositionZ);
     // camera.near = 10;
     // camera.far = 500;

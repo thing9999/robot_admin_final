@@ -54,6 +54,7 @@ function Main({ mode }: any) {
   useEffect(() => {
     // console.log(mode);
     // 마우스 휠 이벤트 핸들러
+
     const handleWheel = (event) => {
       setMousePosition(null);
     };

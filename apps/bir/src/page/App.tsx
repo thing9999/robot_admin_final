@@ -60,7 +60,7 @@ const leftItems = [
 
 const TitleDiv = styled.div`
   display: flex;
-  align-items: flex-end; /* 텍스트를 아래로 정렬 */
+  align-items: center;
   height: 100px; /* div 높이 설정 (필요에 따라 조정) */
   color: #ffffff;
   padding-left: 20px;
@@ -70,12 +70,11 @@ const TitleDiv = styled.div`
 
 const headerStyle: React.CSSProperties = {
   display: "flex",
-  background: "rgba(0, 0, 0, 0.1)",
   alignItems: "center",
   paddingLeft: "10px",
   position: "fixed",
   width: "100%",
-  height: "34px",
+  height: "64px",
   zIndex: 1,
 };
 
@@ -163,6 +162,30 @@ const App: React.FC = (): React.ReactNode => {
               );
             })}
           </div> */}
+
+          <Sider
+            breakpoint="lg"
+            style={sliderStyle}
+            collapsible
+            // collapsed={collapsed}
+            // onCollapse={setCollapsed}
+          >
+            <div className="demo-logo-vertical" />
+            {/* <Button
+              type="primary"
+              onClick={toggleCollapsed}
+              style={{ margin: 16 }}
+            >
+              {collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+            </Button> */}
+            <Menu
+              theme="dark"
+              mode="inline"
+              style={menuStyle}
+              items={leftItems}
+              // inlineCollapsed={collapsed}
+            />
+          </Sider>
 
           <Content style={contentStyle}>
             <div
