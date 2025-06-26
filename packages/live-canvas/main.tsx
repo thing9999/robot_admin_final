@@ -52,8 +52,7 @@ function Main({ mode }: any) {
   ].filter((v, i, a) => a.indexOf(v) === i);
 
   useEffect(() => {
-    // console.log(mode);
-    // 마우스 휠 이벤트 핸들러
+    fetch(`http://${import.meta.env.VITE_SERVER_MQ}/submap/all`);
 
     const handleWheel = (event) => {
       setMousePosition(null);
