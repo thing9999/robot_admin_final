@@ -3,7 +3,7 @@ import styled, { createGlobalStyle } from "styled-components";
 import Diagnosis from "./diagnosis";
 
 const ContentDiv = styled.div`
-  padding: 14px 24px 24px 24px;
+  padding: 64px 24px 24px 230px;
 `;
 
 export const DiagnosisMain = () => {
