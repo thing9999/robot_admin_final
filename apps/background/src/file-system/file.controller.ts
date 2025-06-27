@@ -14,7 +14,7 @@ export class FileController {
   async onGetFiles() {
     try {
       const files: string[] = await this.fileService.getFileNames(
-        "/home/drobot/localData/map",
+        "/home/drobot/localData/map/",
         ".dat"
       );
 
