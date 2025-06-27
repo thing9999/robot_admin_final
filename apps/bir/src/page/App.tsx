@@ -113,8 +113,8 @@ const App: React.FC = (): React.ReactNode => {
       location.pathname.includes("maps")
         ? 0
         : collapsed
-        ? 80
-        : 200,
+          ? 80
+          : 200,
     transition: "margin-left 0.2s", // 부드러운 전환 효과 추가
   };
 
@@ -130,7 +130,7 @@ const App: React.FC = (): React.ReactNode => {
     if (location.pathname.includes("routes")) {
       setMode("routes");
     }
-  }, []);
+  }, [location]);
 
   return (
     <Provider store={store}>

@@ -19,20 +19,20 @@ const FileListModal: React.FC = () => {
   const requestOpenFile = () => {
     const requestFile = async () => {
       const res = await fetch(
-        `http://10.231.181.187:3000/pick&fname=${selectedFile}`
+        `http://${import.meta.env.VITE_SERVER_MQ}/pick&fname=test.dat`
       );
       const data = await res.json();
     };
     requestFile();
   };
 
-  const handleOk = () => {
-    setIsModalOpen(false);
-  };
+  // const handleOk = () => {
+  //   setIsModalOpen(false);
+  // };
 
-  const handleCancel = () => {
-    setIsModalOpen(false);
-  };
+  // const handleCancel = () => {
+  //   setIsModalOpen(false);
+  // };
 
   useEffect(() => {
     getFileList();
