@@ -29,30 +29,32 @@ export class FileService {
       // 폴더 내 항목 읽기
       const items = await fs.readdir(folderPath, { withFileTypes: true });
       const files: string[] = [];
-
+      // console.log(items);
       // 병렬로 항목 처리
+      await Promise.all(
+        items.map(async (item) => {
+          const itemPath = path.join(relativePath, item.name); // 상대 경로 유지
+          const fullPath = path.resolve(folderPath, item.name);
 
-      items.map(async (item) => {
-        const itemPath = path.join(relativePath, item.name); // 상대 경로 유지
-        const fullPath = path.resolve(folderPath, item.name);
-
-        if (item.isDirectory()) {
-          // 하위 폴더 재귀 호출
-          const subFiles = await this.getFileNames(itemPath, extension);
-          files.push(...subFiles);
-          console.log(files);
-        } else if (item.isFile()) {
-          // 파일 확장자 필터링
-          if (!extension || item.name.endsWith(extension)) {
-            files.push(itemPath); // 상대 경로로 파일 추가
+          if (item.isDirectory()) {
+            // 하위 폴더 재귀 호출
+            const subFiles = await this.getFileNames(itemPath, extension);
+            console.log(subFiles);
+            files.push(...subFiles);
+          } else if (item.isFile()) {
+            // 파일 확장자 필터링
+            if (!extension || item.name.endsWith(extension)) {
+              console.log(itemPath);
+              files.push(itemPath); // 상대 경로로 파일 추가
+            }
           }
-        }
+        })
+      ).then(() => {
+        console.log("===then===");
+        console.log(files);
       });
 
-      return files.map((f) => {
-        console.log(f);
-        return f.replace(relativePath, "");
-      });
+      return files;
     } catch (error) {
       throw new Error(`폴더 읽기 실패: ${error.message}`);
     }

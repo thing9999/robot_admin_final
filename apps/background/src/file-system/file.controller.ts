@@ -12,13 +12,18 @@ export class FileController {
 
   @Get("list")
   async onGetFiles() {
+    // const fileDir = "/Users/kevin/lg/robot_admin/apps/background";
+    const fileDir = "/home/drobot/localData/map";
     try {
       const files: string[] = await this.fileService.getFileNames(
-        "/home/drobot/localData/map/",
+        fileDir,
+
         ".dat"
       );
 
-      return JSON.stringify({ files: files });
+      return JSON.stringify({
+        files: files.map((f) => f.replace(fileDir + "/", "")),
+      });
     } catch (error) {
       return JSON.stringify({ error: error.message });
     }
