@@ -3,7 +3,9 @@ import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
 
 const requestPoseInfo = (poseInfo) => {
-  fetch(`http://localhost:3000/o?o=${JSON.stringify(poseInfo)}`);
+  fetch(
+    `http://${import.meta.env.VITE_SERVER_MQ}:3000/o?o=${JSON.stringify(poseInfo)}`
+  );
 };
 
 export default function InintPose({
