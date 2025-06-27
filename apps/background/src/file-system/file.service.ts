@@ -40,6 +40,7 @@ export class FileService {
             // 하위 폴더 재귀 호출
             const subFiles = await this.getFileNames(itemPath, extension);
             files.push(...subFiles);
+            console.log(files);
           } else if (item.isFile()) {
             // 파일 확장자 필터링
             if (!extension || item.name.endsWith(extension)) {
@@ -47,8 +48,11 @@ export class FileService {
             }
           }
         })
-      );
-
+      ).then(() => {
+        console.log("===then===");
+        console.log(files);
+      });
+      console.log("======");
       console.log(`검색된 파일 (${relativePath}):`, files);
 
       return files.map((f) => {
