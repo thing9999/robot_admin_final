@@ -18,8 +18,11 @@ const FileListModal: React.FC = () => {
 
   const requestOpenFile = () => {
     const requestFile = async () => {
+      if (!selectedFile) {
+        alert("파일을 선택해주세요.");
+      }
       const res = await fetch(
-        `http://${import.meta.env.VITE_SERVER_MQ}/pick?fname=test.dat`
+        `http://${import.meta.env.VITE_SERVER_MQ}/pick?fname=${selectedFile}`
       );
       const data = await res.json();
     };
@@ -42,7 +45,7 @@ const FileListModal: React.FC = () => {
     <>
       <Select
         showSearch
-        placeholder="Select a person"
+        placeholder="Select a file"
         optionFilterProp="label"
         onChange={(e) => {
           setSelectedFile(e);
