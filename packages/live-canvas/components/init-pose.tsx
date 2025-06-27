@@ -4,7 +4,7 @@ import * as THREE from "three";
 
 const requestPoseInfo = (poseInfo) => {
   fetch(
-    `http://${import.meta.env.VITE_SERVER_MQ}:3000/o?o=${JSON.stringify(poseInfo)}`
+    `http://${import.meta.env.VITE_SERVER_MQ}/o?o=${JSON.stringify(poseInfo)}`
   );
 };
 
