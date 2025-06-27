@@ -1,18 +1,12 @@
 import { memo, useEffect, useRef, useState } from "react";
 
 import { useAtom } from "jotai";
-import {
-  PathMenuAtom,
-  PathMenuToggle,
-  PathListAtom,
-} from "../../state/path-persist";
 import { Card } from "./card";
 import {
   CameraPoseAtom,
   TrackingModeAtom,
   ZoomLevelAtom,
 } from "../../state/camera-action";
-import axiosInstance from "../../../../apps/bir/src/api/axiosInstance";
 import FileListModal from "./modal/file-list-modal";
 
 export const DbMode = memo(

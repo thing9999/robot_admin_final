@@ -16,7 +16,7 @@ export class CustomWsAdapter extends WsAdapter {
       perMessageDeflate: {
         zlibDeflateOptions: {
           chunkSize: 1024,
-          memLevel: 7,
+          memLevel: 1,
           level: 3,
         },
         zlibInflateOptions: {

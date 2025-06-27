@@ -50,7 +50,10 @@ export class FileService {
       );
 
       console.log(`검색된 파일 (${relativePath}):`, files);
-      return files;
+
+      return files.map((f) => {
+        return f.replace(relativePath, "");
+      });
     } catch (error) {
       throw new Error(`폴더 읽기 실패: ${error.message}`);
     }
