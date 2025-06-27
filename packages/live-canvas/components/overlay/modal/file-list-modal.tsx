@@ -29,14 +29,6 @@ const FileListModal: React.FC = () => {
     requestFile();
   };
 
-  // const handleOk = () => {
-  //   setIsModalOpen(false);
-  // };
-
-  // const handleCancel = () => {
-  //   setIsModalOpen(false);
-  // };
-
   useEffect(() => {
     getFileList();
   }, []);

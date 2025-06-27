@@ -46,4 +46,21 @@ export class FileController {
       return JSON.stringify({ error: error.message });
     }
   }
+
+  @Get("o")
+  async poseInit(@Query("o") o: string) {
+    const oo = JSON.parse(o);
+    this.valkeyService.pub(
+      "initialpose",
+      JSON.stringify({
+        data: {
+          x: oo.x,
+          y: oo.y,
+          yaw: oo.yaw,
+        },
+        type: "initialpose",
+      })
+    );
+    return "ok";
+  }
 }

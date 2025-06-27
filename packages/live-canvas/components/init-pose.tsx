@@ -1,0 +1,137 @@
+import { useCallback, useRef, useState } from "react";
+import { useThree } from "@react-three/fiber";
+import * as THREE from "three";
+
+const requestPoseInfo = (poseInfo) => {
+  fetch(`http://localhost:3000/o?o=${JSON.stringify(poseInfo)}`);
+};
+
+export default function InintPose({
+  //   isDrawing,
+  onDrawingEnd,
+}: {
+  isDrawing: boolean;
+  onDrawingEnd?: () => void; // 드래그 종료 콜백 추가
+}) {
+  const { camera, gl } = useThree();
+  const [startPoint, setStartPoint] = useState<THREE.Vector2 | null>(null);
+  const [center, setCenter] = useState<THREE.Vector2 | null>(null);
+  const lineRef = useRef<THREE.Line | null>(null);
+  const circleRef = useRef<THREE.LineLoop | null>(null);
+  const scene = useThree((state) => state.scene);
+  const [isDrawing, setIsDrawing] = useState(false);
+  const isDrawingRef = useRef(false);
+  const poseInfo = useRef({ x: 0, y: 0, yaw: 0 });
+
+  // 마우스 좌표를 월드 좌표로 변환
+  const getWorldPosition = (clientX: number, clientY: number) => {
+    const rect = gl.domElement.getBoundingClientRect();
+    const x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    const y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    const mouse = new THREE.Vector3(x, y, 0);
+    mouse.unproject(camera);
+    return new THREE.Vector2(mouse.x, mouse.y);
+  };
+
+  // 드래그 시작
+  const handleMouseDown = (event: MouseEvent) => {
+    isDrawingRef.current = true;
+    const worldPos = getWorldPosition(event.clientX, event.clientY);
+    setStartPoint(worldPos);
+    setCenter(worldPos);
+    console.log(
+      `Clicked Position - x: ${worldPos.x.toFixed(2)}, y: ${worldPos.y.toFixed(2)}`
+    );
+  };
+
+  // 드래그 중 (선과 원 그리기 및 각도 계산)
+  const handleMouseMove = (event: MouseEvent) => {
+    if (!isDrawingRef.current) return;
+
+    const currentPos = getWorldPosition(event.clientX, event.clientY);
+
+    // 기존 선 제거
+    if (lineRef.current) {
+      scene.remove(lineRef.current);
+      lineRef.current.geometry.dispose();
+    }
+
+    // 새 선 생성
+    const lineGeometry = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(startPoint.x, startPoint.y, 1), // z=1로 설정
+      new THREE.Vector3(currentPos.x, currentPos.y, 1),
+    ]);
+    const lineMaterial = new THREE.LineBasicMaterial({ color: 0xff0000 });
+    lineRef.current = new THREE.Line(lineGeometry, lineMaterial);
+    scene.add(lineRef.current);
+
+    // 기존 원 제거
+    if (circleRef.current) {
+      scene.remove(circleRef.current);
+      circleRef.current.geometry.dispose();
+    }
+
+    // 새 원 생성
+    const radius = currentPos.distanceTo(startPoint);
+    const segments = 64;
+    const geometry = new THREE.CircleGeometry(radius, segments);
+    const material = new THREE.LineBasicMaterial({ color: 0x00ff00 });
+    circleRef.current = new THREE.LineLoop(geometry, material);
+    circleRef.current.position.set(center.x, center.y, 1); // z=1로 설정
+    scene.add(circleRef.current);
+    console.log(
+      `Circle added - Center: (${center.x.toFixed(2)}, ${center.y.toFixed(2)}), Radius: ${radius.toFixed(2)}`
+    );
+
+    // 각도 계산 (라디안 -> 도)
+    const deltaX = currentPos.x - startPoint.x;
+    const deltaY = currentPos.y - startPoint.y;
+    const angleRad = Math.atan2(deltaY, deltaX);
+    const angleDeg = (angleRad * 180) / Math.PI;
+    poseInfo.current = {
+      x: currentPos.x,
+      y: currentPos.y,
+      yaw: angleDeg.toFixed(2),
+    };
+    console.log(`Line Angle: ${angleDeg.toFixed(2)} degrees`);
+  };
+
+  // 드래그 종료
+  const handleMouseUp = useCallback(
+    (event) => {
+      event.stopPropagation();
+      if (!isDrawingRef.current) return;
+
+      scene.remove(circleRef.current);
+      scene.remove(lineRef.current);
+      isDrawingRef.current = false;
+      setTimeout(() => {
+        requestPoseInfo(poseInfo.current);
+      }, 0);
+
+      // onDrawingEnd();
+      // if (isDrawing) {
+      //   setStartPoint(null);
+      //   // 선과 원은 유지
+      //   if (onDrawingEnd) {
+      //     onDrawingEnd(); // 상위 컴포넌트에 드래그 종료 알림
+      //   }
+      // }
+    },
+    [poseInfo]
+  );
+
+  // 이벤트 리스너 설정
+  useThree(({ gl }) => {
+    gl.domElement.addEventListener("mousedown", handleMouseDown);
+    gl.domElement.addEventListener("mousemove", handleMouseMove);
+    gl.domElement.addEventListener("mouseup", handleMouseUp);
+    return () => {
+      gl.domElement.removeEventListener("mousedown", handleMouseDown);
+      gl.domElement.removeEventListener("mousemove", handleMouseMove);
+      gl.domElement.removeEventListener("mouseup", handleMouseUp);
+    };
+  });
+
+  return null; // 실제 렌더링은 Three.js 씬에서 처리
+}
