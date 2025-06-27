@@ -31,24 +31,23 @@ export class FileService {
       const files: string[] = [];
 
       // 병렬로 항목 처리
-      await Promise.all(
-        items.map(async (item) => {
-          const itemPath = path.join(relativePath, item.name); // 상대 경로 유지
-          const fullPath = path.resolve(folderPath, item.name);
 
-          if (item.isDirectory()) {
-            // 하위 폴더 재귀 호출
-            const subFiles = await this.getFileNames(itemPath, extension);
-            files.push(...subFiles);
-            console.log(files);
-          } else if (item.isFile()) {
-            // 파일 확장자 필터링
-            if (!extension || item.name.endsWith(extension)) {
-              files.push(itemPath); // 상대 경로로 파일 추가
-            }
+      items.map(async (item) => {
+        const itemPath = path.join(relativePath, item.name); // 상대 경로 유지
+        const fullPath = path.resolve(folderPath, item.name);
+
+        if (item.isDirectory()) {
+          // 하위 폴더 재귀 호출
+          const subFiles = await this.getFileNames(itemPath, extension);
+          files.push(...subFiles);
+          console.log(files);
+        } else if (item.isFile()) {
+          // 파일 확장자 필터링
+          if (!extension || item.name.endsWith(extension)) {
+            files.push(itemPath); // 상대 경로로 파일 추가
           }
-        })
-      );
+        }
+      });
 
       return files.map((f) => {
         console.log(f);
