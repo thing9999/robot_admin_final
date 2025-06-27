@@ -41,6 +41,9 @@ importers:
       '@types/yaml':
         specifier: ^1.9.7
         version: 1.9.7
+      cbor:
+        specifier: ^10.0.3
+        version: 10.0.3
       dotenv:
         specifier: ^16.5.0
         version: 16.5.0

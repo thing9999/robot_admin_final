@@ -27,8 +27,8 @@ export class FileController {
   @Get("pick")
   async onPickFiles(@Query("fname") fname: string) {
     try {
-      console.log(fname);
       if (fname) this.valkeyService.pub("set_map", fname);
+
       return JSON.stringify({ status: "ok" });
     } catch (error) {
       return JSON.stringify({ error: error.message });

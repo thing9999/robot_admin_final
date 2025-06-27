@@ -97,10 +97,16 @@ export const useWebSocket = (
       };
 
       ws.onmessage = async (event) => {
-        try {
-          const reciveData = await event.data.text();
+        let decoded: WebSocketData;
+        // let reciveData;
 
-          const decoded: WebSocketData = decode(reciveData);
+        try {
+          if (event.data instanceof Blob) {
+            const reciveData = await event.data.text();
+            decoded = JSON.parse(reciveData);
+          } else {
+            decoded = JSON.parse(event.data);
+          }
 
           if (decoded.type === "submap" && decoded.data.points?.length) {
             const origin: Origin = {
@@ -166,6 +172,7 @@ export const useWebSocket = (
             decoded.type === "scan" &&
             decoded.data.sensor_name === "lidar1"
           ) {
+            console.log(decoded);
             const validPoints = decoded.data.points.filter(
               (point) =>
                 Number.isFinite(point.x) &&
