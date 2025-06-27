@@ -48,14 +48,10 @@ export class FileService {
             }
           }
         })
-      ).then(() => {
-        console.log("===then===");
-        console.log(files);
-      });
-      console.log("======");
-      console.log(`검색된 파일 (${relativePath}):`, files);
+      );
 
       return files.map((f) => {
+        console.log(f);
         return f.replace(relativePath, "");
       });
     } catch (error) {
