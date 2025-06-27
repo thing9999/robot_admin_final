@@ -19,7 +19,7 @@ const FileListModal: React.FC = () => {
   const requestOpenFile = () => {
     const requestFile = async () => {
       const res = await fetch(
-        `http://${import.meta.env.VITE_SERVER_MQ}/pick&fname=test.dat`
+        `http://${import.meta.env.VITE_SERVER_MQ}/pick?fname=test.dat`
       );
       const data = await res.json();
     };

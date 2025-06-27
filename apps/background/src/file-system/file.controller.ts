@@ -1,12 +1,13 @@
 import { Controller, Get, Inject, Query } from "@nestjs/common";
 import { FileService } from "./file.service";
 
+import { ValkeyService } from "src/valkey/valkey.service";
+
 @Controller("")
 export class FileController {
   constructor(
-    private fileService: FileService
-    // @Inject("pub") private readonly pub: Valkey,
-    // @Inject("sub") private readonly sub: Valkey
+    private fileService: FileService,
+    private readonly valkeyService: ValkeyService
   ) {}
 
   @Get("list")
@@ -27,7 +28,7 @@ export class FileController {
   async onPickFiles(@Query("fname") fname: string) {
     try {
       console.log(fname);
-      // if (fname) this.pub.publish("set_map", fname);
+      if (fname) this.valkeyService.pub("set_map", fname);
       return JSON.stringify({ status: "ok" });
     } catch (error) {
       return JSON.stringify({ error: error.message });
