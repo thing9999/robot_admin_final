@@ -13,7 +13,7 @@ export class FileController {
   @Get("list")
   async onGetFiles() {
     // const fileDir = "/Users/kevin/lg/robot_admin/apps/background";
-    const fileDir = "/home/drobot/localData/map";
+    const fileDir = "/home/drobot/workspace/localData/map";
     try {
       const files: string[] = await this.fileService.getFileNames(
         fileDir,
