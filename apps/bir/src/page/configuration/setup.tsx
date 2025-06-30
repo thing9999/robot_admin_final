@@ -44,12 +44,12 @@ export default function Setup() {
       component: MicomManager,
       key: generateUniqueKey("mycomManager"),
     },
-    {
-      name: "navigation",
-      label: "Navigation",
-      component: Navigation,
-      key: generateUniqueKey("navigation"),
-    },
+    // {
+    //   name: "navigation",
+    //   label: "Navigation",
+    //   component: Navigation,
+    //   key: generateUniqueKey("navigation"),
+    // },
     {
       name: "localization",
       label: "Localization",
