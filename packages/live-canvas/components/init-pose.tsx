@@ -28,7 +28,7 @@ export default function InintPose({
   const poseInfo = useRef({ x: 0, y: 0, yaw: 0 });
   const stPoint = useRef({ x: 0, y: 0 });
   const dragStPoint = useRef({ x: 0, y: 0 });
-  const [initPoseSW, setSW] = useAtom(InitPoseSWATOM);
+  const [initPoseSW, setInitPoseSW] = useAtom(InitPoseSWATOM);
 
   // 마우스 좌표를 월드 좌표로 변환
   const getWorldPosition = (clientX: number, clientY: number) => {
@@ -127,6 +127,7 @@ export default function InintPose({
       scene.remove(lineRef.current);
 
       setTimeout(() => {
+        setInitPoseSW(false);
         requestPoseInfo(stPoint.current);
       }, 0);
     },
