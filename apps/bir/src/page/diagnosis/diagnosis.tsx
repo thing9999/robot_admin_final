@@ -361,16 +361,16 @@ export default function Diagnosis() {
                             >
                               다운
                             </Button>,
-                            <Button
-                              size="small"
-                              type="primary"
-                              onClick={() => {
-                                setNaviFilePath(item.folderPath);
-                                // TODO: feat 김강욱:  실행 /중지 토글 버튼으로 sh 스크립트 실행 중지 기능까지 구현
-                              }}
-                            >
-                              실행
-                            </Button>,
+                            // <Button
+                            //   size="small"
+                            //   type="primary"
+                            //   onClick={() => {
+                            //     setNaviFilePath(item.folderPath);
+                            //     // TODO: feat 김강욱:  실행 /중지 토글 버튼으로 sh 스크립트 실행 중지 기능까지 구현
+                            //   }}
+                            // >
+                            //   실행
+                            // </Button>,
                           ]}
                         >
                           {/* {item.fileName} */}
