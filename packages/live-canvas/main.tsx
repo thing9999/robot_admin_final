@@ -13,7 +13,7 @@ import { DbMode } from "./components/overlay/db-mode";
 import { MapMode } from "./components/overlay/map-mode";
 import { RouteMode } from "./components/overlay/route-mode";
 import { CameraPoseAtom, TrackingModeAtom } from "./state/camera-action";
-import InintPose from "./components/init-pose";
+import InitPose from "./components/init-pose";
 
 function Main({ mode }: any) {
   const [pointVisible, setPointVisible] = useState({
@@ -104,7 +104,7 @@ function Main({ mode }: any) {
         style={{ background: "black", touchAction: "none" }}
         ref={canvasRef}
       >
-        <InintPose isDrawing={true} />
+        <InitPose isDrawing={true} />
         <CanvasBase
           cameraPosition={cameraPosition}
           enabledLayers={enabledLayers}

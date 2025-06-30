@@ -4,6 +4,7 @@ import { useAtom } from "jotai";
 import { Card } from "./card";
 import {
   CameraPoseAtom,
+  InitPoseSWATOM,
   TrackingModeAtom,
   ZoomLevelAtom,
 } from "../../state/camera-action";
@@ -20,6 +21,7 @@ export const DbMode = memo(
     const [robotPos, setRobotPos] = useAtom(CameraPoseAtom);
     const [zoomLevel, setZoomlevel] = useAtom(ZoomLevelAtom);
     const [trackingmode, setTrackingMode] = useAtom(TrackingModeAtom);
+    const [initPoseSW, setInitPoseSW] = useAtom(InitPoseSWATOM);
 
     return (
       <>
@@ -37,9 +39,33 @@ export const DbMode = memo(
             left: "215px",
             zIndex: "50",
             flexDirection: "column",
+            alignItems: " center ",
           }}
         >
-          <button onClick={() => {}}>위치 초기화</button>
+          <button
+            onClick={() => {
+              setInitPoseSW(!initPoseSW);
+            }}
+          >
+            위치 초기화
+          </button>
+          <div
+            style={{
+              height: "50px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            {initPoseSW ? (
+              <div
+                className="loader"
+                style={{ height: "20px", width: "20px", display: "block" }}
+              ></div>
+            ) : (
+              ""
+            )}
+          </div>
           <br />
           <FileListModal />
         </Card>

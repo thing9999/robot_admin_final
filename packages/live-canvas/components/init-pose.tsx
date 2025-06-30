@@ -1,6 +1,8 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { InitPoseSWATOM } from "../state/camera-action";
+import { useAtom } from "jotai";
 
 const requestPoseInfo = (poseInfo) => {
   fetch(
@@ -21,11 +23,12 @@ export default function InintPose({
   const lineRef = useRef<THREE.Line | null>(null);
   const circleRef = useRef<THREE.LineLoop | null>(null);
   const scene = useThree((state) => state.scene);
-  const [isDrawing, setIsDrawing] = useState(false);
+
   const isDrawingRef = useRef(false);
   const poseInfo = useRef({ x: 0, y: 0, yaw: 0 });
   const stPoint = useRef({ x: 0, y: 0 });
   const dragStPoint = useRef({ x: 0, y: 0 });
+  const [initPoseSW, setSW] = useAtom(InitPoseSWATOM);
 
   // 마우스 좌표를 월드 좌표로 변환
   const getWorldPosition = (clientX: number, clientY: number) => {
@@ -89,6 +92,8 @@ export default function InintPose({
     const material = new THREE.MeshBasicMaterial({
       wireframe: false,
       color: 0x00ff00,
+      side: THREE.DoubleSide,
+      transparent: false,
     });
     circleRef.current = new THREE.LineLoop(geometry, material);
     circleRef.current.position.set(stPoint.current.x, stPoint.current.y, 1); // z=1로 설정
@@ -123,30 +128,23 @@ export default function InintPose({
       setTimeout(() => {
         requestPoseInfo(stPoint.current);
       }, 0);
-
-      // onDrawingEnd();
-      // if (isDrawing) {
-      //   setStartPoint(null);
-      //   // 선과 원은 유지
-      //   if (onDrawingEnd) {
-      //     onDrawingEnd(); // 상위 컴포넌트에 드래그 종료 알림
-      //   }
-      // }
     },
     [poseInfo]
   );
 
-  // 이벤트 리스너 설정
-  useThree(({ gl }) => {
-    gl.domElement.addEventListener("mousedown", handleMouseDown);
-    gl.domElement.addEventListener("mousemove", handleMouseMove);
-    gl.domElement.addEventListener("mouseup", handleMouseUp);
+  useEffect(() => {
+    if (initPoseSW) {
+      gl.domElement.addEventListener("mousedown", handleMouseDown);
+      gl.domElement.addEventListener("mousemove", handleMouseMove);
+      gl.domElement.addEventListener("mouseup", handleMouseUp);
+    }
+
     return () => {
       gl.domElement.removeEventListener("mousedown", handleMouseDown);
       gl.domElement.removeEventListener("mousemove", handleMouseMove);
       gl.domElement.removeEventListener("mouseup", handleMouseUp);
     };
-  });
+  }, [initPoseSW]);
 
-  return null; // 실제 렌더링은 Three.js 씬에서 처리
+  return null;
 }
