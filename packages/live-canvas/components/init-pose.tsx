@@ -43,6 +43,7 @@ export default function InintPose({
       console.log(1);
       isDrawingRef.current = true;
       const worldPos = getWorldPosition(event.clientX, event.clientY);
+      console.log("start point", worldPos);
       stPoint.current = worldPos;
       //   setCenter(worldPos);
       console.log(
@@ -85,8 +86,8 @@ export default function InintPose({
     const radius = currentPos.distanceTo(stPoint.current);
     const segments = 64;
     const geometry = new THREE.CircleGeometry(radius, segments);
-    const material = new THREE.LineBasicMaterial({
-      //   wireframe: false,
+    const material = new THREE.MeshBasicMaterial({
+      wireframe: false,
       color: 0x00ff00,
     });
     circleRef.current = new THREE.LineLoop(geometry, material);

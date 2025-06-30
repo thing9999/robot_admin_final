@@ -56,7 +56,7 @@ export class FileController {
         data: {
           x: oo.x,
           y: oo.y,
-          yaw: oo.yaw,
+          yaw: Number(oo.yaw),
         },
         type: "initialpose",
       })
