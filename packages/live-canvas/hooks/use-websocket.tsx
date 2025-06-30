@@ -172,7 +172,6 @@ export const useWebSocket = (
             decoded.type === "scan" &&
             decoded.data.sensor_name === "lidar1"
           ) {
-            console.log(decoded);
             const validPoints = decoded.data.points.filter(
               (point) =>
                 Number.isFinite(point.x) &&

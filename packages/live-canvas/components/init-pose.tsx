@@ -24,6 +24,8 @@ export default function InintPose({
   const [isDrawing, setIsDrawing] = useState(false);
   const isDrawingRef = useRef(false);
   const poseInfo = useRef({ x: 0, y: 0, yaw: 0 });
+  const stPoint = useRef({ x: 0, y: 0 });
+  const dragStPoint = useRef({ x: 0, y: 0 });
 
   // 마우스 좌표를 월드 좌표로 변환
   const getWorldPosition = (clientX: number, clientY: number) => {
@@ -36,22 +38,28 @@ export default function InintPose({
   };
 
   // 드래그 시작
-  const handleMouseDown = (event: MouseEvent) => {
-    isDrawingRef.current = true;
-    const worldPos = getWorldPosition(event.clientX, event.clientY);
-    setStartPoint(worldPos);
-    setCenter(worldPos);
-    console.log(
-      `Clicked Position - x: ${worldPos.x.toFixed(2)}, y: ${worldPos.y.toFixed(2)}`
-    );
-  };
+  const handleMouseDown = useCallback((event: MouseEvent) => {
+    try {
+      console.log(1);
+      isDrawingRef.current = true;
+      const worldPos = getWorldPosition(event.clientX, event.clientY);
+      stPoint.current = worldPos;
+      //   setCenter(worldPos);
+      console.log(
+        `Clicked Position - x: ${worldPos.x.toFixed(2)}, y: ${worldPos.y.toFixed(2)}`
+      );
+    } catch (error) {
+      console.log(error);
+    }
+  }, []);
 
   // 드래그 중 (선과 원 그리기 및 각도 계산)
-  const handleMouseMove = (event: MouseEvent) => {
+  const handleMouseMove = useCallback((event: MouseEvent) => {
+    console.log("hmm");
     if (!isDrawingRef.current) return;
 
     const currentPos = getWorldPosition(event.clientX, event.clientY);
-
+    dragStPoint.current = currentPos;
     // 기존 선 제거
     if (lineRef.current) {
       scene.remove(lineRef.current);
@@ -60,7 +68,7 @@ export default function InintPose({
 
     // 새 선 생성
     const lineGeometry = new THREE.BufferGeometry().setFromPoints([
-      new THREE.Vector3(startPoint.x, startPoint.y, 1), // z=1로 설정
+      new THREE.Vector3(stPoint.current.x, stPoint.current.y, 1), // z=1로 설정
       new THREE.Vector3(currentPos.x, currentPos.y, 1),
     ]);
     const lineMaterial = new THREE.LineBasicMaterial({ color: 0xff0000 });
@@ -74,20 +82,23 @@ export default function InintPose({
     }
 
     // 새 원 생성
-    const radius = currentPos.distanceTo(startPoint);
+    const radius = currentPos.distanceTo(stPoint.current);
     const segments = 64;
     const geometry = new THREE.CircleGeometry(radius, segments);
-    const material = new THREE.LineBasicMaterial({ color: 0x00ff00 });
+    const material = new THREE.LineBasicMaterial({
+      //   wireframe: false,
+      color: 0x00ff00,
+    });
     circleRef.current = new THREE.LineLoop(geometry, material);
-    circleRef.current.position.set(center.x, center.y, 1); // z=1로 설정
+    circleRef.current.position.set(stPoint.current.x, stPoint.current.y, 1); // z=1로 설정
     scene.add(circleRef.current);
-    console.log(
-      `Circle added - Center: (${center.x.toFixed(2)}, ${center.y.toFixed(2)}), Radius: ${radius.toFixed(2)}`
-    );
+    // console.log(
+    //   `Circle added - Center: (${center.x.toFixed(2)}, ${center.y.toFixed(2)}), Radius: ${radius.toFixed(2)}`
+    // );
 
     // 각도 계산 (라디안 -> 도)
-    const deltaX = currentPos.x - startPoint.x;
-    const deltaY = currentPos.y - startPoint.y;
+    const deltaX = currentPos.x - stPoint.current.x;
+    const deltaY = currentPos.y - stPoint.current.y;
     const angleRad = Math.atan2(deltaY, deltaX);
     const angleDeg = (angleRad * 180) / Math.PI;
     poseInfo.current = {
@@ -95,18 +106,19 @@ export default function InintPose({
       y: currentPos.y,
       yaw: angleDeg.toFixed(2),
     };
-    console.log(`Line Angle: ${angleDeg.toFixed(2)} degrees`);
-  };
+    // console.log(`Line Angle: ${angleDeg.toFixed(2)} degrees`);
+  }, []);
 
   // 드래그 종료
   const handleMouseUp = useCallback(
     (event) => {
       event.stopPropagation();
-      if (!isDrawingRef.current) return;
 
+      if (!isDrawingRef.current) return;
+      isDrawingRef.current = false;
       scene.remove(circleRef.current);
       scene.remove(lineRef.current);
-      isDrawingRef.current = false;
+
       setTimeout(() => {
         requestPoseInfo(poseInfo.current);
       }, 0);
