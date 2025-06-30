@@ -121,7 +121,7 @@ export default function InintPose({
       scene.remove(lineRef.current);
 
       setTimeout(() => {
-        requestPoseInfo(poseInfo.current);
+        requestPoseInfo(stPoint.current);
       }, 0);
 
       // onDrawingEnd();

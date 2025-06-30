@@ -110,7 +110,7 @@ function Main({ mode }: any) {
           enabledLayers={enabledLayers}
         />
         <gridHelper
-          args={[1000, 250, 0x303030, 0x303030]}
+          args={[1000, 200, 0x303030, 0x303030]}
           rotation={[-Math.PI / 2, 0, 0]}
           position={[0, 0, -2]}
           layers={0}
