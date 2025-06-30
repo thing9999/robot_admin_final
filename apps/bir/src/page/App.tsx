@@ -41,11 +41,11 @@ const leftItems = [
     label: <Link to="/routes">ROUTES</Link>,
     icon: <BranchesOutlined />,
   },
-  {
-    key: "5",
-    label: <Link to="/navi">NAVIGATION</Link>,
-    icon: <SendOutlined />,
-  },
+  // {
+  //   key: "5",
+  //   label: <Link to="/navi">NAVIGATION</Link>,
+  //   icon: <SendOutlined />,
+  // },
   {
     key: "6",
     label: <Link to="/diagnosis">DIAGNOSIS</Link>,
@@ -113,8 +113,8 @@ const App: React.FC = (): React.ReactNode => {
       location.pathname.includes("maps")
         ? 0
         : collapsed
-          ? 80
-          : 200,
+        ? 80
+        : 200,
     transition: "margin-left 0.2s", // 부드러운 전환 효과 추가
   };
 
