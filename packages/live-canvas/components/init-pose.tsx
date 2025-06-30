@@ -91,11 +91,12 @@ export default function InintPose({
     const geometry = new THREE.CircleGeometry(radius, segments);
     const material = new THREE.MeshBasicMaterial({
       wireframe: false,
-      color: 0x00ff00,
+      color: 0xff0ff,
       side: THREE.DoubleSide,
-      transparent: false,
+      transparent: true,
+      opacity: 0.5,
     });
-    circleRef.current = new THREE.LineLoop(geometry, material);
+    circleRef.current = new THREE.Mesh(geometry, material);
     circleRef.current.position.set(stPoint.current.x, stPoint.current.y, 1); // z=1로 설정
     scene.add(circleRef.current);
     // console.log(
