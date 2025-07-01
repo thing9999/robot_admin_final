@@ -91,10 +91,18 @@ export default function Update() {
   const [ws, setWs] = useState<any>(null);
   const [output, setOutput] = useState<string[]>([]); // output 타입 명시
   const [error, setError] = useState<string | null>(null); // error 타입 명시
+  const stepsContainerRef = useRef<HTMLDivElement>(null); // Steps 컨테이너용 ref 추가
 
-  // useEffect(() => {
-  //   console.log("uploadProgress:", uploadProgress);
-  // }, [uploadProgress]);
+  // output 상태가 변경될 때마다 최신 단계로 스크롤
+  useEffect(() => {
+    if (stepsContainerRef.current && output.length > 0) {
+      // 최신 단계로 스크롤
+      stepsContainerRef.current.scrollTo({
+        top: stepsContainerRef.current.scrollHeight,
+        behavior: "smooth",
+      });
+    }
+  }, [output]);
 
   useEffect(() => {
     const websocket: any = new WebSocket("ws://localhost:3001");
@@ -689,6 +697,7 @@ export default function Update() {
               </div>
 
               <div
+                ref={stepsContainerRef} // Steps 컨테이너에 ref 추가
                 style={{
                   border: "1px solid #000",
                   borderRadius: "10px",
