@@ -2,7 +2,7 @@
 
 ##########################################################
 
-sudo -S date # to input password before run 1'st command line...
+date # to input password before run 1'st command line...
 
 ##########################################################
 # color table
@@ -29,17 +29,17 @@ function turn_off_services() {
       echo -e "${GREEN}[ turn off AMR_enable_can service ]${NC}"
       echo -e " "
       echo -e "turn off AMR_enable_can.service..."
-      sudo systemctl stop AMR_enable_can.service
+      systemctl stop AMR_enable_can.service
       echo -e " "
       echo -e "${GREEN}[ turn off AMR_docker_micom service ]${NC}"
       echo -e " "
       echo -e "turn off AMR_docker_micom.service..."
-      sudo systemctl stop AMR_docker_micom.service
+      systemctl stop AMR_docker_micom.service
       echo -e " "
       echo -e "${GREEN}[ turn off AMR_docker_navi service ]${NC}"
       echo -e " "
       echo -e "turn off AMR_docker_navi.service..."
-      sudo systemctl stop AMR_docker_navi.service
+      systemctl stop AMR_docker_navi.service
       echo -e "wait 1 sec......" && sleep 1
 }
 
@@ -48,9 +48,9 @@ function turn_on_services() {
       echo -e "${GREEN}[ start service (AMR_enable_can, AMR_docker_micom and AMR_docker_navi) ]${NC}"
       echo -e " "
       echo -e "start all service (AMR_enable_can.service, AMR_docker_micom.service and AMR_docker_navi.service)"
-      sudo -S systemctl start AMR_enable_can.service
-      sudo -S systemctl start AMR_docker_micom.service
-      sudo -S systemctl start AMR_docker_navi.service
+      systemctl start AMR_enable_can.service
+      systemctl start AMR_docker_micom.service
+      systemctl start AMR_docker_navi.service
 }
 
 function wait_bootmode_for_download() {
