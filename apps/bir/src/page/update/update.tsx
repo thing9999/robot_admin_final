@@ -45,7 +45,7 @@ export default function Update() {
   }>({});
   const [isUploading, setIsUploading] = useState(false);
   const resumableRefs = useRef<{ [key: string]: any }>({});
-  const [folderInfo, setFolderInfo] = useState({
+  const [folderInfo, setFolderInfo] = useState<any>({
     folderPath: "",
     extension: "",
     title: "",
@@ -123,7 +123,11 @@ export default function Update() {
     }
   };
 
-  const getFolderFileList = async (folderPath: any, extension: string) => {
+  const getFolderFileList = async (
+    folderPath: any,
+    extension: string,
+    alias: string
+  ) => {
     console.log("folderPath:", folderPath);
     console.log("extension:", extension);
     try {
@@ -131,7 +135,11 @@ export default function Update() {
       const response = await readFolder(folderPath, extension);
       if (response.success) {
         // console.log("response.fileList:", response.fileList);
-        setFileList(response.fileList);
+        const updatedFileList = response.fileList.map((file: any) => ({
+          ...file,
+          alias, // alias 추가
+        }));
+        setFileList(updatedFileList);
       } else {
         console.error("Failed to fetch logs:", response.message);
         alert(response.message);
@@ -155,7 +163,11 @@ export default function Update() {
         if (fileName && resumableRefs.current[fileName]) {
           delete resumableRefs.current[fileName];
         }
-        await getFolderFileList(folderInfo.folderPath, folderInfo.extension);
+        await getFolderFileList(
+          folderInfo.folderPath,
+          folderInfo.extension,
+          folderInfo.alias
+        );
       } else {
         console.error("Failed to fetch logs:", response.message);
         messageApi.error(response.message);
@@ -217,7 +229,7 @@ export default function Update() {
         return newProgress;
       });
       setIsUploading(false);
-      getFolderFileList(item.path, item.extension);
+      getFolderFileList(item.path, item.extension, item.alias);
     });
 
     resumable.on("fileError", (file: any, error: string) => {
@@ -279,9 +291,10 @@ export default function Update() {
   const checkFileExists = async (
     fileName: string,
     folderPath: string,
-    extension: string
+    extension: string,
+    alias: string
   ) => {
-    await getFolderFileList(folderPath, extension);
+    await getFolderFileList(folderPath, extension, alias);
     return fileList.some((file) => file.name === fileName);
   };
 
@@ -474,7 +487,8 @@ export default function Update() {
                         const fileExists = await checkFileExists(
                           file.name,
                           item.path,
-                          item.extension
+                          item.extension,
+                          item.alias
                         );
                         if (fileExists) {
                           setPendingFile(file);
@@ -491,7 +505,11 @@ export default function Update() {
                         size="large"
                         style={buttonStyle}
                         onClick={() => {
-                          getFolderFileList(item.path, item.extension);
+                          getFolderFileList(
+                            item.path,
+                            item.extension,
+                            item.alias
+                          );
                           setFolderInfo({
                             folderPath: item.path,
                             extension: item.extension,
@@ -507,7 +525,11 @@ export default function Update() {
                       type="text"
                       danger
                       onClick={() => {
-                        getFolderFileList(item.path, item.extension);
+                        getFolderFileList(
+                          item.path,
+                          item.extension,
+                          item.alias
+                        );
                         setFolderInfo({
                           folderPath: item.path,
                           extension: item.extension,
