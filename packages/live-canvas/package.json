@@ -21,6 +21,8 @@
     "kalmanjs": "^1.1.0",
     "meshline": "^3.3.1",
     "react": "^19.0.0",
+    "react-dnd": "^16.0.1",
+    "react-dnd-html5-backend": "^16.0.1",
     "react-dom": "^19.0.0",
     "redux-persist": "^6.0.0",
     "three": "^0.176.0",

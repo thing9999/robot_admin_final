@@ -17,7 +17,6 @@ export class FileController {
     try {
       const files: string[] = await this.fileService.getFileNames(
         fileDir,
-
         ".dat"
       );
 
@@ -37,7 +36,7 @@ export class FileController {
           "set_map",
           JSON.stringify({
             data: `${fname}`,
-            type: "request_current_map",
+            type: "set_map",
           })
         );
 
