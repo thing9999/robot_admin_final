@@ -177,7 +177,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
     {
       code: "9",
       label: "ROBOT_STATUS_SENSOR_WARNING",
-      title: "Unknown",
+      title: "SENSOR WARNING",
     },
     {
       code: "10",
@@ -185,7 +185,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       title: "LIDAR DUST ERROR",
     },
     {
-      code: "1",
+      code: "11",
       label: "ROBOT_STATUS_LIDAR_DUST_WARNING",
       title: "LIDAR DUST WARNING",
     },
