@@ -18,8 +18,7 @@ export default function InintPose({
   onDrawingEnd?: () => void; // 드래그 종료 콜백 추가
 }) {
   const { camera, gl } = useThree();
-  const [startPoint, setStartPoint] = useState<THREE.Vector2 | null>(null);
-  const [center, setCenter] = useState<THREE.Vector2 | null>(null);
+
   const lineRef = useRef<THREE.Line | null>(null);
   const circleRef = useRef<THREE.LineLoop | null>(null);
   const scene = useThree((state) => state.scene);
@@ -104,15 +103,7 @@ export default function InintPose({
     // );
 
     // 각도 계산 (라디안 -> 도)
-    const deltaX = currentPos.x - stPoint.current.x;
-    const deltaY = currentPos.y - stPoint.current.y;
-    const angleRad = Math.atan2(deltaY, deltaX);
-    const angleDeg = (angleRad * 180) / Math.PI;
-    poseInfo.current = {
-      x: currentPos.x,
-      y: currentPos.y,
-      yaw: angleDeg.toFixed(2),
-    };
+
     // console.log(`Line Angle: ${angleDeg.toFixed(2)} degrees`);
   }, []);
 
@@ -122,13 +113,20 @@ export default function InintPose({
       event.stopPropagation();
 
       if (!isDrawingRef.current) return;
+
+      const currentPos = getWorldPosition(event.clientX, event.clientY);
+      const deltaX = currentPos.x - stPoint.current.x;
+      const deltaY = currentPos.y - stPoint.current.y;
+      const angleRad = Math.atan2(deltaY, deltaX);
+      const angleDeg = (angleRad * 180) / Math.PI;
+
       isDrawingRef.current = false;
       scene.remove(circleRef.current);
       scene.remove(lineRef.current);
 
       setTimeout(() => {
         setInitPoseSW(false);
-        requestPoseInfo(stPoint.current);
+        requestPoseInfo({ ...stPoint.current, yaw: angleDeg.toFixed(2) });
       }, 0);
     },
     [poseInfo]
