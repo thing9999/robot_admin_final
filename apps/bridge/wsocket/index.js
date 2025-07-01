@@ -8,7 +8,9 @@ const dotenv = require("dotenv");
 dotenv.config();
 
 // WebSocket 서버 설정
-const wss = new WebSocket.Server({ port: process.env.SOCKET_PORT });
+const wss = new WebSocket.Server({ port: process.env.SOCKET_PORT }, () => {
+  console.log(`WebSocket 서버가 포트 ${process.env.SOCKET_PORT}에서 실행 중`);
+});
 const clients = []; // 연결된 클라이언트 저장
 
 // Valkey 클라이언트 설정
@@ -107,13 +109,17 @@ wss.on("connection", (ws) => {
 
         try {
           // 1. chmod 777 update_firmware.sh
-          ws.send(
-            JSON.stringify({
-              type: "output",
-              data: `Executing: chmod 777 update_firmware.sh`,
-            })
-          );
-          await runCommand("chmod", ["777", "update_firmware.sh"], pathDir);
+          // ws.send(
+          //   JSON.stringify({
+          //     type: "output",
+          //     data: `Executing: chmod 777 update_firmware.sh`,
+          //   })
+          // );
+          // await runCommand(
+          //   "sudo chmod",
+          //   ["777", "update_firmware.sh"],
+          //   pathDir
+          // );
 
           // 2. ./update_firmware.sh service off
           ws.send(
@@ -227,4 +233,6 @@ subscriber.on("message", (channel, message) => {
   });
 });
 
-// console.log("WebSocket 서버 실행 중: ws://localhost:3000");
+// console.log(
+//   `WebSocket 서버가 ws://localhost:${process.env.SOCKET_PORT} 에서 실행 중입니다`
+// );
