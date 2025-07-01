@@ -119,7 +119,9 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
 
   const VIEW_TYPE = {
     OKNG: "okng", // 0: ng, 1: ok
-    CHECK: "check", // 일정 시간 팝업 띄우고 ok, ng
+    OKNG1: "ngok", // 0: ok, 1: ng
+    CHECK: "check", // 일정 시간 팝업 띄우고 0: ng, 1: ok
+    CHECK1: "check1", // 일정 시간 팝업 띄우고 0: ok, 1: ng
     TEXT: "text", // 결과 텍스트 출력
     PERCENT: "percent", // 퍼센트 표시
     VALUE: "value", // 값이 있으면 ok, 없으면 ng
@@ -304,7 +306,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       sucessMsg: "",
       failMsg: "",
       active: true,
-      viewType: VIEW_TYPE.OKNG,
+      viewType: VIEW_TYPE.OKNG1,
     },
     {
       no: 12,
@@ -314,7 +316,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       sucessMsg: "",
       failMsg: "",
       active: false,
-      viewType: VIEW_TYPE.OKNG,
+      viewType: VIEW_TYPE.OKNG1,
     },
 
     {
@@ -395,7 +397,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       sucessMsg: "",
       failMsg: "",
       active: true,
-      viewType: VIEW_TYPE.CHECK,
+      viewType: VIEW_TYPE.CHECK1,
     },
   ];
 
@@ -455,10 +457,32 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
         setCurrentStep(null); // 모달 닫힐 때 초기화
       }
 
+      if (step.viewType === VIEW_TYPE.CHECK1 && result.data.value === "1") {
+        setCurrentStep(step); // 현재 단계 객체 저장
+        setIsSmallModalOpen(true);
+        setRemainingTime(10); // 모달이 열릴 때 타이머 초기화
+
+        // 작은 모달에서 확인 버튼을 누를 때까지 대기
+        const res: boolean = await new Promise((resolve) => {
+          resolveRef.current = resolve;
+        });
+        checkRes = res;
+        // isOk = true
+        console.log("res :::::::::::::::::: ", res);
+        setIsSmallModalOpen(false);
+        setCurrentStep(null); // 모달 닫힐 때 초기화
+      }
+
       if (
         (step.viewType === VIEW_TYPE.OKNG ||
           step.viewType === VIEW_TYPE.CHECK) &&
         result.data.value === "1"
+      ) {
+        isOk = true;
+      } else if (
+        (step.viewType === VIEW_TYPE.OKNG1 ||
+          step.viewType === VIEW_TYPE.CHECK1) &&
+        result.data.value === "0"
       ) {
         isOk = true;
       } else if (step.viewType === VIEW_TYPE.VALUE && result.data.value) {
@@ -476,8 +500,10 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       let statusIcon = <CheckCircleTwoTone />;
       if (
         step.viewType === VIEW_TYPE.OKNG ||
+        step.viewType === VIEW_TYPE.OKNG1 ||
         step.viewType === VIEW_TYPE.VALUE ||
-        step.viewType === VIEW_TYPE.CHECK
+        step.viewType === VIEW_TYPE.CHECK ||
+        step.viewType === VIEW_TYPE.CHECK1
       ) {
         statusIcon = isOk ? (
           <CheckCircleTwoTone />
@@ -588,7 +614,9 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
 
           <div>
             {(step.viewType === VIEW_TYPE.OKNG ||
+              step.viewType === VIEW_TYPE.OKNG1 ||
               step.viewType === VIEW_TYPE.CHECK ||
+              step.viewType === VIEW_TYPE.CHECK1 ||
               step.viewType === VIEW_TYPE.VALUE) &&
               okngPrint}
 
