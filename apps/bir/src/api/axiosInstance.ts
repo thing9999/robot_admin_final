@@ -28,7 +28,7 @@ axiosInstance.interceptors.response.use(
   (response) => {
     // 응답 데이터가 없는 경우 alert 실행
     if (!response.data) {
-      alert("응답 데이터가 없습니다.");
+      // alert("응답 데이터가 없습니다.");
     }
     return response;
   },
@@ -40,7 +40,7 @@ axiosInstance.interceptors.response.use(
     if (error.response?.status === 404) {
       console.error("NOT FOUND");
     }
-    return Promise.reject(error);
+    // return Promise.reject(error);
   }
 );
 

@@ -7,7 +7,6 @@ export const Card: React.FC<{ children: ReactNode; style: CSSProperties }> = ({
   return (
     <div
       style={{
-        position: "fixed",
         background: "rgba(255, 255, 255, 0.434)",
         borderRadius: "5px",
         backdropFilter: "blur(1px)",

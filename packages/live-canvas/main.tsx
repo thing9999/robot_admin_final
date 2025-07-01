@@ -88,17 +88,35 @@ function Main({ mode }: any) {
 
   return (
     <div style={{ width: "100%", height: "100vh", position: "relative" }}>
-      {mode === "db" && (
-        <DbMode
-          sensorState={sensorState}
-          engineStatus={engineStatus}
-          systemStatus={systemStatus}
-          robotPosition={robotPosition}
-          robotVelocity={robotVelocity}
-        />
-      )}
-      {mode === "map" && <MapMode />}
-      {mode === "routes" && <RouteMode />}
+      <div style={{ position: "absolute", width: "100%", height: "100vh" }}>
+        {mode === "db" && (
+          <DbMode
+            sensorState={sensorState}
+            engineStatus={engineStatus}
+            systemStatus={systemStatus}
+            robotPosition={robotPosition}
+            robotVelocity={robotVelocity}
+          />
+        )}
+        {mode === "map" && (
+          <MapMode
+            sensorState={sensorState}
+            engineStatus={engineStatus}
+            systemStatus={systemStatus}
+            robotPosition={robotPosition}
+            robotVelocity={robotVelocity}
+          />
+        )}
+        {mode === "routes" && (
+          <RouteMode
+            sensorState={sensorState}
+            engineStatus={engineStatus}
+            systemStatus={systemStatus}
+            robotPosition={robotPosition}
+            robotVelocity={robotVelocity}
+          />
+        )}
+      </div>
       <Canvas
         orthographic
         style={{ background: "black", touchAction: "none" }}

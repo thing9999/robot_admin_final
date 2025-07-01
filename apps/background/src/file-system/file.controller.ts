@@ -62,4 +62,34 @@ export class FileController {
     );
     return "ok";
   }
+
+  @Get("new_map")
+  async newMap() {
+    console.log("new!");
+    this.valkeyService.pub(
+      "new_map",
+      JSON.stringify({
+        data: {},
+        type: "new_map",
+      })
+    );
+    return "ok";
+  }
+
+  @Get("save_map")
+  async saveMap(@Query("map") map: string) {
+    const mapData = map;
+
+    console.log(mapData);
+    this.valkeyService.pub(
+      "new_map",
+      JSON.stringify({
+        data: {
+          map_url: mapData,
+        },
+        type: "save_map",
+      })
+    );
+    return "ok";
+  }
 }

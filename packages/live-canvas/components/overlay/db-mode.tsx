@@ -3,7 +3,6 @@ import { memo, useEffect, useRef, useState } from "react";
 import { useAtom } from "jotai";
 import { Card } from "./card";
 import {
-  CameraPoseAtom,
   InitPoseSWATOM,
   TrackingModeAtom,
   ZoomLevelAtom,
@@ -18,94 +17,96 @@ export const DbMode = memo(
     robotPosition,
     robotVelocity,
   }) => {
-    const [robotPos, setRobotPos] = useAtom(CameraPoseAtom);
     const [zoomLevel, setZoomlevel] = useAtom(ZoomLevelAtom);
     const [trackingmode, setTrackingMode] = useAtom(TrackingModeAtom);
     const [initPoseSW, setInitPoseSW] = useAtom(InitPoseSWATOM);
 
     return (
       <>
-        <Card
+        {/* left zone */}
+        <div
           style={{
-            width: "225px",
-            height: "100px",
-            display: "flex",
             position: "absolute",
-            padding: "20px",
-            top: "100px",
-            left: "215px",
-            zIndex: 2,
+            display: "flex",
             flexDirection: "column",
-            alignItems: " center ",
+            left: "215px",
+            top: "80px",
+            gap: "20px",
           }}
         >
-          <button
-            onClick={() => {
-              setInitPoseSW(!initPoseSW);
+          <Card
+            style={{
+              width: "225px",
+              height: "100px",
+              display: "flex",
+              zIndex: 2,
+              flexDirection: "column",
+              alignItems: "center ",
+              padding: "20px",
             }}
           >
-            위치 초기화
-          </button>
-          {initPoseSW ? (
+            <button
+              onClick={() => {
+                setInitPoseSW(!initPoseSW);
+              }}
+            >
+              위치 초기화
+            </button>
+            {initPoseSW ? (
+              <div
+                className="loader"
+                style={{ height: "20px", width: "20px", display: "block" }}
+              ></div>
+            ) : (
+              ""
+            )}
             <div
-              className="loader"
-              style={{ height: "20px", width: "20px", display: "block" }}
+              style={{
+                height: "50px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
             ></div>
-          ) : (
-            ""
-          )}
-          <div
+            <br />
+          </Card>
+
+          <Card
             style={{
-              height: "50px",
+              width: "225px",
+              height: "100px",
               display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
+              padding: "20px",
+              top: "320px",
+              left: "215px",
+              zIndex: 2,
             }}
-          ></div>
-          <br />
-        </Card>
+          >
+            <FileListModal />
+          </Card>
 
-        <Card
-          style={{
-            width: "225px",
-            height: "100px",
-            display: "flex",
-            position: "absolute",
-            padding: "20px",
-            top: "320px",
-            left: "215px",
-            zIndex: 2,
-            flexDirection: "column",
-            alignItems: " center ",
-          }}
-        >
-          <FileListModal />
-        </Card>
-
-        <Card
-          style={{
-            width: "250px",
-            height: "150px",
-            display: "flex",
-            position: "absolute",
-            padding: "20px",
-            top: "550px",
-            left: "215px",
-            zIndex: 1,
-            flexDirection: "column",
-          }}
-        >
-          <h3>Sensor State</h3>
-          LiDAR data : {sensorState?.status?.lidar?.scan ? "true" : "false"}
-          /&nbsp;
-          {sensorState?.status?.lidar?.rear_scan ? "true" : "false"}
-          <br />
-          Camera data : {sensorState?.status?.camera ? "true" : "false"} /&nbsp;
-          {sensorState?.status?.lidar?.head_camera ? "true" : "false"}
-          <br />
-          Odometry data : {sensorState?.status?.odometry ? "true" : "false"}
-        </Card>
-
+          <Card
+            style={{
+              width: "250px",
+              height: "150px",
+              display: "flex",
+              padding: "20px",
+              zIndex: 1,
+              flexDirection: "column",
+            }}
+          >
+            <h3>Sensor State</h3>
+            LiDAR data : {sensorState?.status?.lidar?.scan ? "true" : "false"}
+            /&nbsp;
+            {sensorState?.status?.lidar?.rear_scan ? "true" : "false"}
+            <br />
+            Camera data : {sensorState?.status?.camera ? "true" : "false"}{" "}
+            /&nbsp;
+            {sensorState?.status?.lidar?.head_camera ? "true" : "false"}
+            <br />
+            Odometry data : {sensorState?.status?.odometry ? "true" : "false"}
+          </Card>
+        </div>
         <Card
           style={{
             border: "1px solid rgba(255, 255, 255, 0.3)",
@@ -265,7 +266,6 @@ export const DbMode = memo(
               setTimeout(() => {
                 setTrackingMode(false);
               });
-              // setTrackingMode(false);
             }}
           >
             <svg
