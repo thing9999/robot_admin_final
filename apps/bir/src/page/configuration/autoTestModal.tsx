@@ -171,7 +171,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
     {
       code: "8",
       label: "ROBOT_STATUS_SENSOR_PROTECTION",
-      title: "SENSOR_PROTECTION",
+      title: "SENSOR PROTECTION",
     },
 
     {
