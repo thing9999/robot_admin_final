@@ -9,7 +9,7 @@ import {
   ZoomLevelAtom,
 } from "../../state/camera-action";
 import FileListModal from "./modal/file-list-modal";
-import { Popconfirm } from "antd";
+import { Flex, Popconfirm, Radio } from "antd";
 import { ScanSw } from "./toolbox/scan-sw";
 
 export const MapMode = memo(
@@ -25,6 +25,11 @@ export const MapMode = memo(
     const [trackingmode, setTrackingMode] = useAtom(TrackingModeAtom);
     const [initPoseSW, setInitPoseSW] = useAtom(InitPoseSWATOM);
     const [mapName, setMapName] = useState("");
+    const options = [
+      { label: "Localization", value: "Localization" },
+      { label: "Mapping", value: "Mapping" },
+      { label: "Dropdown", value: "Dropdown" },
+    ];
 
     return (
       <>
@@ -40,7 +45,17 @@ export const MapMode = memo(
             zIndex: 1,
           }}
         >
-          <Card></Card>
+          <Card style={{ width: "200px" }}>
+            <Flex vertical gap="middle">
+              <Radio.Group
+                block
+                options={options}
+                defaultValue="Mapping"
+                optionType="button"
+                buttonStyle="solid"
+              />
+            </Flex>
+          </Card>
           {/* 위치 초기화 */}
           <Card
             style={{
