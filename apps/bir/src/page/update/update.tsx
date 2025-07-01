@@ -70,6 +70,13 @@ const generateStepsItems = (output: string[]) => {
   });
 };
 
+const stepsStyles = `
+  .ant-steps-item-finish .ant-steps-item-description {
+    color: #1677FF !important;
+    font-weight: bold !important;
+  }
+`;
+
 export default function Update() {
   const [messageApi, contextHolder] = message.useMessage();
   const EXTENSION_BIN = "bin";
@@ -382,6 +389,7 @@ export default function Update() {
   return (
     <>
       {contextHolder}
+      <style>{stepsStyles}</style> {/* CSS 스타일 적용 */}
       <Modal
         title={
           <span>
