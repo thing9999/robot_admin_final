@@ -53,10 +53,75 @@ export default function Update() {
   const [isOverwriteModalVisible, setIsOverwriteModalVisible] = useState(false);
   const [pendingFile, setPendingFile] = useState<any>(null);
   const [pendingItem, setPendingItem] = useState<any>(null);
+  const [ws, setWs] = useState<any>(null);
+  const [output, setOutput] = useState<any[]>([]);
+  const [error, setError] = useState<any>(null);
+
+  // useEffect(() => {
+  //   console.log("uploadProgress:", uploadProgress);
+  // }, [uploadProgress]);
 
   useEffect(() => {
-    console.log("uploadProgress:", uploadProgress);
-  }, [uploadProgress]);
+    // https://x.com/i/grok?conversation=1938035648101036461
+    const websocket: any = new WebSocket("ws://localhost:3001");
+    setWs(websocket);
+
+    websocket.onopen = () => {
+      console.log("WebSocket connected!");
+    };
+
+    websocket.onmessage = (event: any) => {
+      console.log("Received message:", event.data); // 디버깅 로그
+      try {
+        const data = JSON.parse(event.data);
+        if (data.type === "output" || data.type === "error") {
+          const cleanedData = data.data
+            .replace(/\r\n/g, "\n")
+            .replace(/[\r\n]+/g, "\n")
+            .trim();
+          setOutput((prev) => [...prev, cleanedData]);
+        } else if (data.type === "exit") {
+          setLoading(false);
+          setOutput((prev) => [
+            ...prev,
+            `Process exited with code ${data.code}`,
+          ]);
+        }
+      } catch (error) {
+        console.error("메시지 파싱 오류:", error);
+        setError("Invalid message format received");
+      }
+    };
+
+    websocket.onclose = () => {
+      console.log("WebSocket disconnected");
+      setLoading(false);
+    };
+
+    websocket.onerror = (error: any) => {
+      setError("WebSocket error occurred");
+      console.error(error);
+      setLoading(false);
+    };
+
+    return () => {
+      websocket.close();
+    };
+  }, []);
+
+  const handleFirmwareUpdate = (fullPath: string, alias: string) => {
+    console.log("fullPath ::::: ", fullPath);
+    if (ws && ws?.readyState === WebSocket.OPEN) {
+      setLoading(true);
+      setOutput([]);
+      setError("");
+      ws.send(
+        JSON.stringify({ action: "startFirmwareUpdate", fullPath, alias })
+      );
+    } else {
+      setError("WebSocket is not connected");
+    }
+  };
 
   const getFolderFileList = async (folderPath: any, extension: string) => {
     console.log("folderPath:", folderPath);
@@ -65,7 +130,7 @@ export default function Update() {
       setLoading(true);
       const response = await readFolder(folderPath, extension);
       if (response.success) {
-        console.log("response.fileList:", response.fileList);
+        // console.log("response.fileList:", response.fileList);
         setFileList(response.fileList);
       } else {
         console.error("Failed to fetch logs:", response.message);
@@ -328,51 +393,61 @@ export default function Update() {
                   {
                     name: "Micom Manager",
                     path: import.meta.env.VITE_UPDATE_MICOM_MANAGER_PATH,
+                    alias: "",
                     extension: EXTENSION_BIN,
                   },
                   {
                     name: "Device Engine",
                     path: import.meta.env.VITE_UPDATE_DEVICE_ENGINE_PATH,
+                    alias: "",
                     extension: EXTENSION_BIN,
                   },
                   {
                     name: "Navigation Engine",
                     path: import.meta.env.VITE_UPDATE_NAVIGATION_ENGINE_PATH,
+                    alias: "",
                     extension: EXTENSION_BIN,
                   },
                   {
                     name: "Middleware",
                     path: import.meta.env.VITE_UPDATE_MIDDLEWARE_PATH,
+                    alias: "",
                     extension: EXTENSION_BIN,
                   },
                   {
                     name: "GUI App",
                     path: import.meta.env.VITE_UPDATE_GUI_APP_PATH,
+                    alias: "",
                     extension: EXTENSION_BIN,
                   },
                   {
                     name: "Non-safety MCU",
                     path: import.meta.env.VITE_UPDATE_NON_SAFETY_MCU_PATH,
+                    alias: "mcu",
                     extension: EXTENSION_BIN,
                   },
                   {
                     name: "Safety MCU",
                     path: import.meta.env.VITE_UPDATE_SAFETY_MCU_PATH,
+                    alias: "safety",
                     extension: EXTENSION_BIN,
                   },
                   {
                     name: "Wheel Motor",
                     path: import.meta.env.VITE_UPDATE_WHEEL_MOTOR_PATH,
+                    alias: "motor1",
                     extension: EXTENSION_BIN,
                   },
                   {
                     name: "C/V Motor",
                     path: import.meta.env.VITE_UPDATE_CV_MOTOR_PATH,
+                    alias: "",
                     extension: EXTENSION_BIN,
                   },
                   {
                     name: "I/O Board",
                     path: import.meta.env.VITE_UPDATE_IO_BOARD_PATH,
+                    alias: "sensor",
                     extension: EXTENSION_BIN,
                   },
                 ].map((item) => (
@@ -525,9 +600,12 @@ export default function Update() {
                             title="실행 하시겠습니까?"
                             okText="Yes"
                             cancelText="No"
-                            onConfirm={() => {
-                              console.log("실행 합니다");
-                            }}
+                            onConfirm={() =>
+                              handleFirmwareUpdate(
+                                item.fullPath,
+                                item.alias || ""
+                              )
+                            }
                             disabled={isUploading}
                           >
                             <Button
