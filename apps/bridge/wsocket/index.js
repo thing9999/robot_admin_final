@@ -158,7 +158,7 @@ wss.on("connection", (ws) => {
         }
 
         // 테스트 메시지 전송
-        ws.send(JSON.stringify({ type: "output", data: "실행 되었습니다" }));
+        // ws.send(JSON.stringify({ type: "output", data: "실행 되었습니다" }));
       } else {
         ws.send(
           JSON.stringify({

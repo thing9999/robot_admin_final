@@ -35,6 +35,41 @@ const buttonStyle: React.CSSProperties = {
   margin: "8px 0px 8px 0px",
 };
 
+// Steps 컴포넌트의 상태를 동적으로 생성하는 함수
+const generateStepsItems = (output: string[]) => {
+  return output.map((message: string, index: number) => {
+    let title = "Waiting";
+    let status: "wait" | "process" | "finish" | "error" = "wait";
+
+    // 메시지에 따라 상태와 제목 설정
+    if (
+      message.includes("Process exited") ||
+      message.includes("completed successfully")
+    ) {
+      title = "Finished";
+      status = "finish";
+    } else if (message.includes("Running")) {
+      title = "In Progress";
+      status = "process";
+    } else if (message.includes("error") || message.includes("Error")) {
+      title = "Error";
+      status = "error";
+    } else if (message.includes("wait")) {
+      title = "Waiting";
+      status = "wait";
+    } else {
+      title = "In Progress";
+      status = "process";
+    }
+
+    return {
+      title,
+      description: message,
+      status,
+    };
+  });
+};
+
 export default function Update() {
   const [messageApi, contextHolder] = message.useMessage();
   const EXTENSION_BIN = "bin";
@@ -54,15 +89,14 @@ export default function Update() {
   const [pendingFile, setPendingFile] = useState<any>(null);
   const [pendingItem, setPendingItem] = useState<any>(null);
   const [ws, setWs] = useState<any>(null);
-  const [output, setOutput] = useState<any[]>([]);
-  const [error, setError] = useState<any>(null);
+  const [output, setOutput] = useState<string[]>([]); // output 타입 명시
+  const [error, setError] = useState<string | null>(null); // error 타입 명시
 
   // useEffect(() => {
   //   console.log("uploadProgress:", uploadProgress);
   // }, [uploadProgress]);
 
   useEffect(() => {
-    // https://x.com/i/grok?conversation=1938035648101036461
     const websocket: any = new WebSocket("ws://localhost:3001");
     setWs(websocket);
 
@@ -110,11 +144,11 @@ export default function Update() {
   }, []);
 
   const handleFirmwareUpdate = (fullPath: string, alias: string) => {
-    console.log("fullPath ::::: ", fullPath);
     if (ws && ws?.readyState === WebSocket.OPEN) {
-      setLoading(true);
+      // 실행 전 output 상태 초기화
       setOutput([]);
-      setError("");
+      setError(null); // 에러 상태도 초기화 (선택 사항)
+      setLoading(true);
       ws.send(
         JSON.stringify({ action: "startFirmwareUpdate", fullPath, alias })
       );
@@ -128,8 +162,8 @@ export default function Update() {
     extension: string,
     alias: string
   ) => {
-    console.log("folderPath:", folderPath);
-    console.log("extension:", extension);
+    // console.log("folderPath:", folderPath);
+    // console.log("extension:", extension);
     try {
       setLoading(true);
       const response = await readFolder(folderPath, extension);
@@ -140,6 +174,8 @@ export default function Update() {
           alias, // alias 추가
         }));
         setFileList(updatedFileList);
+        setOutput([]); // 폴더 보기 클릭 시 output 초기화
+        setError(null); // 에러 상태 초기화 (선택 사항)
       } else {
         console.error("Failed to fetch logs:", response.message);
         alert(response.message);
@@ -677,18 +713,8 @@ export default function Update() {
                 <Steps
                   direction="vertical"
                   size="small"
-                  current={1}
-                  items={[
-                    {
-                      title: "Finished",
-                      description: "update_firmware.sh Service off",
-                    },
-                    {
-                      title: "In Progress",
-                      description: "update_firmware.sh Running ...",
-                    },
-                    { title: "Waiting", description: "update_firmware 완료" },
-                  ]}
+                  current={output.length > 0 ? output.length - 1 : 0} // 현재 진행 중인 단계 설정
+                  items={output.length > 0 ? generateStepsItems(output) : []}
                 />
               </div>
             </Space>
