@@ -115,11 +115,7 @@ wss.on("connection", (ws) => {
               data: `Executing: chmod 777 update_firmware.sh`,
             })
           );
-          await runCommand(
-            "sudo chmod",
-            ["777", "update_firmware.sh"],
-            pathDir
-          );
+          await runCommand("chmod", ["777", "update_firmware.sh"], pathDir);
 
           // 2. ./update_firmware.sh service off
           ws.send(
