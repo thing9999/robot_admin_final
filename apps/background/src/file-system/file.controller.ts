@@ -82,7 +82,7 @@ export class FileController {
 
     console.log(mapData);
     this.valkeyService.pub(
-      "new_map",
+      "save_map",
       JSON.stringify({
         data: {
           map_url: mapData,
