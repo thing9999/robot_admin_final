@@ -136,7 +136,7 @@ const App: React.FC = (): React.ReactNode => {
     <Provider store={store}>
       <Layout style={{ minHeight: "100vh" }}>
         <Header style={headerStyle}>
-          <TitleDiv>LGE ROBOT</TitleDiv>
+          <TitleDiv>Onestop EasyNavi</TitleDiv>
         </Header>
         <Layout>
           {/* <div
