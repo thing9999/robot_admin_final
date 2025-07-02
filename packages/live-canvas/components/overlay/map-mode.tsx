@@ -174,10 +174,7 @@ export const MapMode = memo(
               width: "250px",
               height: "150px",
               display: "flex",
-              // position: "absolute",
               padding: "20px",
-              // top: "550px",
-              // left: "215px",
               zIndex: 1,
             }}
           >
@@ -317,7 +314,6 @@ export const MapMode = memo(
           >
             {trackingmode ? (
               <svg
-                class="w-6 h-6 text-gray-800 dark:text-white"
                 aria-hidden="true"
                 xmlns="http://www.w3.org/2000/svg"
                 width="24"
@@ -334,7 +330,6 @@ export const MapMode = memo(
               </svg>
             ) : (
               <svg
-                class="w-6 h-6 text-gray-800 dark:text-white"
                 aria-hidden="true"
                 xmlns="http://www.w3.org/2000/svg"
                 width="24"

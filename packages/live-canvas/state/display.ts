@@ -1,7 +1,10 @@
 import { atom } from "jotai";
 
-const scanDataSWAtom = atom({
+export const scanDataSWAtom = atom({
   scanAll: false,
   mousePosition: false,
   framse: false,
+  submap: false,
+  front: true,
+  rear: true,
 });

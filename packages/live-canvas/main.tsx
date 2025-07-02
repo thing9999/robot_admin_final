@@ -14,13 +14,14 @@ import { MapMode } from "./components/overlay/map-mode";
 import { RouteMode } from "./components/overlay/route-mode";
 import { CameraPoseAtom, TrackingModeAtom } from "./state/camera-action";
 import InitPose from "./components/init-pose";
+import { scanDataSWAtom } from "./state/display";
 
 function Main({ mode }: any) {
-  const [pointVisible, setPointVisible] = useState({
-    submap: true,
-    rear: true,
-    front: true,
-  });
+  // const [pointVisible, setPointVisible] = useState({
+  //   submap: true,
+  //   rear: true,
+  //   front: true,
+  // });
 
   const orbitControlsRef = useRef<any>(null);
 
@@ -43,6 +44,7 @@ function Main({ mode }: any) {
   const { isPiPActive, togglePiP } = usePictureInPicture(canvasRef); // 훅 사용
   const [trackingMode, setTrackingMode] = useAtom(TrackingModeAtom);
   const [cameraPose, setCameraPose] = useAtom(CameraPoseAtom);
+  const [pointVisible, setPointVisible] = useAtom(scanDataSWAtom);
 
   const enabledLayers = [
     0,
@@ -117,12 +119,26 @@ function Main({ mode }: any) {
           />
         )}
       </div>
+      <button
+        style={{
+          zIndex: 1,
+          position: "absolute",
+          width: "100px",
+          height: "100px",
+        }}
+        onClick={() => {
+          setPointVisible({ ...pointVisible, front: !pointVisible.front });
+        }}
+      >
+        xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+      </button>
       <Canvas
         orthographic
         style={{ background: "black", touchAction: "none" }}
         ref={canvasRef}
       >
         <InitPose isDrawing={true} />
+
         <CanvasBase
           cameraPosition={cameraPosition}
           enabledLayers={enabledLayers}
@@ -177,6 +193,7 @@ function Main({ mode }: any) {
           yaw={robotPosition.yaw}
         />
       </Canvas>
+
       {mousePosition !== null && (
         <div
           style={{
