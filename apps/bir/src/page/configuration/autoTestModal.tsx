@@ -122,6 +122,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
     OKNG1: "ngok", // 0: ok, 1: ng
     CHECK: "check", // 일정 시간 팝업 띄우고 0: ng, 1: ok
     CHECK1: "check1", // 일정 시간 팝업 띄우고 0: ok, 1: ng
+    CHECK2: "check2", // 128: ok, 그 외: ng
     TEXT: "text", // 결과 텍스트 출력
     PERCENT: "percent", // 퍼센트 표시
     VALUE: "value", // 값이 있으면 ok, 없으면 ng
@@ -337,7 +338,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       sucessMsg: "",
       failMsg: "",
       active: true,
-      viewType: VIEW_TYPE.AUTOMANUAL, // 결과 예외 처리  (0: Auto, 1: Manual)
+      viewType: VIEW_TYPE.AUTOMANUAL, // 결과 예외 처리  (1: Auto, 2: Manual)
     },
     {
       no: 15,
@@ -397,7 +398,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       sucessMsg: "",
       failMsg: "",
       active: true,
-      viewType: VIEW_TYPE.CHECK1,
+      viewType: VIEW_TYPE.CHECK2,
     },
   ];
 
@@ -473,6 +474,22 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
         setCurrentStep(null); // 모달 닫힐 때 초기화
       }
 
+      if (step.viewType === VIEW_TYPE.CHECK2 && result.data.value !== "128") {
+        setCurrentStep(step); // 현재 단계 객체 저장
+        setIsSmallModalOpen(true);
+        setRemainingTime(10); // 모달이 열릴 때 타이머 초기화
+
+        // 작은 모달에서 확인 버튼을 누를 때까지 대기
+        const res: boolean = await new Promise((resolve) => {
+          resolveRef.current = resolve;
+        });
+        checkRes = res;
+        // isOk = true
+        console.log("res :::::::::::::::::: ", res);
+        setIsSmallModalOpen(false);
+        setCurrentStep(null); // 모달 닫힐 때 초기화
+      }
+
       if (
         (step.viewType === VIEW_TYPE.OKNG ||
           step.viewType === VIEW_TYPE.CHECK) &&
@@ -483,6 +500,11 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
         (step.viewType === VIEW_TYPE.OKNG1 ||
           step.viewType === VIEW_TYPE.CHECK1) &&
         result.data.value === "0"
+      ) {
+        isOk = true;
+      } else if (
+        step.viewType === VIEW_TYPE.CHECK2 &&
+        result.data.value === "128"
       ) {
         isOk = true;
       } else if (step.viewType === VIEW_TYPE.VALUE && result.data.value) {
@@ -503,7 +525,8 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
         step.viewType === VIEW_TYPE.OKNG1 ||
         step.viewType === VIEW_TYPE.VALUE ||
         step.viewType === VIEW_TYPE.CHECK ||
-        step.viewType === VIEW_TYPE.CHECK1
+        step.viewType === VIEW_TYPE.CHECK1 ||
+        step.viewType === VIEW_TYPE.CHECK2
       ) {
         statusIcon = isOk ? (
           <CheckCircleTwoTone />
@@ -564,7 +587,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       }
 
       if (step.viewType === VIEW_TYPE.AUTOMANUAL) {
-        message = result.data.value === "0" ? "Auto" : "Manual";
+        message = result.data.value === "1" ? "Auto" : "Manual";
       }
 
       if (step.viewType === VIEW_TYPE.VALUE && result.data.value) {
@@ -617,6 +640,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
               step.viewType === VIEW_TYPE.OKNG1 ||
               step.viewType === VIEW_TYPE.CHECK ||
               step.viewType === VIEW_TYPE.CHECK1 ||
+              step.viewType === VIEW_TYPE.CHECK2 ||
               step.viewType === VIEW_TYPE.VALUE) &&
               okngPrint}
 
@@ -677,7 +701,16 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
             setIsSmallModalOpen(false); // 모달 닫기
             resolveRef.current?.(true); // Promise 해결
             clearInterval(statusInterval!); // 상태 조회 중지
+          } else if (
+            currentStep.viewType === VIEW_TYPE.CHECK2 &&
+            previousValue !== "128" &&
+            currentValue === "128"
+          ) {
+            setIsSmallModalOpen(false); // 모달 닫기
+            resolveRef.current?.(true); // Promise 해결
+            clearInterval(statusInterval!); // 상태 조회 중지
           }
+
           previousValue = currentValue; // 현재 값을 이전 값으로 저장
         } catch (err) {
           console.error("Status fetch error:", err);
