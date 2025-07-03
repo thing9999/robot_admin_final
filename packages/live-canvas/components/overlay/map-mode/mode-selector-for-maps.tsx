@@ -1,7 +1,9 @@
 import { Radio } from "antd";
 import { Card } from "../card";
 import FileListModal from "../modal/file-list-modal";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useAtom } from "jotai";
+import { FileModeAtom } from "../../../state/display";
 
 const options = [
   { label: "Localization", value: "localization" },
@@ -10,18 +12,22 @@ const options = [
 ];
 
 export const ModeSelectorForMaps = () => {
-  const [modeStatus, setModeStatus] = useState("Mapping");
+  const [fileMode, setFileMode] = useAtom(FileModeAtom);
+  useEffect(() => {
+    setFileMode("mapping");
+  }, []);
+
   return (
     <Card style={{ flexDirection: "column", padding: "20px" }}>
       <div style={{ width: "100%" }}>
         <Radio.Group
           options={options}
-          defaultValue={modeStatus}
+          defaultValue={fileMode}
           optionType="button"
           buttonStyle="solid"
           style={{ width: "100%", textAlign: "center" }}
           onChange={(m) => {
-            setModeStatus(m.target.value.toLowerCase());
+            setFileMode(m.target.value.toLowerCase());
           }}
         />
       </div>
@@ -29,7 +35,7 @@ export const ModeSelectorForMaps = () => {
       <div
         style={{ justifyContent: "space-around", display: "flex", flexGrow: 1 }}
       >
-        <FileListModal mode={modeStatus} />
+        <FileListModal />
       </div>
     </Card>
   );

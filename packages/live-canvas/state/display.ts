@@ -8,3 +8,5 @@ export const scanDataSWAtom = atom({
   submap: true,
   framse: false,
 });
+
+export const FileModeAtom = atom("mapping");

@@ -57,7 +57,7 @@ export const DbMode = memo(
                 flexDirection: "row",
               }}
             >
-              <FileListModal />
+              <FileListModal mode={"pick"} />
             </div>
             <br />
             <InitPoseCard />

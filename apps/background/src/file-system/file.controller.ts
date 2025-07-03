@@ -35,7 +35,7 @@ export class FileController {
         this.valkeyService.pub(
           "set_map",
           JSON.stringify({
-            data: `${fname}`,
+            data: `${JSON.parse(fname)}`,
             type: "set_map",
           })
         );
@@ -96,11 +96,11 @@ export class FileController {
   @Get("slam_info")
   async setSlamMode(@Query("info") info: string) {
     // const mapData = info;
-    console.log(info);
+
     this.valkeyService.pub(
       "set_slam_mode",
       JSON.stringify({
-        data: info,
+        data: JSON.parse(info),
         type: "set_slam_mode",
       })
     );

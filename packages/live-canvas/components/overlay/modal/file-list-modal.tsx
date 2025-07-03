@@ -1,8 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Button, Modal, Select } from "antd";
 import { ReloadOutlined } from "@ant-design/icons";
+import { useAtom } from "jotai";
+import { FileModeAtom } from "../../../state/display";
 
-const FileListModal = ({ mode }: { mode: string }) => {
+const FileListModal = ({ mode }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [filesList, setFilesList] = useState<string[]>([]);
   const [selectedFile, setSelectedFile] = useState<string>("");
@@ -12,22 +14,20 @@ const FileListModal = ({ mode }: { mode: string }) => {
     setFilesList(data.files);
   };
 
-  // const showModal = () => {
-  //   getFileList();
-  //   setIsModalOpen(true);
-  // };
+  const [fileMode, setFileMode] = useAtom(FileModeAtom);
 
   const requestOpenFile = () => {
     const requestFile = async () => {
+      console.log(fileMode);
       if (!selectedFile) {
         alert("파일을 선택해주세요.");
       }
       if (mode === "pick") {
+        console.log("pick");
         await fetch(
           `http://${import.meta.env.VITE_SERVER_MQ}/pick?fname=${selectedFile}`
         );
-      }
-      if (mode !== "pick") {
+      } else {
         // console.log({
         //   mode: mode,
         //   map_url: selectedFile,
@@ -35,7 +35,7 @@ const FileListModal = ({ mode }: { mode: string }) => {
         await fetch(
           `http://${import.meta.env.VITE_SERVER_MQ}/slam_info?info=${JSON.stringify(
             {
-              mode: mode,
+              mode: fileMode,
               map_url: selectedFile,
             }
           )}`
