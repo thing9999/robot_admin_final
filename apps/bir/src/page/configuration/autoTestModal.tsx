@@ -33,12 +33,12 @@ const globalStyles = `
   }
   .my-modal-content {
     border: 1px solid #333;
-    height: 800px !important; /* 메인 모달 높이 고정 */
+    height: 620px !important; /* 메인 모달 높이 고정 */
   }
   .small-modal-content {
     border: 1px solid #333;
     padding: 16px;
-    height: 200px !important; /* 작은 모달 전체 높이 */
+    height: 240px !important; /* 작은 모달 전체 높이 */
   }
   .small-modal-body {
     height: 120px !important; /* 작은 모달 body 높이 */
@@ -91,8 +91,8 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
     body: {
       boxShadow: "inset 0 0 5px #999",
       borderRadius: 5,
-      height: "660px",
-      maxHeight: "660px", // 높이 대신 최대 높이 설정
+      height: "490px",
+      maxHeight: "490px", // 높이 대신 최대 높이 설정
       overflowY: "auto", // 세로 스크롤 활성화
       padding: "10px 10px",
     },
@@ -108,9 +108,12 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
     },
   };
 
+  const MODAL_MILLI_SECOND = 10000;
+  const MODAL_SECOND_LABEL = 10;
+
   const [msg, setMsg] = useState<any>("");
   const [isSmallModalOpen, setIsSmallModalOpen] = useState(false); // 작은 모달 상태
-  const [remainingTime, setRemainingTime] = useState(10); // 남은 시간 상태 추가
+  const [remainingTime, setRemainingTime] = useState(MODAL_SECOND_LABEL); // 남은 시간 상태 추가
   const intervalIds = useRef<NodeJS.Timeout[]>([]); // 인터벌 ID 저장
   const resolveRef = useRef<any>(null); // Promise 해결 함수 저장
   const currentStepIndexRef = useRef<number>(0); // 현재 단계 인덱스 저장
@@ -445,7 +448,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       if (step.viewType === VIEW_TYPE.CHECK && result.data.value === "0") {
         setCurrentStep(step); // 현재 단계 객체 저장
         setIsSmallModalOpen(true);
-        setRemainingTime(10); // 모달이 열릴 때 타이머 초기화
+        setRemainingTime(MODAL_SECOND_LABEL); // 모달이 열릴 때 타이머 초기화
 
         // 작은 모달에서 확인 버튼을 누를 때까지 대기
         const res: boolean = await new Promise((resolve) => {
@@ -461,7 +464,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       if (step.viewType === VIEW_TYPE.CHECK1 && result.data.value === "1") {
         setCurrentStep(step); // 현재 단계 객체 저장
         setIsSmallModalOpen(true);
-        setRemainingTime(10); // 모달이 열릴 때 타이머 초기화
+        setRemainingTime(MODAL_SECOND_LABEL); // 모달이 열릴 때 타이머 초기화
 
         // 작은 모달에서 확인 버튼을 누를 때까지 대기
         const res: boolean = await new Promise((resolve) => {
@@ -469,7 +472,6 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
         });
         checkRes = res;
         // isOk = true
-        console.log("res :::::::::::::::::: ", res);
         setIsSmallModalOpen(false);
         setCurrentStep(null); // 모달 닫힐 때 초기화
       }
@@ -477,7 +479,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       if (step.viewType === VIEW_TYPE.CHECK2 && result.data.value !== "128") {
         setCurrentStep(step); // 현재 단계 객체 저장
         setIsSmallModalOpen(true);
-        setRemainingTime(10); // 모달이 열릴 때 타이머 초기화
+        setRemainingTime(MODAL_SECOND_LABEL); // 모달이 열릴 때 타이머 초기화
 
         // 작은 모달에서 확인 버튼을 누를 때까지 대기
         const res: boolean = await new Promise((resolve) => {
@@ -669,11 +671,10 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
     let previousValue: string | null = null; // 이전 상태 값 저장
 
     if (isSmallModalOpen) {
-      // 5초 후 모달 닫기
       timer = setTimeout(() => {
         setIsSmallModalOpen(false);
         resolveRef.current?.(false);
-      }, 10000);
+      }, MODAL_MILLI_SECOND);
 
       // 1초마다 남은 시간 갱신
       countdown = setInterval(() => {
@@ -784,20 +785,33 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
         <Modal
           title={`${currentStep?.title || "Check"} Check`} // 현재 단계의 title 사용
           open={isSmallModalOpen}
-          width={400}
+          width={420}
           closable={false}
-          footer={null}
           classNames={{
             content: "small-modal-content",
             body: "small-modal-body",
           }}
+          footer={(_, {}) => (
+            <>
+              <Button
+                type="primary"
+                onClick={() => {
+                  setIsSmallModalOpen(false); // 작은 모달 닫기
+                  resolveRef.current?.(false); // Promise를 false로 resolve하여 작업 취소
+                }}
+              >
+                단계취소
+              </Button>
+            </>
+          )}
         >
           <p style={{ fontWeight: "bold" }}>
-            {currentStep?.title || "단계"} 단계에서 확인이 필요합니다
+            "{currentStep?.title || "단계"}" 단계에서 확인이 필요합니다
             <br />
-            {currentStep?.key === "estop_switch_status"
+            {currentStep?.title} 버튼을 눌러주세요
+            {/* {currentStep?.key === "estop_switch_status"
               ? "estop 버튼을 눌러주세요"
-              : "브레이크 릴리즈 버튼을 눌러주세요"}
+              : "브레이크 릴리즈 버튼을 눌러주세요"} */}
             <span style={{ color: "#ff0000" }}>
               <br />
               <center>{remainingTime}초 후 자동으로 닫힙니다</center>
