@@ -30,13 +30,12 @@ export class FileController {
 
   @Get("pick")
   async onPickFiles(@Query("fname") fname: string) {
-    console.log("pick");
     try {
       if (fname)
         this.valkeyService.pub(
           "set_map",
           JSON.stringify({
-            data: `${JSON.parse(fname)}`,
+            data: fname,
             type: "set_map",
           })
         );
@@ -80,7 +79,7 @@ export class FileController {
   @Get("save_map")
   async saveMap(@Query("map") map: string) {
     const mapData = map;
-
+    console.log("s");
     this.valkeyService.pub(
       "save_map",
       JSON.stringify({
