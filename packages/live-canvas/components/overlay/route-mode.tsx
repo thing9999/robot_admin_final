@@ -14,7 +14,7 @@ export const RouteMode = memo(() => {
 
   return (
     <>
-      <div
+      {/* <div
         style={{
           background: "rgba(255, 255, 255, 0.434)",
           borderRadius: "5px",
@@ -52,7 +52,7 @@ export const RouteMode = memo(() => {
         }}
       >
         <h3>Pose initialization</h3>
-      </div>
+      </div> */}
 
       {/* <div
         style={{
@@ -74,7 +74,7 @@ export const RouteMode = memo(() => {
       >
         <h3>Pose initialization</h3>
       </div> */}
-      <PathForm data={pathData} />
+      {pathData.length !== 0 && <PathForm data={pathData} />}
       {/* <div
         className="scale-in-center"
         style={{

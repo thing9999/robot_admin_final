@@ -91,11 +91,3 @@ div::-webkit-scrollbar {
     box-shadow: 0 0 0 40px #0000;
   }
 }
-
-div,
-span {
-  font-family: "EB Garamond", serif;
-  font-optical-sizing: auto;
-  font-weight: 800;
-  font-style: normal;
-}
