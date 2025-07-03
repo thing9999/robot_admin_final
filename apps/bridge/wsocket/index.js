@@ -19,11 +19,13 @@ const subscriber = new Valkey({
   port: process.env.VALKEY_PORT,
 });
 
+// 환경 변수에서 sudo 비밀번호 가져오기
+const SUDO_PASSWORD = process.env.DROBOT_SUDO_PASSWD; // .env 파일에서 설정
+
 // WebSocket 연결 처리
 wss.on("connection", (ws) => {
   clients.push(ws);
   console.log("클라이언트 연결됨:", clients.length);
-  // ws.send("서버에 연결되었습니다");
 
   ws.on("message", async (message) => {
     console.log("클라이언트 메시지:", message.toString());
@@ -58,9 +60,23 @@ wss.on("connection", (ws) => {
           return;
         }
 
-        const runCommand = (command, args, cwd) => {
+        const runCommand = (command, args, cwd, requiresSudo = false) => {
           return new Promise((resolve, reject) => {
-            const process = spawn(command, args, { cwd, shell: true });
+            // sudo가 필요한 경우와 그렇지 않은 경우를 구분
+            const cmd = requiresSudo ? "sudo" : command;
+            const cmdArgs = requiresSudo ? ["-S", command, ...args] : args;
+
+            const process = spawn(cmd, cmdArgs, {
+              cwd,
+              shell: true,
+              stdio: ["pipe", "pipe", "pipe"], // stdin, stdout, stderr를 pipe로 설정
+            });
+
+            // sudo가 필요한 경우 비밀번호 입력
+            if (requiresSudo && SUDO_PASSWORD) {
+              process.stdin.write(`${SUDO_PASSWORD}\n`);
+              process.stdin.end();
+            }
 
             // 실시간 stdout 스트리밍
             process.stdout.on("data", (data) => {
@@ -80,7 +96,7 @@ wss.on("connection", (ws) => {
                 ws.send(
                   JSON.stringify({
                     type: "output",
-                    data: `Command "${command} ${args.join(
+                    data: `Command "${cmd} ${cmdArgs.join(
                       " "
                     )}" completed with code ${code}`,
                   })
@@ -90,7 +106,7 @@ wss.on("connection", (ws) => {
                 ws.send(
                   JSON.stringify({
                     type: "error",
-                    data: `Command "${command} ${args.join(
+                    data: `Command "${cmd} ${cmdArgs.join(
                       " "
                     )}" failed with code ${code}`,
                   })
@@ -108,37 +124,49 @@ wss.on("connection", (ws) => {
         };
 
         try {
-          // 1. chmod 777 update_firmware.sh
+          // 1. chmod 777 update_firmware.sh (sudo 필요)
           ws.send(
             JSON.stringify({
               type: "output",
-              data: `Executing: chmod 777 update_firmware.sh`,
+              data: `Executing: sudo chmod 777 update_firmware.sh`,
             })
           );
-          await runCommand("chmod", ["777", "update_firmware.sh"], pathDir);
+          await runCommand(
+            "chmod",
+            ["777", "update_firmware.sh"],
+            pathDir,
+            true
+          );
 
-          // 2. ./update_firmware.sh service off
+          // 2. ./update_firmware.sh service off (sudo 필요)
           ws.send(
             JSON.stringify({
               type: "output",
-              data: `Executing: ./update_firmware.sh service off`,
+              data: `Executing: sudo ./update_firmware.sh service off`,
             })
           );
-          await runCommand("./update_firmware.sh", ["service", "off"], pathDir);
+          await runCommand(
+            "./update_firmware.sh",
+            ["service", "off"],
+            pathDir,
+            true
+          );
 
-          // 3. ./update_firmware.sh [alias] fileName
+          // 3. ./update_firmware.sh [alias] fileName (sudo 필요)
           const updateArgs = alias ? [alias, fileName] : [fileName];
           console.log(
             "실행 :::: ",
-            `Executing: ./update_firmware.sh ${updateArgs.join(" ")}`
+            `Executing: sudo ./update_firmware.sh ${updateArgs.join(" ")}`
           );
           ws.send(
             JSON.stringify({
               type: "output",
-              data: `Executing: ./update_firmware.sh ${updateArgs.join(" ")}`,
+              data: `Executing: sudo ./update_firmware.sh ${updateArgs.join(
+                " "
+              )}`,
             })
           );
-          await runCommand("./update_firmware.sh", updateArgs, pathDir);
+          await runCommand("./update_firmware.sh", updateArgs, pathDir, true);
 
           // 모든 명령어 실행 완료
           ws.send(
@@ -156,9 +184,6 @@ wss.on("connection", (ws) => {
             })
           );
         }
-
-        // 테스트 메시지 전송
-        // ws.send(JSON.stringify({ type: "output", data: "실행 되었습니다" }));
       } else {
         ws.send(
           JSON.stringify({
@@ -186,39 +211,6 @@ wss.on("connection", (ws) => {
   });
 });
 
-// // Valkey 'scan' 채널 구독
-// subscriber.subscribe("scan", (err) => {
-//   if (err) {
-//     console.error("구독 오류:", err);
-//   } else {
-//     console.log("Valkey: scan 채널 구독 시작");
-//   }
-// });
-
-// subscriber.subscribe("robot_pose", (err) => {
-//   if (err) {
-//     console.error("구독 오류:", err);
-//   } else {
-//     console.log("Valkey: scan 채널 구독 시작");
-//   }
-// });
-
-// subscriber.subscribe("robot_velocity", (err) => {
-//   if (err) {
-//     console.error("구독 오류:", err);
-//   } else {
-//     console.log("Valkey: scan 채널 구독 시작");
-//   }
-// });
-
-// subscriber.subscribe("estop_switch_status", (err) => {
-//   if (err) {
-//     console.error("구독 오류:", err);
-//   } else {
-//     console.log("Valkey: estop_switch_status 채널 구독 시작");
-//   }
-// });
-
 // Valkey 메시지 수신 시 클라이언트에 브로드캐스트
 subscriber.on("message", (channel, message) => {
   console.log(JSON.parse(message));
@@ -228,7 +220,3 @@ subscriber.on("message", (channel, message) => {
     }
   });
 });
-
-// console.log(
-//   `WebSocket 서버가 ws://localhost:${process.env.SOCKET_PORT} 에서 실행 중입니다`
-// );
