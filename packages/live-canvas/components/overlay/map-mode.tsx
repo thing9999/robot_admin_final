@@ -16,6 +16,7 @@ import {
   AmrStatusCard,
   ControlButtons,
 } from "./map-mode/index";
+import { ModeSelectorForMaps } from "./map-mode/mode-selector-for-maps";
 
 export const MapMode = memo(
   ({
@@ -45,9 +46,8 @@ export const MapMode = memo(
             zIndex: 50,
           }}
         >
-          <ModeSelector />
+          <ModeSelectorForMaps />
           <MapSaveCard />
-          <SensorStateCard sensorState={sensorState} />
           <ScanSwCard />
         </div>
         <div
@@ -64,6 +64,7 @@ export const MapMode = memo(
             zIndex: 50,
           }}
         >
+          <SensorStateCard sensorState={sensorState} />
           <SystemCard systemStatus={systemStatus} />
           <AmrStatusCard
             robotPosition={robotPosition}

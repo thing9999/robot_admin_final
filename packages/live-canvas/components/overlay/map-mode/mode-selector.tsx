@@ -5,12 +5,12 @@ import FileListModal from "../modal/file-list-modal";
 const options = [
   { label: "Localization", value: "Localization" },
   { label: "Mapping", value: "Mapping" },
-  { label: "Dropdown", value: "Dropdown" },
+  { label: "Update", value: "Update" },
 ];
 
 export const ModeSelector = () => (
   <Card style={{ flexDirection: "column", padding: "20px" }}>
-    <div>
+    <div style={{ width: "100%" }}>
       <Radio.Group
         options={options}
         defaultValue="Mapping"
@@ -23,7 +23,7 @@ export const ModeSelector = () => (
     <div
       style={{ justifyContent: "space-around", display: "flex", flexGrow: 1 }}
     >
-      <FileListModal />
+      <FileListModal mode={"pick"} />
     </div>
   </Card>
 );

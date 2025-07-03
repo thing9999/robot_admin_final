@@ -92,4 +92,18 @@ export class FileController {
     );
     return "ok";
   }
+
+  @Get("slam_info")
+  async setSlamMode(@Query("info") info: string) {
+    // const mapData = info;
+    console.log(info);
+    this.valkeyService.pub(
+      "set_slam_mode",
+      JSON.stringify({
+        data: info,
+        type: "set_slam_mode",
+      })
+    );
+    return "ok";
+  }
 }

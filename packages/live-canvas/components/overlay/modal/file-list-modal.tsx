@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { Button, Modal, Select } from "antd";
+import { ReloadOutlined } from "@ant-design/icons";
 
-const FileListModal: React.FC = () => {
+const FileListModal = ({ mode }: { mode: string }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [filesList, setFilesList] = useState<string[]>([]);
   const [selectedFile, setSelectedFile] = useState<string>("");
@@ -11,20 +12,35 @@ const FileListModal: React.FC = () => {
     setFilesList(data.files);
   };
 
-  const showModal = () => {
-    getFileList();
-    setIsModalOpen(true);
-  };
+  // const showModal = () => {
+  //   getFileList();
+  //   setIsModalOpen(true);
+  // };
 
   const requestOpenFile = () => {
     const requestFile = async () => {
       if (!selectedFile) {
         alert("파일을 선택해주세요.");
       }
-      const res = await fetch(
-        `http://${import.meta.env.VITE_SERVER_MQ}/pick?fname=${selectedFile}`
-      );
-      const data = await res.json();
+      if (mode === "pick") {
+        await fetch(
+          `http://${import.meta.env.VITE_SERVER_MQ}/pick?fname=${selectedFile}`
+        );
+      }
+      if (mode !== "pick") {
+        // console.log({
+        //   mode: mode,
+        //   map_url: selectedFile,
+        // });
+        await fetch(
+          `http://${import.meta.env.VITE_SERVER_MQ}/slam_info?info=${JSON.stringify(
+            {
+              mode: mode,
+              map_url: selectedFile,
+            }
+          )}`
+        );
+      }
     };
     requestFile();
   };
@@ -39,7 +55,7 @@ const FileListModal: React.FC = () => {
         showSearch
         placeholder="Select a file"
         optionFilterProp="label"
-        style={{ width: "100%" }}
+        style={{ width: "241px", textOverflow: "ellipsis" }}
         onChange={(e) => {
           setSelectedFile(e);
         }}
@@ -53,30 +69,18 @@ const FileListModal: React.FC = () => {
       />
       <Button
         onClick={() => {
+          getFileList();
+        }}
+      >
+        <ReloadOutlined />
+      </Button>
+      <Button
+        onClick={() => {
           requestOpenFile();
         }}
       >
         ok
       </Button>
-      {/* <Modal
-        title="File List"
-        closable={{ "aria-label": "Custom Close Button" }}
-        open={isModalOpen}
-        onOk={handleOk}
-        onCancel={handleCancel}
-      >
-        {filesList.length === 0 ? (
-          <div>no files</div>
-        ) : (
-          filesList.map((raw) => {
-            return (
-              <button key={raw} onClick={() => requestOpenFile(raw)}>
-                {raw}
-              </button>
-            );
-          })
-        )}
-      </Modal> */}
     </>
   );
 };
