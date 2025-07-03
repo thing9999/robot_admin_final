@@ -39,6 +39,7 @@ const FileListModal: React.FC = () => {
         showSearch
         placeholder="Select a file"
         optionFilterProp="label"
+        style={{ width: "100%" }}
         onChange={(e) => {
           setSelectedFile(e);
         }}
@@ -50,13 +51,13 @@ const FileListModal: React.FC = () => {
           })
         }
       />
-      <button
+      <Button
         onClick={() => {
           requestOpenFile();
         }}
       >
-        파일 선택
-      </button>
+        ok
+      </Button>
       {/* <Modal
         title="File List"
         closable={{ "aria-label": "Custom Close Button" }}

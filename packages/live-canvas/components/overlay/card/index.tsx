@@ -7,10 +7,11 @@ export const Card: React.FC<{ children: ReactNode; style: CSSProperties }> = ({
   return (
     <div
       style={{
-        background: "rgba(255, 255, 255, 0.434)",
+        padding: "20px",
+        background: "rgba(255, 255, 255, 0.74)",
         borderRadius: "5px",
-        backdropFilter: "blur(1px)",
-        WebkitBackdropFilter: "blur(1px)",
+        backdropFilter: "blur(3px)",
+        WebkitBackdropFilter: "blur(3px)",
         border: "1px solid rgba(255, 255, 255, 0.3)",
         ...style,
       }}

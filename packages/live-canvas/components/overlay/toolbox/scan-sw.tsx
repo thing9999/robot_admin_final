@@ -1,15 +1,60 @@
 import { Checkbox } from "antd";
+import { scanDataSWAtom } from "../../../state/display";
+import { useAtom } from "jotai";
+import { useEffect } from "react";
+import { Card } from "../card";
 
-export const ScanSw = () => {
+export const ScanSwCard = () => {
+  const [scanSw, setScanSw] = useAtom(scanDataSWAtom);
+
+  useEffect(() => {
+    console.log(scanSw);
+  }, [scanSw]);
+
+  const checkBoxProps = (scanDataKey: string, ssw: any, cb?: any) => {
+    const onChecked = (flag: boolean, key: string) => {
+      setScanSw({ ...ssw, [key]: flag });
+    };
+    return {
+      defaultChecked: ssw[scanDataKey],
+      onChange: (e) => {
+        onChecked(e.target.checked, scanDataKey);
+        cb(e);
+      },
+      // value: ssw[scanDataKey],
+    };
+  };
+
   return (
     <>
-      <Checkbox /> Show scan <br />
-      <Checkbox /> Show MousePosition scan <br />
-      <Checkbox /> Show Refence poses scan <br />
-      <Checkbox /> Show frames <br />
-      <Checkbox /> Show submap <br />
-      <Checkbox /> Show reflectors <br />
-      <Checkbox /> Show <br />
+      <Card style={{}}>
+        <Checkbox
+          {...checkBoxProps("scanAll", scanSw, (e) => {
+            setScanSw({
+              ...scanSw,
+              front: e.target.checked,
+              rear: e.target.checked,
+              submap: e.target.checked,
+            });
+          })}
+        />
+        Show scan <br />
+        <Checkbox
+          {...checkBoxProps("rear", scanSw)}
+          // defaultCheck={scanSw.rear}
+        />
+        show rear <br />
+        <Checkbox {...checkBoxProps("front", scanSw)} /> show front <br />
+        <Checkbox {...checkBoxProps("submap", scanSw)} /> show submap <br />
+        <Checkbox {...checkBoxProps("mousePosition", scanSw)} /> Show
+        MousePosition scan
+        <br />
+        {/* <Checkbox /> Show Refence poses scan <br /> */}
+        {/* <Checkbox /> Show frames <br /> */}
+        {/* <Checkbox /> Show submap <br /> */}
+        {/* <Checkbox /> Show reflectors <br /> */}
+        {/* <Checkbox /> Show <br /> */}
+      </Card>
     </>
   );
 };

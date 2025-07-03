@@ -8,6 +8,7 @@ import {
   ZoomLevelAtom,
 } from "../../state/camera-action";
 import FileListModal from "./modal/file-list-modal";
+import { InitPoseCard } from "./map-mode/index";
 
 export const DbMode = memo(
   ({
@@ -37,52 +38,24 @@ export const DbMode = memo(
           <Card
             style={{
               width: "225px",
-              height: "100px",
               display: "flex",
-              zIndex: 2,
               flexDirection: "column",
-              alignItems: "center ",
-              padding: "20px",
-            }}
-          >
-            <button
-              onClick={() => {
-                setInitPoseSW(!initPoseSW);
-              }}
-            >
-              위치 초기화
-            </button>
-            {initPoseSW ? (
-              <div
-                className="loader"
-                style={{ height: "20px", width: "20px", display: "block" }}
-              ></div>
-            ) : (
-              ""
-            )}
-            <div
-              style={{
-                height: "50px",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            ></div>
-            <br />
-          </Card>
-
-          <Card
-            style={{
-              width: "225px",
-              height: "100px",
-              display: "flex",
               padding: "20px",
               top: "320px",
               left: "215px",
               zIndex: 2,
             }}
           >
-            <FileListModal />
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "row",
+              }}
+            >
+              <FileListModal />
+            </div>
+            <br />
+            <InitPoseCard />
           </Card>
 
           <Card
@@ -100,7 +73,7 @@ export const DbMode = memo(
             /&nbsp;
             {sensorState?.status?.lidar?.rear_scan ? "true" : "false"}
             <br />
-            Camera data : {sensorState?.status?.camera ? "true" : "false"}{" "}
+            Camera data : {sensorState?.status?.camera ? "true" : "false"}
             /&nbsp;
             {sensorState?.status?.lidar?.head_camera ? "true" : "false"}
             <br />
@@ -225,7 +198,6 @@ export const DbMode = memo(
           >
             {trackingmode ? (
               <svg
-                class="w-6 h-6 text-gray-800 dark:text-white"
                 aria-hidden="true"
                 xmlns="http://www.w3.org/2000/svg"
                 width="24"
@@ -242,7 +214,6 @@ export const DbMode = memo(
               </svg>
             ) : (
               <svg
-                class="w-6 h-6 text-gray-800 dark:text-white"
                 aria-hidden="true"
                 xmlns="http://www.w3.org/2000/svg"
                 width="24"

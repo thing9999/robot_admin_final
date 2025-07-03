@@ -119,7 +119,7 @@ function Main({ mode }: any) {
           />
         )}
       </div>
-      <button
+      {/* <button
         style={{
           zIndex: 1,
           position: "absolute",
@@ -131,7 +131,7 @@ function Main({ mode }: any) {
         }}
       >
         xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-      </button>
+      </button> */}
       <Canvas
         orthographic
         style={{ background: "black", touchAction: "none" }}
@@ -157,7 +157,7 @@ function Main({ mode }: any) {
             pointSize={2}
           />
         )}
-        {globalMap && (
+        {pointVisible.submap && (
           <Particles
             points={globalMap}
             pointColor={COLORS.globalMap}
