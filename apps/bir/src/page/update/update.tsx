@@ -112,7 +112,9 @@ export default function Update() {
   }, [output]);
 
   useEffect(() => {
-    const websocket: any = new WebSocket("ws://localhost:3001");
+    const websocket: any = new WebSocket(
+      `ws://${import.meta.env.VITE_SOCKET_HOST_ADDR}`
+    );
     setWs(websocket);
 
     websocket.onopen = () => {
@@ -170,6 +172,23 @@ export default function Update() {
     } else {
       setError("WebSocket is not connected");
     }
+  };
+
+  // 기존 코드에 아래 함수를 추가
+  const handleCancelUpload = () => {
+    // 모든 Resumable.js 인스턴스의 업로드 중지
+    Object.values(resumableRefs.current).forEach((resumable) => {
+      if (resumable.isUploading()) {
+        resumable.cancel(); // 업로드 취소
+      }
+    });
+
+    // 상태 초기화
+    setIsUploading(false);
+    setUploadProgress({});
+
+    // 취소 메시지 표시
+    messageApi.info("업로드가 취소되었습니다.");
   };
 
   const getFolderFileList = async (
@@ -424,6 +443,11 @@ export default function Update() {
               status={overallProgress === 100 ? "success" : "active"}
               style={{ padding: "10px" }}
             />
+            <div style={{ display: "flex", justifyContent: "center" }}>
+              <Button type="primary" size="small" onClick={handleCancelUpload}>
+                업로드취소
+              </Button>
+            </div>
           </Space>
         )}
       </div>
