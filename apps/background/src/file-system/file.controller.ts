@@ -35,7 +35,7 @@ export class FileController {
         this.valkeyService.pub(
           "set_map",
           JSON.stringify({
-            data: JSON.parse(fname),
+            data: fname,
             type: "set_map",
           })
         );
