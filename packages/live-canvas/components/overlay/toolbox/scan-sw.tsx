@@ -28,6 +28,7 @@ export const ScanSwCard = () => {
   return (
     <>
       <Card style={{}}>
+        <h3>Visibility view</h3>
         <Checkbox
           {...checkBoxProps("scanAll", scanSw, (e) => {
             setScanSw({
@@ -38,14 +39,14 @@ export const ScanSwCard = () => {
             });
           })}
         />
-        Show scan <br />
+        &nbsp;Show scan <br />
         <Checkbox
           {...checkBoxProps("rear", scanSw)}
           // defaultCheck={scanSw.rear}
         />
-        show rear <br />
-        <Checkbox {...checkBoxProps("front", scanSw)} /> show front <br />
-        <Checkbox {...checkBoxProps("submap", scanSw)} /> show submap <br />
+        &nbsp;Show rear <br />
+        <Checkbox {...checkBoxProps("front", scanSw)} /> Show front <br />
+        <Checkbox {...checkBoxProps("submap", scanSw)} /> Show submap <br />
         <Checkbox {...checkBoxProps("mousePosition", scanSw)} /> Show
         MousePosition scan
         <br />

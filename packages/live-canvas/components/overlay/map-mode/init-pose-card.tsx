@@ -12,7 +12,7 @@ export const InitPoseCard = () => {
         onClick={() => setInitPoseSW(!initPoseSW)}
         style={{ width: "100%", padding: "8px" }}
       >
-        Initialiaze
+        initialize
       </Button>
       {initPoseSW && (
         <div
