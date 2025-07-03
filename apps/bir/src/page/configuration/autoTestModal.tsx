@@ -518,7 +518,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       let okButtonColor = "";
       let ngButtonColor = "";
 
-      okButtonColor = isOk ? "#ff0000" : "#e4eaf7"; // 빨간색 또는 기본
+      okButtonColor = isOk ? "#4CAF50" : "#e4eaf7"; // 빨간색 또는 기본
       ngButtonColor = !isOk ? "#ff0000" : "#e4eaf7"; // 빨간색 또는 기본
 
       let statusIcon = <CheckCircleTwoTone />;
