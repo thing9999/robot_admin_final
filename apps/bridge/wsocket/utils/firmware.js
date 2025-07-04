@@ -137,16 +137,13 @@ const handleFirmwareUpdate = async (ws, fullPath, alias = "", sudoPassword) => {
 
     // 결과값이 "done..." 을 포함하고 있으면
     if (serviceOffOutput.includes("done...")) {
+      console.log("serviceOffOutput :::: ", serviceOffOutput);
       // 3초 대기
       await new Promise((resolve) => setTimeout(resolve, 3000));
     }
 
     // 3. ./update_firmware.sh [alias] fileName
     const updateArgs = alias ? [alias, fileName] : [fileName];
-    // console.log(
-    //   "실행 :::: ",
-    //   `Executing: sudo ./update_firmware.sh ${updateArgs.join(" ")}`
-    // );
     ws.send(
       JSON.stringify({
         type: "output",
@@ -163,6 +160,7 @@ const handleFirmwareUpdate = async (ws, fullPath, alias = "", sudoPassword) => {
     );
 
     if (serviceExecuteOutput.includes("set_bootmode to normal")) {
+      console.log("serviceExecuteOutput :::: ", serviceExecuteOutput);
       // 3초 대기
       await new Promise((resolve) => setTimeout(resolve, 3000));
     }
@@ -185,6 +183,7 @@ const handleFirmwareUpdate = async (ws, fullPath, alias = "", sudoPassword) => {
 
     if (serviceOnOutput.includes("done...")) {
       // 3초 대기
+      console.log("serviceOnOutput :::: ", serviceOnOutput);
       await new Promise((resolve) => setTimeout(resolve, 3000));
     }
 
