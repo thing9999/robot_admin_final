@@ -37,6 +37,11 @@ const runCommand = (
       process.stdin.end();
     }
 
+    // if (requiresSudo && sudoPassword) {
+    //   process.stdin.write(`${sudoPassword}\n`);
+    //   process.stdin.end();
+    // }
+
     process.stdout.on("data", (data) => {
       const dataStr = data.toString();
       output += dataStr;
@@ -128,7 +133,7 @@ const handleFirmwareUpdate = async (ws, fullPath, alias = "", sudoPassword) => {
       "./update_firmware.sh",
       ["service_off"],
       pathDir,
-      false, // sudo 없음
+      true, // sudo 없음
       sudoPassword
     );
 
@@ -150,7 +155,7 @@ const handleFirmwareUpdate = async (ws, fullPath, alias = "", sudoPassword) => {
       "./update_firmware.sh",
       updateArgs,
       pathDir,
-      false, // sudo 없음
+      true, // sudo 없음
       sudoPassword
     );
 
@@ -171,7 +176,7 @@ const handleFirmwareUpdate = async (ws, fullPath, alias = "", sudoPassword) => {
       "./update_firmware.sh",
       ["service_on"],
       pathDir,
-      false, // sudo 없음
+      true, // sudo 없음
       sudoPassword
     );
 
