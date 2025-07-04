@@ -77,8 +77,6 @@ const handleFirmwareUpdate = async (ws, fullPath, alias = "", sudoPassword) => {
     const parsedPath = path.parse(firmwarePath);
     const pathDir = parsedPath.dir;
     const fileName = parsedPath.base;
-    // console.log("Path:", pathDir);
-    // console.log("FileName:", fileName);
 
     const scriptPath = path.join(pathDir, "update_firmware.sh");
 
@@ -120,7 +118,7 @@ const handleFirmwareUpdate = async (ws, fullPath, alias = "", sudoPassword) => {
       "./update_firmware.sh",
       ["service_off"],
       pathDir,
-      true,
+      false,
       sudoPassword
     );
 
@@ -155,7 +153,7 @@ const handleFirmwareUpdate = async (ws, fullPath, alias = "", sudoPassword) => {
       "./update_firmware.sh",
       updateArgs,
       pathDir,
-      true,
+      false,
       sudoPassword
     );
 
@@ -177,7 +175,7 @@ const handleFirmwareUpdate = async (ws, fullPath, alias = "", sudoPassword) => {
       "./update_firmware.sh",
       ["service_on"],
       pathDir,
-      true,
+      false,
       sudoPassword
     );
 
