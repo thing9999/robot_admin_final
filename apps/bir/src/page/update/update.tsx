@@ -127,9 +127,9 @@ export default function Update() {
         const data = JSON.parse(event.data);
         if (data.type === "output" || data.type === "error") {
           const cleanedData = data.data
-            .replace(/\r\n/g, "\n")
-            .replace(/[\r\n]+/g, "\n")
-            .trim();
+            .replace(/\r\n/g, "\n") // Windows 스타일 줄 바꿈을 Unix 스타일로 변환
+            .replace(/\r/g, "\n") // 혹시 남아있는 \r을 \n으로 변환
+            .trim(); // 앞뒤 공백 제거
           setOutput((prev) => [...prev, cleanedData]);
         } else if (data.type === "exit") {
           setLoading(false);
@@ -536,7 +536,7 @@ export default function Update() {
                   {
                     name: "I/O Board",
                     path: import.meta.env.VITE_UPDATE_IO_BOARD_PATH,
-                    alias: "sensor",
+                    alias: "sensor_hub1",
                     extension: EXTENSION_BIN,
                   },
                 ].map((item) => (
