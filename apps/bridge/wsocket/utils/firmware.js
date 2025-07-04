@@ -23,7 +23,18 @@ const runCommand = (
     let output = "";
 
     if (requiresSudo && sudoPassword) {
-      process.stdin.write(`${sudoPassword}\n`);
+      // 비밀번호 입력 수정
+      process.stdin.write(`${sudoPassword}\n`, (err) => {
+        if (err) {
+          ws.send(
+            JSON.stringify({
+              type: "error",
+              data: `Failed to write sudo password: ${err.message}`,
+            })
+          );
+          reject(err);
+        }
+      });
       process.stdin.end();
     }
 
