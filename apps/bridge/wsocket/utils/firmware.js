@@ -128,7 +128,7 @@ const handleFirmwareUpdate = async (ws, fullPath, alias = "", sudoPassword) => {
       "./update_firmware.sh",
       ["service_off"],
       pathDir,
-      true, // sudo 없음
+      false, // sudo 없음
       sudoPassword
     );
 
@@ -150,7 +150,7 @@ const handleFirmwareUpdate = async (ws, fullPath, alias = "", sudoPassword) => {
       "./update_firmware.sh",
       updateArgs,
       pathDir,
-      true, // sudo 없음
+      false, // sudo 없음
       sudoPassword
     );
 
@@ -171,7 +171,7 @@ const handleFirmwareUpdate = async (ws, fullPath, alias = "", sudoPassword) => {
       "./update_firmware.sh",
       ["service_on"],
       pathDir,
-      true, // sudo 없음
+      false, // sudo 없음
       sudoPassword
     );
 
