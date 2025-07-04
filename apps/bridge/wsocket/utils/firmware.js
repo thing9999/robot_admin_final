@@ -1,4 +1,3 @@
-// utils/firmware.js
 const { spawn } = require("child_process");
 const path = require("path");
 const fs = require("fs");
@@ -15,12 +14,13 @@ const runCommand = (
   return new Promise((resolve, reject) => {
     const cmd = requiresSudo ? "sudo" : command;
     const cmdArgs = requiresSudo ? ["-S", command, ...args] : args;
-
     const process = spawn(cmd, cmdArgs, {
       cwd,
       shell: true,
       stdio: ["pipe", "pipe", "pipe"],
     });
+
+    let output = "";
 
     if (requiresSudo && sudoPassword) {
       process.stdin.write(`${sudoPassword}\n`);
@@ -28,11 +28,15 @@ const runCommand = (
     }
 
     process.stdout.on("data", (data) => {
-      ws.send(JSON.stringify({ type: "output", data: data.toString() }));
+      const dataStr = data.toString();
+      output += dataStr;
+      ws.send(JSON.stringify({ type: "output", data: dataStr }));
     });
 
     process.stderr.on("data", (data) => {
-      ws.send(JSON.stringify({ type: "error", data: data.toString() }));
+      const dataStr = data.toString();
+      output += dataStr;
+      ws.send(JSON.stringify({ type: "error", data: dataStr }));
     });
 
     process.on("close", (code) => {
@@ -45,7 +49,7 @@ const runCommand = (
             )}" completed with code ${code}`,
           })
         );
-        resolve();
+        resolve(output);
       } else {
         ws.send(
           JSON.stringify({
@@ -73,9 +77,8 @@ const handleFirmwareUpdate = async (ws, fullPath, alias = "", sudoPassword) => {
     const parsedPath = path.parse(firmwarePath);
     const pathDir = parsedPath.dir;
     const fileName = parsedPath.base;
-
-    console.log("Path:", pathDir);
-    console.log("FileName:", fileName);
+    // console.log("Path:", pathDir);
+    // console.log("FileName:", fileName);
 
     const scriptPath = path.join(pathDir, "update_firmware.sh");
 
@@ -109,31 +112,48 @@ const handleFirmwareUpdate = async (ws, fullPath, alias = "", sudoPassword) => {
     ws.send(
       JSON.stringify({
         type: "output",
-        data: `Executing: sudo ./update_firmware.sh service off`,
+        data: `Executing: sudo ./update_firmware.sh service_off`,
       })
     );
-    await runCommand(
+    const serviceOffOutput = await runCommand(
       ws,
       "./update_firmware.sh",
-      ["service", "off"],
+      ["service_off"],
       pathDir,
       true,
       sudoPassword
     );
 
+    // "done..." 확인
+    // if (!serviceOffOutput.includes("done...")) {
+    //   ws.send(
+    //     JSON.stringify({
+    //       type: "error",
+    //       data: `Service off command did not return "done..."`,
+    //     })
+    //   );
+    //   return;
+    // }
+
+    // 결과값이 "done..." 을 포함하고 있으면
+    if (serviceOffOutput.includes("done...")) {
+      // 3초 대기
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+    }
+
     // 3. ./update_firmware.sh [alias] fileName
     const updateArgs = alias ? [alias, fileName] : [fileName];
-    console.log(
-      "실행 :::: ",
-      `Executing: sudo ./update_firmware.sh ${updateArgs.join(" ")}`
-    );
+    // console.log(
+    //   "실행 :::: ",
+    //   `Executing: sudo ./update_firmware.sh ${updateArgs.join(" ")}`
+    // );
     ws.send(
       JSON.stringify({
         type: "output",
         data: `Executing: sudo ./update_firmware.sh ${updateArgs.join(" ")}`,
       })
     );
-    await runCommand(
+    const serviceExecuteOutput = await runCommand(
       ws,
       "./update_firmware.sh",
       updateArgs,
@@ -142,6 +162,32 @@ const handleFirmwareUpdate = async (ws, fullPath, alias = "", sudoPassword) => {
       sudoPassword
     );
 
+    if (serviceExecuteOutput.includes("set_bootmode to normal")) {
+      // 3초 대기
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+    }
+
+    // 4. ./update_firmware.sh service on
+    ws.send(
+      JSON.stringify({
+        type: "output",
+        data: `Executing: sudo ./update_firmware.sh service_on`,
+      })
+    );
+    const serviceOnOutput = await runCommand(
+      ws,
+      "./update_firmware.sh",
+      ["service_on"],
+      pathDir,
+      true,
+      sudoPassword
+    );
+
+    if (serviceOnOutput.includes("done...")) {
+      // 3초 대기
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+    }
+
     ws.send(
       JSON.stringify({
         type: "output",
@@ -149,7 +195,7 @@ const handleFirmwareUpdate = async (ws, fullPath, alias = "", sudoPassword) => {
       })
     );
   } catch (error) {
-    console.log("error :::: ", error);
+    // console.log("error :::: ", error);
     ws.send(
       JSON.stringify({
         type: "error",
