@@ -1,5 +1,3 @@
-import { OdomData } from "../types/odom";
-
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 // Odom 초기상태 정의

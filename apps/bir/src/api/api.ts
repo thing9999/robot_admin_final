@@ -208,3 +208,90 @@ export const fileDownload = async (filePath: string, fileName: string) => {
     throw error;
   }
 };
+
+/**
+ * 파일 업로드
+ * @param files - 업로드할 파일 배열
+ * @returns 업로드된 파일 정보
+ */
+export const uploadFiles = async (files: File[]) => {
+  try {
+    if (!files || files.length === 0) {
+      throw new Error("No files selected");
+    }
+    // 유효한 파일만 필터링
+    const validFiles = files.filter((file, index) => {
+      if (!(file instanceof File)) {
+        console.error(`Invalid file object at index ${index}:`, file);
+        return false;
+      }
+      return true;
+    });
+
+    if (validFiles.length === 0) {
+      throw new Error("No valid files selected");
+    }
+
+    const formData = new FormData();
+    validFiles.forEach((file, index) => {
+      // MIME 타입이 없으면 기본값 설정
+      const fileWithType = file.type
+        ? file
+        : new File([file], file.name, { type: "application/x-yaml" });
+      formData.append("files", fileWithType);
+    });
+
+    const response = await axiosInstance.post("/upload", formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+      timeout: 60000,
+    });
+
+    return response.data;
+  } catch (error: any) {
+    console.error("Error uploading files:", error);
+    if (error.response) {
+      console.error("Server response:", error.response.data);
+      throw new Error(error.response.data?.message || "File upload failed");
+    } else if (error.request) {
+      console.error("No response received:", error.request);
+      throw new Error("No response from server");
+    } else {
+      console.error("Error:", error.message);
+      throw error;
+    }
+  }
+};
+
+/**
+ * Config 폴더 또는 Example Config 폴더의 모든 파일을 ZIP으로 다운로드
+ * @param flag - 'config' 또는 'example-config'
+ */
+export const zipConfigDownload = async (flag: string) => {
+  try {
+    const response = await axiosInstance.get("/zipConfig", {
+      params: { flag },
+      responseType: "blob",
+    });
+
+    // ZIP 파일 이름 설정
+    const zipName =
+      flag === "example" ? "exampleConfigFiles.zip" : "configFiles.zip";
+
+    // Blob 데이터를 파일로 다운로드
+    const url = window.URL.createObjectURL(new Blob([response.data]));
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", zipName);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(url);
+
+    console.log(`${flag} files downloaded successfully`);
+  } catch (error) {
+    console.error(`Error downloading ${flag} files:`, error);
+    throw error;
+  }
+};

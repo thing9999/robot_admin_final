@@ -14,6 +14,7 @@ const chunkUpload = require("./router/chunk-upload");
 const readConfig = require("./router/read-config");
 const writeConfig = require("./router/write-config");
 const fileDownload = require("./router/file-download");
+const zipConfig = require("./router/zip-config");
 const dotenv = require("dotenv");
 
 dotenv.config();
@@ -34,9 +35,14 @@ app.use(cors());
 app.use(express.json());
 
 // 바이너리 데이터 처리를 위한 미들웨어 추가
-app.use(express.raw({ type: "*/*", limit: "50mb" }));
+app.use((req, res, next) => {
+  if (req.path.startsWith("/upload")) {
+    return next(); // 파일 업로드 라우트는 express.raw를 건너뜀
+  }
+  express.raw({ type: "*/*", limit: "50mb" })(req, res, next);
+});
 
-app.use("/upload", uploader);
+app.use("/upload", uploader());
 app.use("/set", setKey(redis));
 app.use("/get", getKey(redis));
 app.use("/getMicomLogs", getMicomLogs());
@@ -49,6 +55,7 @@ app.use("/chunkUpload", chunkUpload());
 app.use("/readConfig", readConfig());
 app.use("/writeConfig", writeConfig());
 app.use("/fileDownload", fileDownload());
+app.use("/zipConfig", zipConfig());
 
 // 서버 시작
 app.listen(port, () => {
