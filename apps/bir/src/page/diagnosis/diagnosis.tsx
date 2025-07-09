@@ -191,7 +191,7 @@ export default function Diagnosis() {
         >
           <div
             style={{
-              width: "40%",
+              width: "400px",
               padding: "8px",
               minWidth: "500px",
             }}

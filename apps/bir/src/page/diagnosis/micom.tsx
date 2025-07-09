@@ -27,6 +27,7 @@ const listStyle: React.CSSProperties = {
   color: "#000",
   transition: "all 0.3s",
   cursor: "pointer",
+  width: "100%", // List.Item 폭 명시
 };
 
 export default function micom({ micomFilePath }: MicomProps) {
@@ -116,21 +117,23 @@ export default function micom({ micomFilePath }: MicomProps) {
   //   }, [filteredListData]);
 
   return (
-    <>
-      <Space direction="vertical" size="middle">
-        <Space>
+    <div style={{ width: "100%", padding: "0 8px" }}>
+      <Space direction="vertical" size="middle" style={{ width: "100%" }}>
+        <Space style={{ width: "100%", display: "block" }}>
           <div
             id="scrollableDiv"
             ref={scrollableDivRef} // ref 추가
             style={{
               height: "172px",
-              width: "900px",
+              width: "90% !important", // 강제로 100% 유지
+              minWidth: "90%", // 최소 폭을 100%로 설정하여 축소 방지
               overflow: "auto",
               padding: "2px 8px",
               marginLeft: "58px",
               border: "1px solid #000000",
               // backgroundColor: "#F6F5ED",
               position: "relative", // Spin을 중앙에 고정하기 위한 relative 포지션
+              boxSizing: "border-box", // padding이 폭에 영향을 주지 않도록
             }}
           >
             {loading && (
@@ -154,7 +157,11 @@ export default function micom({ micomFilePath }: MicomProps) {
             <List
               //   header={<div>Header</div>}
               //   footer={<div>Footer</div>}
-
+              style={{
+                width: "100% !important", // 강제로 100% 유지
+                minWidth: "100%", // 최소 폭 보장
+                backgroundColor: "transparent", // 디버깅용
+              }}
               dataSource={listData}
               renderItem={(item) => (
                 <List.Item
@@ -164,6 +171,7 @@ export default function micom({ micomFilePath }: MicomProps) {
                     backgroundColor:
                       selectedItem === item ? "#1890ff" : "transparent",
                     color: selectedItem === item ? "#fff" : "#000",
+                    width: "100% !important", // 강제로 100% 유지
                   }}
                   onClick={() => handleRowClick(item)}
                   // 호버 시 색상 반전
@@ -185,12 +193,12 @@ export default function micom({ micomFilePath }: MicomProps) {
             />
           </div>
         </Space>
-        <Space>
+        <Space style={{ width: "100%" }}>
           {filteredListData.length > 0 && (
             <Chart chartData={filteredListData} selectedLog={selectedItem} />
           )}
         </Space>
       </Space>
-    </>
+    </div>
   );
 }

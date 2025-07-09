@@ -184,7 +184,7 @@ export default function UpDownload() {
                   size="large"
                   style={{ width: "200px" }}
                 >
-                  Download Config
+                  Download Config&nbsp;&nbsp;
                 </Button>
               </Popconfirm>
               <CardFontDiv>
@@ -194,18 +194,18 @@ export default function UpDownload() {
             </CardMemberDiv>
             <CardMemberDiv>
               <Popconfirm
-                title="Example 파일을 다운로드 하시겠습니까?"
+                title="다운로드 하시겠습니까?"
                 okText="확인"
                 cancelText="취소"
                 onConfirm={handleDownloadExampleConfig}
               >
                 <Button
-                  icon={<CloudOutlined />}
+                  icon={<CloudDownloadOutlined />}
                   type="primary"
                   size="large"
                   style={{ width: "200px" }}
                 >
-                  Example Config
+                  Example Config &nbsp;&nbsp;&nbsp;
                 </Button>
               </Popconfirm>
               <CardFontDiv>

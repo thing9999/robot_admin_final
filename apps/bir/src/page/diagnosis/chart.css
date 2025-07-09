@@ -35,3 +35,34 @@
 .recharts-cartesian-axis.recharts-xAxis .recharts-cartesian-axis-tick text {
   font-size: 10px !important; /* X축 눈금 값 크기 (원하는 크기로 조정) */
 }
+
+.recharts-surface {
+  pointer-events: none; /* SVG 루트 요소의 이벤트 비활성화 */
+}
+
+.recharts-tooltip-wrapper,
+.recharts-legend-wrapper {
+  pointer-events: auto; /* 툴팁과 레전드는 이벤트 허용 */
+}
+
+.chart-icon {
+  z-index: 10; /* 다른 요소 위에 표시되도록 */
+}
+
+.chart-content {
+  transition: transform 0.3s ease-in-out; /* 트랜지션 효과: 0.3초 동안 부드럽게 이동 */
+}
+
+.animated-line {
+  opacity: 0;
+  animation: fadeIn 0.3s ease-in forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
