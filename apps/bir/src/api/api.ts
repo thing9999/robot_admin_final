@@ -295,3 +295,21 @@ export const zipConfigDownload = async (flag: string) => {
     throw error;
   }
 };
+
+/**
+ * 서비스 실행
+ * @param serviceName
+ * @returns
+ */
+export const serviceExecute = async (serviceName: string) => {
+  try {
+    const response = await axiosInstance.get("/serviceExecute", {
+      params: { serviceName },
+      timeout: 30000,
+    });
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching user:", error);
+    throw error;
+  }
+};

@@ -15,6 +15,7 @@ const readConfig = require("./router/read-config");
 const writeConfig = require("./router/write-config");
 const fileDownload = require("./router/file-download");
 const zipConfig = require("./router/zip-config");
+const service = require("./router/service");
 const dotenv = require("dotenv");
 
 dotenv.config();
@@ -56,6 +57,7 @@ app.use("/readConfig", readConfig());
 app.use("/writeConfig", writeConfig());
 app.use("/fileDownload", fileDownload());
 app.use("/zipConfig", zipConfig());
+app.use("/serviceExecute", service());
 
 // 서버 시작
 app.listen(port, () => {

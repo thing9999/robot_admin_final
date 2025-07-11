@@ -39,7 +39,7 @@ export const Configuration = () => {
         icon={<CodeOutlined />}
         style={{
           position: "fixed", // 고정 위치 설정
-          top: "114px", // 상단에서 20px 떨어짐
+          top: "100px", // 상단에서 20px 떨어짐
           right: "40px", // 우측에서 20px 떨어짐
           width: "100px",
           height: "60px",

@@ -8,7 +8,7 @@ export default function Conf() {
   const items = [
     {
       key: "1",
-      label: "Upload & Download",
+      label: "Configs & Services",
       children: <UpDownload />,
       icon: <MinusCircleFilled />,
     },
