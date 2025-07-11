@@ -305,7 +305,7 @@ export const serviceExecute = async (serviceName: string) => {
   try {
     const response = await axiosInstance.get("/serviceExecute", {
       params: { serviceName },
-      timeout: 30000,
+      timeout: 100000,
     });
     return response.data;
   } catch (error) {
