@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import State from "./state";
 import Conf from "./configuration";
 import { FloatButton } from "antd";
@@ -13,6 +13,27 @@ const ContentDiv = styled.div`
 export const Configuration = () => {
   // 모달의 표시 여부를 관리하는 상태
   const [isModalVisible, setIsModalVisible] = useState(false);
+
+  // FloatButton 표시 여부를 관리하는 상태
+  const [showFloatButton, setShowFloatButton] = useState(true);
+
+  // 창 크기 감지
+  useEffect(() => {
+    const handleResize = () => {
+      const windowWidth = window.innerWidth;
+      const threshold = window.screen.width * 0.9; // 화면 너비의 90%
+      setShowFloatButton(windowWidth > threshold); // 90% 초과 시 표시
+    };
+
+    // 초기 실행
+    handleResize();
+
+    // 리사이즈 이벤트 리스너 추가
+    window.addEventListener("resize", handleResize);
+
+    // 클린업
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   // FloatButton 클릭 시 호출될 함수
   const handleAutoTestClick = () => {
@@ -32,22 +53,24 @@ export const Configuration = () => {
         onAction={handleModalAction}
         onCancel={() => setIsModalVisible(false)}
       />
-      <FloatButton
-        description="AUTO TEST"
-        shape="square"
-        type="primary"
-        icon={<CodeOutlined />}
-        style={{
-          position: "fixed", // 고정 위치 설정
-          top: "100px", // 상단에서 20px 떨어짐
-          right: "40px", // 우측에서 20px 떨어짐
-          width: "100px",
-          height: "60px",
-          fontWeight: "bold",
-          boxShadow: "none",
-        }}
-        onClick={handleAutoTestClick}
-      />
+      {showFloatButton && (
+        <FloatButton
+          description="AUTO TEST"
+          shape="square"
+          type="primary"
+          icon={<CodeOutlined />}
+          style={{
+            position: "fixed", // 고정 위치 설정
+            top: "100px", // 상단에서 20px 떨어짐
+            right: "40px", // 우측에서 20px 떨어짐
+            width: "100px",
+            height: "60px",
+            fontWeight: "bold",
+            boxShadow: "none",
+          }}
+          onClick={handleAutoTestClick}
+        />
+      )}
       <ContentDiv>
         {/* <State /> */}
         <Conf />
