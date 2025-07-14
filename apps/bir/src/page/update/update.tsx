@@ -21,10 +21,14 @@ import {
   SoundOutlined,
   ExclamationCircleOutlined,
   QuestionCircleFilled,
+  CodeSandboxOutlined,
 } from "@ant-design/icons";
 import Resumable from "resumablejs";
 import { readFolder, deleteFile } from "../../api/api";
 import { bytesToTrans, formatDate } from "../../utils/common";
+import styled from "styled-components";
+
+const { Text } = Typography;
 
 const buttonStyle: React.CSSProperties = {
   width: "190px",
@@ -35,6 +39,9 @@ const buttonStyle: React.CSSProperties = {
   margin: "8px 0px 8px 0px",
 };
 
+const MButton = styled(Button)`
+  width: 60px;
+`;
 // Steps 컴포넌트의 상태를 동적으로 생성하는 함수
 const generateStepsItems = (output: string[]) => {
   return output.map((message: string, index: number) => {
@@ -468,7 +475,15 @@ export default function Update() {
           <InfoCircleTwoTone twoToneColor="#ed2432" /> Local directory에 있는
           Firmware를 Remote의 특정 Directory로 전송하고 Update Script를 실행
         </div>
-        <div style={{ display: "flex", width: "100%", height: "100%" }}>
+        <div
+          style={{
+            display: "flex",
+            width: "100%",
+            height: "100%",
+            minWidth: "1500px",
+            overflowX: "auto",
+          }}
+        >
           <div
             style={{
               padding: "8px",
@@ -476,8 +491,11 @@ export default function Update() {
               justifyContent: "center",
             }}
           >
-            <Space size={50} direction="horizontal">
-              <Space direction="vertical">
+            <Space size={50} direction="horizontal" style={{ flexShrink: 0 }}>
+              <Space
+                direction="vertical"
+                style={{ flexShrink: 0, minWidth: "250px" }}
+              >
                 {[
                   {
                     name: "Micom Manager",
@@ -540,46 +558,82 @@ export default function Update() {
                     extension: EXTENSION_BIN,
                   },
                 ].map((item) => (
-                  <Space direction="horizontal" key={item.name}>
-                    <Upload
-                      customRequest={({ file }) => {
-                        handleUpload(item);
-                        const resumable = resumableRefs.current[item.name];
-                        resumable.addFile(file);
-                      }}
-                      showUploadList={false}
-                      disabled={isUploading}
-                      beforeUpload={async (file) => {
-                        const isBin = file.name
-                          .toLowerCase()
-                          .endsWith(`.${EXTENSION_BIN}`);
-                        if (!isBin) {
-                          messageApi.error(
-                            `확장자가 ${EXTENSION_BIN} 파일만 업로드 가능합니다`
+                  <Space
+                    direction="vertical"
+                    key={item.name}
+                    style={{ rowGap: 0, width: "100%", minWidth: "250px" }}
+                  >
+                    <div>
+                      <Text
+                        code
+                        style={{
+                          fontSize: 20,
+                          width: "100%",
+                          whiteSpace: "nowrap", // 텍스트 줄바꿈 방지
+                        }}
+                      >
+                        <CodeSandboxOutlined /> {item.name}
+                      </Text>
+                    </div>
+                    <div style={{ display: "flex", alignItems: "center" }}>
+                      <Upload
+                        customRequest={({ file }) => {
+                          handleUpload(item);
+                          const resumable = resumableRefs.current[item.name];
+                          resumable.addFile(file);
+                        }}
+                        showUploadList={false}
+                        disabled={isUploading}
+                        beforeUpload={async (file) => {
+                          const isBin = file.name
+                            .toLowerCase()
+                            .endsWith(`.${EXTENSION_BIN}`);
+                          if (!isBin) {
+                            messageApi.error(
+                              `확장자가 ${EXTENSION_BIN} 파일만 업로드 가능합니다`
+                            );
+                            return false;
+                          }
+                          handleUpload(item);
+                          const fileExists = await checkFileExists(
+                            file.name,
+                            item.path,
+                            item.extension,
+                            item.alias
                           );
-                          return false;
-                        }
-                        handleUpload(item);
-                        const fileExists = await checkFileExists(
-                          file.name,
-                          item.path,
-                          item.extension,
-                          item.alias
-                        );
-                        if (fileExists) {
-                          setPendingFile(file);
-                          setPendingItem(item);
-                          setIsOverwriteModalVisible(true);
-                          return false;
-                        }
-                        return true;
-                      }}
-                    >
-                      <Button
-                        type="primary"
-                        icon={<UploadOutlined />}
-                        size="large"
-                        style={buttonStyle}
+                          if (fileExists) {
+                            setPendingFile(file);
+                            setPendingItem(item);
+                            setIsOverwriteModalVisible(true);
+                            return false;
+                          }
+                          return true;
+                        }}
+                      >
+                        <MButton
+                          color="primary"
+                          variant="text"
+                          onClick={() => {
+                            getFolderFileList(
+                              item.path,
+                              item.extension,
+                              item.alias
+                            );
+                            setFolderInfo({
+                              folderPath: item.path,
+                              extension: item.extension,
+                              title: item.name,
+                            });
+                          }}
+                          disabled={isUploading}
+                        >
+                          업로드
+                        </MButton>
+                      </Upload>
+                      <span style={{ marginRight: "6px" }}>|</span>
+                      <MButton
+                        color="primary"
+                        variant="text"
                         onClick={() => {
                           getFolderFileList(
                             item.path,
@@ -594,28 +648,9 @@ export default function Update() {
                         }}
                         disabled={isUploading}
                       >
-                        {item.name}
-                      </Button>
-                    </Upload>
-                    <Button
-                      type="text"
-                      danger
-                      onClick={() => {
-                        getFolderFileList(
-                          item.path,
-                          item.extension,
-                          item.alias
-                        );
-                        setFolderInfo({
-                          folderPath: item.path,
-                          extension: item.extension,
-                          title: item.name,
-                        });
-                      }}
-                      disabled={isUploading}
-                    >
-                      폴더 보기
-                    </Button>
+                        폴더보기
+                      </MButton>
+                    </div>
                   </Space>
                 ))}
               </Space>
@@ -632,6 +667,8 @@ export default function Update() {
                   justifyContent: "flex-start",
                   overflow: "auto",
                   paddingLeft: "16px",
+                  flexShrink: 0, // 축소 방지
+                  minWidth: "550px", // 최소 너비 유지
                 }}
               >
                 <Space direction="vertical">
@@ -734,9 +771,11 @@ export default function Update() {
                   border: "1px solid #000",
                   borderRadius: "10px",
                   padding: "20px",
-                  width: "600px",
+                  width: "750px",
                   height: "720px",
                   overflow: "auto",
+                  flexShrink: 0, // 축소 방지
+                  minWidth: "750px", // 최소 너비 유지
                 }}
               >
                 <div
