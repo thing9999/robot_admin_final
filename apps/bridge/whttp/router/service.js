@@ -25,7 +25,7 @@ module.exports = () => {
           });
         }
         // pm2 restart all 실행
-        await execPromise("pm2 restart all");
+        // await execPromise("pm2 restart all");
       } else {
         // 그 외 서비스는 도커 컨테이너만 재시작
         const { stdout: dockerOutput } = await execPromise(
