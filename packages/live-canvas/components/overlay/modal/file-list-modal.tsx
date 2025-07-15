@@ -19,9 +19,7 @@ const FileListModal = ({ mode }) => {
   const requestOpenFile = () => {
     const requestFile = async () => {
       console.log(fileMode);
-      // if (!selectedFile) {
-      //   alert("파일을 선택해주세요.");
-      // }
+
       if (mode === "pick") {
         console.log("pick");
         await fetch(

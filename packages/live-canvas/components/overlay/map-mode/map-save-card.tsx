@@ -8,13 +8,15 @@ export const MapSaveCard = () => {
 
   return (
     <Card style={{ flexDirection: "column" }}>
-      <input
-        type="text"
-        onChange={(e) => setMapName(e.target.value)}
-        placeholder="맵 이름 입력"
-        style={{ width: "100%", marginBottom: "10px", padding: "5px" }}
-      />
-      <div style={{ display: "flex", gap: "10px", justifyContent: "center" }}>
+      <h3>Save map</h3>
+      <div style={{ width: "100%", display: "flex" }}>
+        <input
+          type="text"
+          onChange={(e) => setMapName(e.target.value)}
+          placeholder="맵 이름 입력"
+          style={{ width: "100%", marginBottom: "10px", padding: "5px" }}
+        />
+        &nbsp;
         <Button
           onClick={() => {
             fetch(
@@ -25,10 +27,10 @@ export const MapSaveCard = () => {
         >
           Save
         </Button>
+        {"  "} &nbsp;
         <Popconfirm
           placement="top"
           title="새로 만드시겠습니까?"
-          //   description="새로 go?"
           okText="Yes"
           cancelText="No"
           onConfirm={() => {
@@ -38,6 +40,9 @@ export const MapSaveCard = () => {
           <Button style={{ padding: "5px 10px" }}>New</Button>
         </Popconfirm>
       </div>
+      <div
+        style={{ display: "flex", gap: "10px", justifyContent: "center" }}
+      ></div>
       <br />
       <InitPoseCard />
     </Card>

@@ -1,6 +1,18 @@
 import { useRef, useEffect, useState } from "react";
 import * as THREE from "three";
-import { useThree, Vector2, useFrame, Vector3 } from "@react-three/fiber";
+import {
+  useThree,
+  Vector2,
+  useFrame,
+  Vector3,
+  extend,
+} from "@react-three/fiber";
+import { atom, useAtom } from "jotai";
+import { v4 } from "uuid";
+import { ccc } from "../state/color-config";
+import { Line2 } from "three/addons/lines/Line2.js";
+import { LineMaterial } from "three/addons/lines/LineMaterial.js";
+import { LineGeometry } from "three/addons/lines/LineGeometry.js";
 import {
   PathListAtom,
   SelectedPath,
@@ -9,17 +21,20 @@ import {
   DeletePointAtom,
   MousePositionAtom,
 } from "../state/path-persist";
-import { useAtom } from "jotai";
-import { v4 } from "uuid";
-import { ccc } from "../state/color-config";
+
+// Line2 관련 모듈 확장 (JSX 대비)
+extend({ Line2, LineMaterial, LineGeometry });
+
+// 선택된 선을 위한 Jotai atom
+export const SelectedLineAtom = atom<THREE.Line2 | null>(null);
 
 const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
-  const { scene, camera, gl } = useThree();
+  const { scene, camera, gl, viewport } = useThree();
   const pathPointsRef = useRef<THREE.Mesh[]>([]);
-  const linesRef = useRef<THREE.Mesh[]>([]);
+  const linesRef = useRef<THREE.Line2[]>([]);
   const arrowsRef = useRef<THREE.ArrowHelper[]>([]);
   const selectionRef = useRef<{
-    ring: THREE.Line | null; // Line으로 변경
+    ring: THREE.Line2 | null;
     border: THREE.Mesh | null;
   }>({
     ring: null,
@@ -27,61 +42,111 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
   });
 
   const [points, setPoints] = useAtom(PathListAtom);
-  const isDragging = useRef(false);
-  const selectedPointRef = useRef<Ipp | null>(null);
   const [selectedPoint, setSelectedPoint] = useAtom<Ipp | null>(SelectedPath);
+  const [selectedLine, setSelectedLine] = useAtom(SelectedLineAtom);
   const [currentAngle, setCurrentAngle] = useAtom(CurrentAngleAtom);
   const [cc] = useAtom(ccc);
   const [deletePoint] = useAtom(DeletePointAtom);
   const [mousePosition, setMousePosition] = useAtom(MousePositionAtom);
 
+  const isDragging = useRef(false);
+  const selectedPointRef = useRef<Ipp | null>(null);
   const lineModeRef = useRef(false);
-  const currentLineRef = useRef<THREE.TubeGeometry | null>(null);
-  const lineMeshRef = useRef<THREE.Mesh | null>(null);
+  const currentLineRef = useRef<LineGeometry | null>(null);
+  const lineMeshRef = useRef<THREE.Line2 | null>(null);
 
-  // 카메라 설정
+  // // 카메라 설정
   // useEffect(() => {
   //   camera.near = 0.1;
   //   camera.far = 1000;
+  //   camera.position.set(0, 0, 10);
+  //   camera.layers.enableAll();
   //   camera.updateProjectionMatrix();
-  //   console.log("Camera initialized:", { near: camera.near, far: camera.far });
-  // }, [camera]);
+  //   console.log("Camera initialized:", {
+  //     near: camera.near,
+  //     far: camera.far,
+  //     position: camera.position,
+  //   });
+  //   console.log(
+  //     "WebGL version:",
+  //     gl.getContext().getParameter(gl.getContext().VERSION)
+  //   );
+  // }, [camera, gl]);
 
+  // 점 선택 함수
+  const selectPoint = (mouse: THREE.Vector2) => {
+    const raycaster = new THREE.Raycaster();
+    raycaster.setFromCamera(mouse, camera);
+    raycaster.layers.enableAll();
+    raycaster.params.Mesh.threshold = 0.5;
+    const intersects = raycaster.intersectObjects(pathPointsRef.current);
+    if (intersects.length > 0) {
+      const mesh = intersects[0].object as THREE.Mesh;
+      const idx = mesh.uuid as string;
+      console.log("Point intersected:", idx);
+      return { idx, mesh };
+    }
+    return null;
+  };
+
+  // 선 선택 함수
+  const selectLine = (mouse: THREE.Vector2) => {
+    const raycaster = new THREE.Raycaster();
+    raycaster.setFromCamera(mouse, camera);
+    raycaster.layers.enableAll();
+    raycaster.params.Line2 = { threshold: 0.1 };
+    const intersects = raycaster.intersectObjects(linesRef.current);
+    if (intersects.length > 0) {
+      const line = intersects[0].object as THREE.Line2;
+      console.log("Line intersected:", line.userData.uuid);
+      return line;
+    }
+    return null;
+  };
+
+  // 마우스 위치 계산
+  const getMousePosition = (event: MouseEvent) => {
+    const canvas = gl.domElement;
+    const rect = canvas.getBoundingClientRect();
+    const mouse = new THREE.Vector2();
+    mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+    mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+    const raycaster = new THREE.Raycaster();
+    raycaster.setFromCamera(mouse, camera);
+    const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+    const intersect = new THREE.Vector3();
+    if (raycaster.ray.intersectPlane(plane, intersect)) {
+      return new THREE.Vector2(intersect.x, intersect.y);
+    }
+    return new THREE.Vector2(0, 0);
+  };
+
+  // 동적 선 그리기 (Line2 사용)
   const drawLineBetweenPointsDynamic = (
     startPoint: THREE.Vector2,
-    onComplete: (line: THREE.Mesh) => void
+    onComplete: (line: THREE.Line2) => void
   ) => {
-    const getMousePosition = (event: MouseEvent) => {
-      const canvas = gl.domElement;
-      const rect = canvas.getBoundingClientRect();
-      const mouse = new THREE.Vector2();
-      mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-      mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
-
-      const raycaster = new THREE.Raycaster();
-      raycaster.setFromCamera(mouse, camera);
-      const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0.01);
-      const intersect = new THREE.Vector3();
-      if (raycaster.ray.intersectPlane(plane, intersect)) {
-        return new THREE.Vector2(intersect.x, intersect.y);
-      }
-      return new THREE.Vector2(startPoint.x, startPoint.y);
+    const createLineGeometry = (start: THREE.Vector2, end: THREE.Vector2) => {
+      const geometry = new LineGeometry();
+      geometry.setPositions([start.x, start.y, 0, end.x, end.y, 0]); // z를 0으로 설정
+      return geometry;
     };
 
-    const createTubeGeometry = (start: THREE.Vector2, end: THREE.Vector2) => {
-      const curve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(start.x, start.y, 0.02),
-        new THREE.Vector3(end.x, end.y, 0.02),
-      ]);
-      return new THREE.TubeGeometry(curve, 20, 0.05, 8, false);
-    };
+    const size = gl.getSize(new THREE.Vector2());
+    const material = new LineMaterial({
+      color: 0xff0000, // 빨간색
+      linewidth: 5, // 더 두꺼운 선으로 테스트 (단위: 픽셀)
+      resolution: new THREE.Vector2(size.x, size.y), // 정확한 해상도
+      transparent: false,
+      depthTest: true, // 기본적으로 depthTest 활성화
+      depthWrite: true,
+    });
 
-    let geometry = createTubeGeometry(startPoint, startPoint);
-    const material = new THREE.MeshBasicMaterial({ color: 0xff0000 });
-    lineMeshRef.current = new THREE.Mesh(geometry, material);
-    currentLineRef.current = geometry;
+    let geometry = createLineGeometry(startPoint, startPoint);
+    lineMeshRef.current = new Line2(geometry, material);
+    lineMeshRef.current.layers.set(0); // 기본 레이어로 설정
     scene.add(lineMeshRef.current);
-    console.log("Dynamic line mesh added:", lineMeshRef.current);
+    currentLineRef.current = geometry;
 
     const handleMouseMove = (event: MouseEvent) => {
       if (
@@ -90,17 +155,12 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
         currentLineRef.current
       ) {
         const endPoint = getMousePosition(event);
-        if (isNaN(endPoint.x) || isNaN(endPoint.y)) {
-          console.warn("Invalid endpoint:", { ...endPoint });
-          return;
-        }
-        currentLineRef.current.dispose();
-        const newGeometry = createTubeGeometry(startPoint, {
-          ...endPoint,
-          z: 0.02,
-        });
-        lineMeshRef.current.geometry = newGeometry;
-        currentLineRef.current = newGeometry;
+        if (isNaN(endPoint.x) || isNaN(endPoint.y)) return;
+
+        geometry = createLineGeometry(startPoint, endPoint);
+        lineMeshRef.current.geometry = geometry;
+        currentLineRef.current = geometry;
+        geometry.attributes.position.needsUpdate = true;
       }
     };
 
@@ -128,34 +188,35 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
       );
 
       const selectedPointInfo = selectPoint(mouse);
-
       if (selectedPointInfo && selectedPointRef.current) {
         if (selectedPointRef.current.idx !== selectedPointInfo.mesh.uuid) {
-          console.log("Dropped on point:", selectedPointInfo.mesh);
-          console.log(selectedPointRef.current);
-
-          const geometry = createTubeGeometry(
-            new THREE.Vector3(
+          const geometry = createLineGeometry(
+            new THREE.Vector2(
               selectedPointRef.current.mesh.position.x,
-              selectedPointRef.current.mesh.position.y,
-              0.02
+              selectedPointRef.current.mesh.position.y
             ),
-            new THREE.Vector3(
+            new THREE.Vector2(
               selectedPointInfo.mesh.position.x,
-              selectedPointInfo.mesh.position.y,
-              0.02
+              selectedPointInfo.mesh.position.y
             )
           );
-          const material = new THREE.MeshBasicMaterial({ color: 0xff0000 });
-          const reallineMesh = new THREE.Mesh(geometry, material);
-          reallineMesh.userData = {
+          const material = new LineMaterial({
+            color: 0xff0000,
+            linewidth: 5, // 두꺼운 선
+            resolution: new THREE.Vector2(size.x, size.y),
+            transparent: false,
+            depthTest: true,
+          });
+          const realLineMesh = new Line2(geometry, material);
+          realLineMesh.userData = {
             startPointId: selectedPointRef.current.idx,
             endPointId: selectedPointInfo.mesh.uuid,
+            uuid: v4(),
           };
-          scene.add(reallineMesh);
-          linesRef.current.push(reallineMesh);
-
-          onComplete(reallineMesh);
+          realLineMesh.layers.set(0);
+          scene.add(realLineMesh);
+          linesRef.current.push(realLineMesh);
+          onComplete(realLineMesh);
         }
       }
 
@@ -171,7 +232,6 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
       gl.domElement.removeEventListener("mouseup", handleMouseUp);
     };
   };
-
   // 점 이동 시 선 업데이트
   useEffect(() => {
     let rafId: number | null = null;
@@ -186,7 +246,7 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
             point.idx === selectedPointRef.current.idx
               ? {
                   ...point,
-                  position: { x: position.x, y: position.y, z: 0.01 },
+                  position: { x: position.x, y: position.y, z: 1 },
                 }
               : point
           )
@@ -200,15 +260,15 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
         );
 
         if (selectedMesh) {
-          selectedMesh.position.set(position.x, position.y, 0.02);
+          selectedMesh.position.set(position.x, position.y, 1);
           if (selectedArrow) {
-            selectedArrow.position.set(position.x, position.y, 0.02);
+            selectedArrow.position.set(position.x, position.y, 1.1);
           }
           if (selectionRef.current.ring) {
             selectionRef.current.ring.position.set(
               position.x,
               position.y,
-              0.02
+              1.02
             );
           }
 
@@ -223,15 +283,13 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
             );
             if (!startMesh || !endMesh) return;
 
-            const startPos = new THREE.Vector3(
+            const startPos = new THREE.Vector2(
               startMesh.position.x,
-              startMesh.position.y,
-              -0.02
+              startMesh.position.y
             );
-            const endPos = new THREE.Vector3(
+            const endPos = new THREE.Vector2(
               endMesh.position.x,
-              endMesh.position.y,
-              -0.02
+              endMesh.position.y
             );
             if (isNaN(startPos.x) || isNaN(endPos.x)) {
               console.warn("Invalid positions:", { startPos, endPos });
@@ -239,17 +297,18 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
             }
 
             line.geometry.dispose();
-            const newGeometry = new THREE.TubeGeometry(
-              new THREE.CatmullRomCurve3([
-                new THREE.Vector3(startPos.x, startPos.y, -0.02),
-                new THREE.Vector3(endPos.x, endPos.y, -0.02),
-              ]),
-              20,
-              0.05,
-              8,
-              false
-            );
+            const newGeometry = new LineGeometry();
+            newGeometry.setPositions([
+              startPos.x,
+              startPos.y,
+              1.01,
+              endPos.x,
+              endPos.y,
+              1.01,
+            ]);
             line.geometry = newGeometry;
+            line.geometry.attributes.position.needsUpdate = true;
+            line.material.needsUpdate = true;
           });
         }
       });
@@ -260,9 +319,9 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
       document.removeEventListener("mousemove", handleMouseMove);
       if (rafId) cancelAnimationFrame(rafId);
     };
-  }, [points, setPoints]);
+  }, [points, setPoints, scene, camera, gl]);
 
-  // 점 삭제 시 연결된 선 제거
+  // 점/선 삭제
   useEffect(() => {
     if (deletePoint) {
       const deleteScene = scene.children.find(
@@ -297,8 +356,9 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
         });
       }
     }
-  }, [deletePoint]);
+  }, [deletePoint, scene]);
 
+  // 선 생성 (Line2 사용)
   const drawLineFromPoint = (
     startPoint: THREE.Vector2,
     scene: THREE.Scene,
@@ -310,10 +370,20 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
       angleRad: number;
     }) => void
   ) => {
-    const lineGeometry = new THREE.BufferGeometry();
-    const lineMaterial = new THREE.LineBasicMaterial({ color: 0xff0000 });
-    const line = new THREE.Line(lineGeometry, lineMaterial);
-    line.userData = { isLine: true };
+    const size = gl.getSize(new THREE.Vector2());
+    const lineGeometry = new LineGeometry();
+    const lineMaterial = new LineMaterial({
+      color: 0xff0000,
+      linewidth: 0.01,
+      resolution: size,
+      visible: true,
+      transparent: false,
+      alphaToCoverage: true,
+      depthTest: false,
+    });
+    const line = new Line2(lineGeometry, lineMaterial);
+    line.userData = { isLine: true, uuid: v4() };
+    line.layers.enableAll();
     scene.add(line);
 
     const circleGeometry = new THREE.CircleGeometry(0.5, 32);
@@ -340,10 +410,8 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
       1,
     ]);
 
-    lineGeometry.setAttribute(
-      "position",
-      new THREE.BufferAttribute(positions, 3)
-    );
+    lineGeometry.setPositions(positions);
+    lineGeometry.attributes.position.needsUpdate = true;
 
     const getMousePosition = (event: MouseEvent) => {
       const canvas = gl.domElement;
@@ -354,7 +422,7 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
 
       const raycaster = new THREE.Raycaster();
       raycaster.setFromCamera(mouse, camera);
-      const plane = new THREE.Plane(new THREE.Vector3(0, 0, 2), 0.01);
+      const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
       const intersect = new THREE.Vector3();
       if (raycaster.ray.intersectPlane(plane, intersect)) {
         return new THREE.Vector2(intersect.x, intersect.y);
@@ -380,11 +448,14 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
         endPoint.y,
         1,
       ]);
-      lineGeometry.setAttribute(
-        "position",
-        new THREE.BufferAttribute(newPositions, 3)
-      );
+      lineGeometry.setPositions(newPositions);
       lineGeometry.attributes.position.needsUpdate = true;
+      lineMaterial.needsUpdate = true;
+      console.log("Preview line updated:", line, {
+        color: lineMaterial.color.getHex(),
+        linewidth: lineMaterial.linewidth,
+        visible: lineMaterial.visible,
+      });
     };
 
     const handleMouseUp = () => {
@@ -404,29 +475,16 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
       scene.remove(circle);
       scene.remove(line);
       lineGeometry.dispose();
+      lineMaterial.dispose();
       circleGeometry.dispose();
+      console.log("Preview line removed");
     };
 
     gl.domElement.addEventListener("mousemove", handleMouseMove);
     gl.domElement.addEventListener("mouseup", handleMouseUp);
   };
 
-  const getMousePosition = (event: MouseEvent) => {
-    const canvas = gl.domElement;
-    const rect = canvas.getBoundingClientRect();
-    const mouse = new THREE.Vector2();
-    mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-    mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
-    const raycaster = new THREE.Raycaster();
-    raycaster.setFromCamera(mouse, camera);
-    const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0.01);
-    const intersect = new THREE.Vector3();
-    if (raycaster.ray.intersectPlane(plane, intersect)) {
-      return new THREE.Vector2(intersect.x, intersect.y);
-    }
-    return new THREE.Vector2(0, 0);
-  };
-
+  // 마우스 이벤트 (점/선 선택)
   useEffect(() => {
     gl.domElement.tabIndex = 0;
     gl.domElement.style.cursor = "default";
@@ -447,24 +505,39 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
           2 +
           1
       );
-      const selectedPointInfo = selectPoint(mouse);
-
-      console.log("MouseDown:", { position, selectedPointInfo });
 
       if (event.button === 2) {
-        console.log(selectedPointInfo);
+        const selectedLine = selectLine(mouse);
+        if (selectedLine) {
+          setSelectedLine(selectedLine);
+          setSelectedPoint(null);
+          const positions = selectedLine.geometry.attributes.position.array;
+          const midPoint = new THREE.Vector3(
+            (positions[0] + positions[3]) / 2,
+            (positions[1] + positions[4]) / 2,
+            1.02
+          );
+          selectedDrawRing(midPoint);
+          console.log("Line selected:", selectedLine.userData.uuid);
+          return;
+        }
+
+        const selectedPointInfo = selectPoint(mouse);
         if (selectedPointInfo) {
           selectedDrawRing(selectedPointInfo.mesh.position);
           setSelectedPoint({
             ...points.find((point) => point.idx === selectedPointInfo.idx),
-          });
+          } as Ipp);
+          setSelectedLine(null);
           setMousePosition({
             x: event.clientX,
             y: event.clientY,
             idx: selectedPointInfo.idx,
           });
+          console.log("Point selected:", selectedPointInfo.idx);
         } else {
           setSelectedPoint(null);
+          setSelectedLine(null);
           if (selectionRef.current.ring) {
             scene.remove(selectionRef.current.ring);
             selectionRef.current.ring.geometry.dispose();
@@ -476,10 +549,13 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
       }
 
       if (event.button === 0) {
+        const selectedPointInfo = selectPoint(mouse);
         if (selectedPointInfo) {
           isDragging.current = true;
           gl.domElement.style.cursor = "grabbing";
           console.log("Dragging started for point:", selectedPointInfo.idx);
+          selectedPointRef.current =
+            points.find((point) => point.idx === selectedPointInfo.idx) || null;
         } else {
           console.log("Drawing new point at:", position);
           drawLineFromPoint(position, scene, gl, camera, (result) => {
@@ -521,49 +597,68 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Delete" && selectedPoint?.idx) {
-        setPoints((prev) =>
-          prev.filter((point) => point.idx !== selectedPoint.idx)
-        );
-        const mesh = pathPointsRef.current.find(
-          (m) => m.userData.idx === selectedPoint.idx
-        );
-        if (mesh) {
-          scene.remove(mesh);
-          mesh.geometry.dispose();
-          mesh.material.dispose();
-          pathPointsRef.current = pathPointsRef.current.filter(
-            (m) => m.userData.idx !== selectedPoint.idx
+      if (event.key === "Delete") {
+        if (selectedLine) {
+          scene.remove(selectedLine);
+          linesRef.current = linesRef.current.filter(
+            (line) => line.userData.uuid !== selectedLine.userData.uuid
           );
-        }
-        const arrow = arrowsRef.current.find(
-          (a) => a.userData.pointIdx === selectedPoint.idx
-        );
-        if (arrow) {
-          scene.remove(arrow);
-          arrow.geometry?.dispose();
-          arrow.material?.dispose();
-          arrowsRef.current = arrowsRef.current.filter((a) => a !== arrow);
-        }
-        if (selectionRef.current.ring) {
-          scene.remove(selectionRef.current.ring);
-          selectionRef.current.ring.geometry.dispose();
-          selectionRef.current.ring.material.dispose();
-          selectionRef.current.ring = null;
+          setSelectedLine(null);
+          if (selectionRef.current.ring) {
+            scene.remove(selectionRef.current.ring);
+            selectionRef.current.ring.geometry.dispose();
+            selectionRef.current.ring.material.dispose();
+            selectionRef.current.ring = null;
+          }
+          console.log("Line deleted:", selectedLine.userData.uuid);
+          return;
         }
 
-        linesRef.current = linesRef.current.filter((line) => {
-          if (
-            line.userData.startPointId === deletePoint.idx ||
-            line.userData.endPointId === deletePoint.idx
-          ) {
-            scene.remove(line);
-            line.geometry.dispose();
-            line.material.dispose();
-            return false;
+        if (selectedPoint?.idx) {
+          setPoints((prev) =>
+            prev.filter((point) => point.idx !== selectedPoint.idx)
+          );
+          const mesh = pathPointsRef.current.find(
+            (m) => m.userData.idx === selectedPoint.idx
+          );
+          if (mesh) {
+            scene.remove(mesh);
+            mesh.geometry.dispose();
+            mesh.material.dispose();
+            pathPointsRef.current = pathPointsRef.current.filter(
+              (m) => m.userData.idx !== selectedPoint.idx
+            );
           }
-          return true;
-        });
+          const arrow = arrowsRef.current.find(
+            (a) => a.userData.pointIdx === selectedPoint.idx
+          );
+          if (arrow) {
+            scene.remove(arrow);
+            arrow.geometry?.dispose();
+            arrow.material?.dispose();
+            arrowsRef.current = arrowsRef.current.filter((a) => a !== arrow);
+          }
+          if (selectionRef.current.ring) {
+            scene.remove(selectionRef.current.ring);
+            selectionRef.current.ring.geometry.dispose();
+            selectionRef.current.ring.material.dispose();
+            selectionRef.current.ring = null;
+          }
+
+          linesRef.current = linesRef.current.filter((line) => {
+            if (
+              line.userData.startPointId === selectedPoint.idx ||
+              line.userData.endPointId === selectedPoint.idx
+            ) {
+              scene.remove(line);
+              line.geometry.dispose();
+              line.material.dispose();
+              return false;
+            }
+            return true;
+          });
+          setSelectedPoint(null);
+        }
       }
     };
 
@@ -574,23 +669,48 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
     return () => {
       gl.domElement.removeEventListener("mousedown", handleMouseDown);
       document.removeEventListener("mouseup", handleMouseUp);
-      document.removeEventListener("keydown", handleKeyDown);
+      document.addEventListener("keydown", handleKeyDown);
     };
-  }, [points]);
+  }, [
+    points,
+    setPoints,
+    setSelectedPoint,
+    setSelectedLine,
+    setMousePosition,
+    scene,
+    camera,
+    gl,
+    cc,
+  ]);
+
+  useEffect(() => {
+    console.log(
+      "WebGL version:",
+      gl.getContext().getParameter(gl.getContext().VERSION)
+    );
+    console.log(
+      "WebGL renderer:",
+      gl.getContext().getParameter(gl.getContext().RENDERER)
+    );
+    console.log("WebGL extensions:", gl.getContext().getSupportedExtensions());
+  }, [gl]);
 
   useEffect(() => {
     selectedPointRef.current = selectedPoint;
   }, [selectedPoint]);
 
   useEffect(() => {
-    const handleDown = (event) => {
-      if (event.target.id === "_i" || event.target.id === "_ii") {
+    const handleDown = (event: MouseEvent) => {
+      if (
+        event.target instanceof HTMLElement &&
+        (event.target.id === "_i" || event.target.id === "_ii")
+      ) {
         lineModeRef.current = true;
-        console.log("spi");
+        console.log("Starting line mode");
         drawLineBetweenPointsDynamic(
           selectedPointRef.current?.position,
           (line) => {
-            console.log(line);
+            console.log("Line completed:", line.userData.uuid);
           }
         );
       }
@@ -617,18 +737,21 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
         cag.rotation.z = (((currentAngle.angle - 90) % 360) * Math.PI) / 180;
       }
     }
-  }, [currentAngle]);
+  }, [currentAngle, scene]);
 
   const createPointMesh = (position: THREE.Vector2) => {
     const geometry = new THREE.CircleGeometry(0.5, 32);
     const material = new THREE.MeshBasicMaterial({
-      color: cc.dot,
+      color: cc.dot || 0x0000ff, // 기본값으로 파란색
       side: THREE.DoubleSide,
+      transparent: false, // 투명 비활성화
+      depthTest: true,
     });
     const mesh = new THREE.Mesh(geometry, material);
-    mesh.position.set(position.x, position.y, 1);
+    mesh.position.set(position.x, position.y, 0); // z=0
     mesh.userData = { position, idx: v4() };
-    mesh.layers.set(4);
+    mesh.layers.set(0); // 기본 레이어
+    console.log("Point mesh created:", mesh);
     return mesh;
   };
 
@@ -649,82 +772,102 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
       0.1
     );
     arrow.userData = { pointIdx: position.idx };
+    arrow.layers.enableAll();
     return arrow;
   };
-
-  useFrame((state, delta) => {
-    if (selectionRef.current.ring) {
-      // 회전 애니메이션
-      selectionRef.current.ring.rotation.z += delta * 2; // 속도 조절
-      // 점선 이동 애니메이션
-      const material = selectionRef.current.ring
-        .material as THREE.LineDashedMaterial;
-      material.dashOffset -= delta * 0.5; // 점선 이동 속도
-      // 깜빡임 효과
-      material.opacity = 0.6 + Math.sin(state.clock.elapsedTime * 4) * 0.2; // 0.4 ~ 0.8
-      // console.log("Selection ring animated:", material.dashOffset);
-    }
-  });
-
   const createSelectionRing = (position: THREE.Vector2) => {
     const radius = 0.8;
-    const segments = 32;
-    const points: THREE.Vector3[] = [];
-    for (let i = 0; i <= segments; i++) {
-      const theta = (i / segments) * Math.PI * 2;
-      points.push(
-        new THREE.Vector3(
-          Math.cos(theta) * radius,
-          Math.sin(theta) * radius,
-          -0.01
-        )
-      );
-    }
+    const thickness = 0.1; // 굵기 조절 (0.05~0.2)
+    const segments = 128; // 부드러운 원
+    const geometry = new THREE.RingGeometry(
+      radius - thickness / 2,
+      radius + thickness / 2,
+      segments
+    );
 
-    const geometry = new THREE.BufferGeometry().setFromPoints(points);
-    const material = new THREE.LineDashedMaterial({
-      color: cc.dot,
-      linewidth: 13,
-      scale: 2,
-      dashSize: 0.1,
-      gapSize: 0.1,
+    // UV 좌표 조정: 원주 방향(각도)을 따라 점선 매핑
+    const uvAttribute = geometry.attributes.uv;
+    const uvArray = uvAttribute.array;
+    for (let i = 0; i < uvArray.length; i += 2) {
+      const vertexIndex = Math.floor(i / 2);
+      const theta = ((vertexIndex % segments) / segments) * Math.PI * 2;
+      uvArray[i] = theta / (Math.PI * 2); // 원주 방향 (0~1)
+      uvArray[i + 1] = vertexIndex < segments ? 0 : 1; // 내/외곽 반지름
+    }
+    uvAttribute.needsUpdate = true;
+
+    const material = new THREE.MeshBasicMaterial({
+      color: 0xffff00,
+      side: THREE.DoubleSide,
       transparent: true,
-      opacity: 0.6,
+      map: createDashedTexture(),
+      alphaTest: 0.5, // 투명 부분 제거
     });
-    const mesh = new THREE.Line(geometry, material);
-    mesh.computeLineDistances(); // 점선 계산
-    mesh.position.set(position.x, position.y, -0.01);
-    console.log("Selection ring created:", mesh);
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.position.set(position.x, position.y, 1.0);
+    mesh.layers.set(0);
+    mesh.visible = true;
+    scene.add(mesh);
+    console.log("Mesh dashed ring created:", {
+      uuid: mesh.uuid,
+      visible: mesh.visible,
+      inScene: scene.children.includes(mesh),
+      thickness: thickness,
+    });
     return mesh;
   };
 
-  const selectedDrawRing = (position: Vector3) => {
+  const createDashedTexture = () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 256; // 고해상도
+    canvas.height = 16;
+    const ctx = canvas.getContext("2d")!;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "white";
+
+    const segments = 32; // 점선 개수
+    const dashFraction = 0.5; // 점선 비율
+    for (let i = 0; i < segments; i += 2) {
+      const startX = (i / segments) * canvas.width;
+      const endX = ((i + dashFraction) / segments) * canvas.width;
+      ctx.fillRect(startX, 0, endX - startX, canvas.height);
+    }
+
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.wrapS = THREE.RepeatWrapping; // 원주 방향 반복
+    texture.wrapT = THREE.ClampToEdgeWrapping;
+    texture.repeat.set(1, 1); // 단일 반복
+    texture.needsUpdate = true;
+    return texture;
+  };
+  const selectedDrawRing = (position: THREE.Vector3) => {
     if (selectionRef.current.ring) {
       scene.remove(selectionRef.current.ring);
       selectionRef.current.ring.geometry.dispose();
       selectionRef.current.ring.material.dispose();
     }
 
-    const ring = createSelectionRing(position);
+    const ring = createSelectionRing(new THREE.Vector2(position.x, position.y));
     scene.add(ring);
     selectionRef.current.ring = ring;
   };
 
-  const selectPoint = (mouse: THREE.Vector2) => {
-    const raycaster = new THREE.Raycaster();
-    raycaster.setFromCamera(mouse, camera);
-    raycaster.layers.set(4);
-    raycaster.params.Mesh.threshold = 0.5;
-    const intersects = raycaster.intersectObjects(pathPointsRef.current);
-    if (intersects.length > 0) {
-      const mesh = intersects[0].object as THREE.Mesh;
-      const idx = mesh.uuid as string;
-      if (idx) {
-        return { idx, mesh };
-      }
+  useFrame((state, delta) => {
+    if (selectionRef.current.ring) {
+      selectionRef.current.ring.rotation.z += delta * 2;
+      const material = selectionRef.current.ring.material as LineMaterial;
+      material.dashOffset -= delta * 0.5;
+      // material.opacity = 1.0;
+      material.needsUpdate = true;
+      selectionRef.current.ring.geometry.attributes.position.needsUpdate = true;
     }
-    return null;
-  };
+    console.log(
+      "Scene lines:",
+      linesRef.current.length,
+      "Scene objects:",
+      scene.children.length
+    );
+  });
 
   return null;
 };
