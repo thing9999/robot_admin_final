@@ -8,13 +8,13 @@ import { Particles } from "./components/particles";
 import { CanvasBase } from "./components/canvas-base";
 import { usePictureInPicture } from "./hooks/use-pip-mode";
 import { useAtom } from "jotai";
-import { Ipp, MousePositionAtom, SelectedPath } from "./state/path-persist";
+
 import { DbMode } from "./components/overlay/db-mode";
 import { MapMode } from "./components/overlay/map-mode";
 import { RouteMode } from "./components/overlay/route-mode";
 import { CameraPoseAtom, TrackingModeAtom } from "./state/camera-action";
 import InitPose from "./components/init-pose";
-import { scanDataSWAtom } from "./state/display";
+import { MouseCoordAtom, MousePosAtom, scanDataSWAtom } from "./state/display";
 
 function Main({ mode }: any) {
   // const [pointVisible, setPointVisible] = useState({
@@ -27,7 +27,6 @@ function Main({ mode }: any) {
 
   const [cameraPosition] = useState<[number, number, number]>([0, 0, 200]);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [mousePosition, setMousePosition] = useAtom(MousePositionAtom);
 
   const {
     submapPoints,
@@ -84,12 +83,29 @@ function Main({ mode }: any) {
     }
   }, [robotPosition, trackingMode]);
 
-  useEffect(() => {
-    console.log(mode);
-  }, [mode]);
+  const [mousePosition, setMousePosition] = useAtom(MousePosAtom);
+  const [mouseCoords, setMaCo] = useAtom(MouseCoordAtom);
 
   return (
     <div style={{ width: "100%", height: "100vh", position: "relative" }}>
+      <div
+        style={{
+          display: pointVisible.mousePosition ? "block" : "none",
+          position: "absolute",
+          top: mousePosition ? mousePosition.y + 10 : 0,
+          left: mousePosition ? mousePosition.x + 10 : 0,
+          color: "white",
+          background: "rgba(0, 0, 0, 0.7)",
+          padding: "5px",
+          borderRadius: "3px",
+          pointerEvents: "none",
+          fontSize: "12px",
+          zIndex: 1000,
+        }}
+      >
+        x: {mouseCoords.x ? mouseCoords.x : 0} , y:
+        {mouseCoords.y ? mouseCoords.y : 0}
+      </div>
       <div style={{ position: "absolute", width: "100%", height: "100vh" }}>
         {mode === "db" && (
           <DbMode
@@ -194,7 +210,7 @@ function Main({ mode }: any) {
         />
       </Canvas>
 
-      {mousePosition !== null && (
+      {/* {mousePosition !== null && (
         <div
           style={{
             border: "3px solid #fffff",
@@ -211,7 +227,7 @@ function Main({ mode }: any) {
             II
           </button>
         </div>
-      )}
+      )} */}
     </div>
   );
 }

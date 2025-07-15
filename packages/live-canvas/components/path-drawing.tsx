@@ -232,6 +232,7 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
       gl.domElement.removeEventListener("mouseup", handleMouseUp);
     };
   };
+
   // 점 이동 시 선 업데이트
   useEffect(() => {
     let rafId: number | null = null;

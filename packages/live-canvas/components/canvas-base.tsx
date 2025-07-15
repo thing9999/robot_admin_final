@@ -8,6 +8,7 @@ import {
   ZoomLevelAtom,
 } from "../state/camera-action";
 import { useAtom } from "jotai";
+import { MouseCoordAtom, MousePosAtom } from "../state/display";
 
 const basePositionZ = 200;
 
@@ -32,6 +33,43 @@ export function CanvasBase({
 
   const [zoomLevel, setZoomLevel] = useAtom(ZoomLevelAtom);
   const [trackingMode, setTrackingMode] = useAtom(TrackingModeAtom);
+  const [mousePosition, setMousePosition] = useAtom(MousePosAtom);
+  const [mosueCoord, setMouseCoord] = useAtom(MouseCoordAtom);
+  useEffect(() => {
+    const getMousePosition = (event: MouseEvent) => {
+      const canvas = gl.domElement;
+      const rect = canvas.getBoundingClientRect();
+      const mouse = new THREE.Vector2();
+      mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+      const raycaster = new THREE.Raycaster();
+      raycaster.setFromCamera(mouse, camera);
+      const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+      const intersect = new THREE.Vector3();
+      if (raycaster.ray.intersectPlane(plane, intersect)) {
+        return new THREE.Vector2(intersect.x, intersect.y);
+      }
+      return new THREE.Vector2(0, 0);
+    };
+
+    const handleMouseMove = (event: MouseEvent) => {
+      const worldPos = getMousePosition(event);
+      console.log(worldPos);
+      setMouseCoord({
+        x: worldPos.x.toFixed(2),
+        y: worldPos.y.toFixed(2),
+      });
+      setMousePosition({
+        x: event.clientX,
+        y: event.clientY,
+      });
+    };
+
+    gl.domElement.addEventListener("mousemove", handleMouseMove);
+    return () => {
+      gl.domElement.removeEventListener("mousemove", handleMouseMove);
+    };
+  }, []);
 
   // 초기 카메라 설정
   useEffect(() => {

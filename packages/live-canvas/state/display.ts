@@ -10,3 +10,5 @@ export const scanDataSWAtom = atom({
 });
 
 export const FileModeAtom = atom("mapping");
+export const MousePosAtom = atom({ x: 0, y: 0 });
+export const MouseCoordAtom = atom({ x: 0, y: 0 });
