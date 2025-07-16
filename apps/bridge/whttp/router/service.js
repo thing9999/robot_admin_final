@@ -30,6 +30,12 @@ module.exports = () => {
             success: false,
             message: "해당 서비스에 문제가 발생하였습니다.",
           });
+        } else {
+          // 성공 응답
+          res.json({
+            success: true,
+            message: "정상적으로 실행되었습니다",
+          });
         }
 
         // 5초 대기 후 pm2 restart all 실행
