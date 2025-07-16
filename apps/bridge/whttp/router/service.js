@@ -7,11 +7,14 @@ module.exports = () => {
   // exec를 Promise로 래핑
   const execPromise = util.promisify(exec);
 
+  // setTimeout을 Promise로 래핑하여 async/await 사용 가능하게 만듦
+  const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
   router.get("/", async (req, res) => {
     const { serviceName } = req.query;
 
     try {
-      // valkey일 경우
+      // valkey일 경우 (Webapp 재시작)
       if (serviceName === "valkey") {
         // 먼저 valkey 컨테이너 재시작
         const { stdout: dockerOutput } = await execPromise(
@@ -24,8 +27,11 @@ module.exports = () => {
             message: "해당 서비스에 문제가 발생하였습니다.",
           });
         }
+
+        // 5초 대기 후 pm2 restart all 실행
+        await delay(5000); // 5초 지연
         // pm2 restart all 실행
-        // await execPromise("pm2 restart all");
+        await execPromise("pm2 restart all");
       } else {
         // 그 외 서비스는 도커 컨테이너만 재시작
         const { stdout: dockerOutput } = await execPromise(
