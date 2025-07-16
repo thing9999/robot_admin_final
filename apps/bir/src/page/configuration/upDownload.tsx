@@ -63,7 +63,7 @@ export default function UpDownload() {
   const [isRestarting, setIsRestarting] = useState(false);
   const [currentService, setCurrentService] = useState<string | null>(null);
   const [restartStatus, setRestartStatus] = useState<
-    "pending" | "success" | "error" | "timeout"
+    "pending" | "success" | "error" | "timeout" | "success&restart"
   >("pending"); // 재시작 상태에 타임아웃 추가
   const [popconfirmOpen, setPopconfirmOpen] = useState<{
     [key: string]: boolean;
@@ -166,7 +166,11 @@ export default function UpDownload() {
     try {
       const response = await serviceExecute(serviceName);
       if (response.success) {
-        setRestartStatus("success");
+        if (serviceName === "valkey") {
+          setRestartStatus("success&restart");
+        } else {
+          setRestartStatus("success");
+        }
       } else {
         setRestartStatus("error");
       }
@@ -211,16 +215,21 @@ export default function UpDownload() {
 
   // Modal 메시지 결정 함수
   const getModalMessage = () => {
+    console.log("currentSErvice :::: ", currentService);
     if (currentService) {
       // 서비스 재시작 관련 메시지
       if (isRestarting) {
         return `현재 "${serviceLabels[currentService]}" 서비스를 재시작 중입니다`;
       }
+      console.log("restartStatus :::: ", restartStatus);
       if (restartStatus === "success") {
-        return `"${serviceLabels[currentService]}" 서비스가 성공적으로 재시작되었습니다.`;
+        return `"${serviceLabels[currentService]}" 서비스가 성공적으로 재시작 되었습니다.`;
+      }
+      if (restartStatus === "success&restart") {
+        return `"${serviceLabels[currentService]}" 서비스가 5초 후 적용됩니다`;
       }
       if (restartStatus === "timeout") {
-        return `"${serviceLabels[currentService]}" 서비스 재시작 요청이 30초 내에 응답하지 않았습니다.`;
+        return `"${serviceLabels[currentService]}" 서비스 재시작 요청이 100초 내에 응답하지 않았습니다.`;
       }
       return `"${serviceLabels[currentService]}" 서비스 재시작 중 오류가 발생했습니다.`;
     } else {

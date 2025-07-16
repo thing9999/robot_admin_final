@@ -17,15 +17,11 @@ module.exports = () => {
       // valkey일 경우 (Webapp 재시작)
       if (serviceName === "valkey") {
         // 먼저 valkey 컨테이너 재시작
-        // const { stdout: dockerOutput } = await execPromise(
-        //   `docker restart ${serviceName}`
-        // );
         const { stdout: dockerOutput } = await execPromise(
-          `docker restart micom_container`
+          `docker restart ${serviceName}`
         );
         // 셸 출력에 serviceName이 포함되어 있는지 확인
-        if (!dockerOutput.includes("micom_container")) {
-          // if (!dockerOutput.includes(serviceName)) {
+        if (!dockerOutput.includes(serviceName)) {
           return res.status(500).json({
             success: false,
             message: "해당 서비스에 문제가 발생하였습니다.",
