@@ -1,3 +1,4 @@
+// chart.tsx
 import React, { useEffect, useState } from "react";
 import {
   LineChart,
@@ -24,9 +25,10 @@ import {
 interface ChartProps {
   chartData: any;
   selectedLog: any;
+  onSelectSno: (sno: string) => void; // 콜백 함수 추가
 }
 
-const Chart = ({ chartData, selectedLog }: ChartProps) => {
+const Chart = ({ chartData, selectedLog, onSelectSno }: ChartProps) => {
   const [chartDataList, setChartDataList] = useState(chartData);
   const [data, setData] = useState([]);
   const [startIndex, setStartIndex] = useState(0);
@@ -35,7 +37,7 @@ const Chart = ({ chartData, selectedLog }: ChartProps) => {
   }>({});
   const [isDragging, setIsDragging] = useState(false);
   const [dragStartX, setDragStartX] = useState(0);
-  const [lastMoveTime, setLastMoveTime] = useState(0); // 마지막 이동 시간
+  const [lastMoveTime, setLastMoveTime] = useState(0);
 
   const xAxisCount = 50;
   const scrollStep = 25;
@@ -46,15 +48,13 @@ const Chart = ({ chartData, selectedLog }: ChartProps) => {
     interval: 5,
     domain: [0, 3],
   };
-  const moveDelay = 100; // 이동 간 딜레이 (ms)
+  const moveDelay = 100;
 
-  // chartData prop이 변경될 때 chartDataList 갱신
   useEffect(() => {
     setChartDataList(chartData);
     setStartIndex(0);
   }, [chartData]);
 
-  // chartDataList 또는 startIndex 변경 시 데이터 갱신
   useEffect(() => {
     setFilteredData();
   }, [chartDataList, startIndex]);
@@ -90,31 +90,26 @@ const Chart = ({ chartData, selectedLog }: ChartProps) => {
     setData(slicedData);
   };
 
-  // 마우스 드래그 시작
   const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
     if (e.button === 0) {
-      // 왼쪽 버튼 클릭만 허용
       setIsDragging(true);
       setDragStartX(e.clientX);
       setLastMoveTime(0);
     }
   };
 
-  // 마우스 드래그 이동
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!isDragging || e.buttons !== 1) return; // 왼쪽 버튼이 눌린 상태가 아니면 종료
+    if (!isDragging || e.buttons !== 1) return;
 
     const currentTime = Date.now();
-    if (currentTime - lastMoveTime < moveDelay) return; // 100ms 이내에는 이동하지 않음
+    if (currentTime - lastMoveTime < moveDelay) return;
 
-    const deltaX = dragStartX - e.clientX; // 왼쪽 드래그: 양수, 오른쪽 드래그: 음수
+    const deltaX = dragStartX - e.clientX;
     let indexChange = 0;
 
     if (deltaX > 0) {
-      // 왼쪽으로 드래그: 차트 오른쪽으로 이동 (startIndex 증가)
       indexChange = scrollStep;
     } else if (deltaX < 0) {
-      // 오른쪽으로 드래그: 차트 왼쪽으로 이동 (startIndex 감소)
       indexChange = -scrollStep;
     }
 
@@ -125,15 +120,20 @@ const Chart = ({ chartData, selectedLog }: ChartProps) => {
 
     setStartIndex(newStartIndex);
     setDragStartX(e.clientX);
-    setLastMoveTime(currentTime); // 마지막 이동 시간 업데이트
+    setLastMoveTime(currentTime);
   };
 
-  // 마우스 드래그 종료
   const handleMouseUp = () => {
     setIsDragging(false);
+
+    // 중간값의 sno 추출
+    const middleIndex = Math.floor(data.length / 2);
+    const middleData: any = data[middleIndex];
+    if (middleData && middleData.sno) {
+      onSelectSno(middleData.sno); // sno를 micom.tsx로 전달
+    }
   };
 
-  // 전역 마우스 업 이벤트
   useEffect(() => {
     const handleGlobalMouseUp = () => {
       setIsDragging(false);
@@ -145,7 +145,6 @@ const Chart = ({ chartData, selectedLog }: ChartProps) => {
     };
   }, []);
 
-  // 마우스 오버 이벤트 핸들러
   const handleMouseEnter = (chartIndex: number, side: "left" | "right") => {
     setHoveredSide((prev) => ({ ...prev, [chartIndex]: side }));
   };
