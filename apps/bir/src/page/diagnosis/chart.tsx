@@ -29,24 +29,29 @@ interface ChartProps {
 const Chart = ({ chartData, selectedLog }: ChartProps) => {
   const [chartDataList, setChartDataList] = useState(chartData);
   const [data, setData] = useState([]);
-  const [startIndex, setStartIndex] = useState(0); // 시작 인덱스 상태 추가
+  const [startIndex, setStartIndex] = useState(0);
   const [hoveredSide, setHoveredSide] = useState<{
     [key: number]: "left" | "right" | null;
   }>({});
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragStartX, setDragStartX] = useState(0);
+  const [lastMoveTime, setLastMoveTime] = useState(0); // 마지막 이동 시간
 
   const xAxisCount = 50;
+  const scrollStep = 25;
   const chartWidth = 1140;
   const chartMargin = { top: 4, right: 10, left: 0, bottom: 0 };
   const xAxisProps = {
     dataKey: "time",
-    interval: 5, // 5초마다 x 축 출력
+    interval: 5,
     domain: [0, 3],
   };
+  const moveDelay = 100; // 이동 간 딜레이 (ms)
 
   // chartData prop이 변경될 때 chartDataList 갱신
   useEffect(() => {
     setChartDataList(chartData);
-    setStartIndex(0); // 데이터 변경 시 시작 인덱스 초기화
+    setStartIndex(0);
   }, [chartData]);
 
   // chartDataList 또는 startIndex 변경 시 데이터 갱신
@@ -68,8 +73,12 @@ const Chart = ({ chartData, selectedLog }: ChartProps) => {
       const logIndex = chartDataList.findIndex((item: any) => item.sno === sno);
 
       if (logIndex !== -1) {
-        slicedData = chartDataList.slice(logIndex, logIndex + xAxisCount);
-        setStartIndex(logIndex); // 선택된 로그로 시작 인덱스 설정
+        const newStartIndex = Math.max(0, logIndex - 24);
+        slicedData = chartDataList.slice(
+          newStartIndex,
+          newStartIndex + xAxisCount
+        );
+        setStartIndex(newStartIndex);
       } else {
         console.warn(`시간 ${sno}에 해당하는 데이터를 찾을 수 없습니다.`);
         slicedData = chartDataList.slice(startIndex, startIndex + xAxisCount);
@@ -81,20 +90,60 @@ const Chart = ({ chartData, selectedLog }: ChartProps) => {
     setData(slicedData);
   };
 
-  // 좌측 아이콘 클릭 핸들러: 이전 xAxisCount 데이터로 이동
-  const handleLeftClick = () => {
-    const newStartIndex = Math.max(0, startIndex - xAxisCount); // 음수 인덱스 방지
-    setStartIndex(newStartIndex);
+  // 마우스 드래그 시작
+  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (e.button === 0) {
+      // 왼쪽 버튼 클릭만 허용
+      setIsDragging(true);
+      setDragStartX(e.clientX);
+      setLastMoveTime(0);
+    }
   };
 
-  // 우측 아이콘 클릭 핸들러: 다음 xAxisCount 데이터로 이동
-  const handleRightClick = () => {
-    const newStartIndex = Math.min(
-      chartDataList.length - xAxisCount,
-      startIndex + xAxisCount
-    ); // 데이터 범위 초과 방지
+  // 마우스 드래그 이동
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!isDragging || e.buttons !== 1) return; // 왼쪽 버튼이 눌린 상태가 아니면 종료
+
+    const currentTime = Date.now();
+    if (currentTime - lastMoveTime < moveDelay) return; // 100ms 이내에는 이동하지 않음
+
+    const deltaX = dragStartX - e.clientX; // 왼쪽 드래그: 양수, 오른쪽 드래그: 음수
+    let indexChange = 0;
+
+    if (deltaX > 0) {
+      // 왼쪽으로 드래그: 차트 오른쪽으로 이동 (startIndex 증가)
+      indexChange = scrollStep;
+    } else if (deltaX < 0) {
+      // 오른쪽으로 드래그: 차트 왼쪽으로 이동 (startIndex 감소)
+      indexChange = -scrollStep;
+    }
+
+    const newStartIndex = Math.max(
+      0,
+      Math.min(chartDataList.length - xAxisCount, startIndex + indexChange)
+    );
+
     setStartIndex(newStartIndex);
+    setDragStartX(e.clientX);
+    setLastMoveTime(currentTime); // 마지막 이동 시간 업데이트
   };
+
+  // 마우스 드래그 종료
+  const handleMouseUp = () => {
+    setIsDragging(false);
+  };
+
+  // 전역 마우스 업 이벤트
+  useEffect(() => {
+    const handleGlobalMouseUp = () => {
+      setIsDragging(false);
+    };
+
+    window.addEventListener("mouseup", handleGlobalMouseUp);
+    return () => {
+      window.removeEventListener("mouseup", handleGlobalMouseUp);
+    };
+  }, []);
 
   // 마우스 오버 이벤트 핸들러
   const handleMouseEnter = (chartIndex: number, side: "left" | "right") => {
@@ -105,8 +154,20 @@ const Chart = ({ chartData, selectedLog }: ChartProps) => {
     setHoveredSide((prev) => ({ ...prev, [chartIndex]: null }));
   };
 
+  const handleLeftClick = () => {
+    const newStartIndex = Math.max(0, startIndex - scrollStep);
+    setStartIndex(newStartIndex);
+  };
+
+  const handleRightClick = () => {
+    const newStartIndex = Math.min(
+      chartDataList.length - xAxisCount,
+      startIndex + scrollStep
+    );
+    setStartIndex(newStartIndex);
+  };
+
   const charts = [
-    // ... 기존 차트 설정 유지 ...
     {
       lines: [
         { dataKey: "vel_0", stroke: "#000000", name: "LeftNav_Target_Vel" },
@@ -148,34 +209,28 @@ const Chart = ({ chartData, selectedLog }: ChartProps) => {
         <div
           className="chart-section"
           key={index}
-          style={{ position: "relative" }}
-          onMouseEnter={(e) => {
+          style={{
+            position: "relative",
+            cursor: isDragging ? "grabbing" : "grab",
+          }}
+          onMouseDown={handleMouseDown}
+          onMouseMove={handleMouseMove}
+          onMouseUp={handleMouseUp}
+          onMouseEnter={(e: React.MouseEvent<HTMLDivElement>) => {
             const rect = e.currentTarget.getBoundingClientRect();
             const mouseX = e.clientX - rect.left;
             const side = mouseX < rect.width / 2 ? "left" : "right";
             handleMouseEnter(index, side);
           }}
-          onMouseMove={(e) => {
-            const rect = e.currentTarget.getBoundingClientRect();
-            const mouseX = e.clientX - rect.left;
-            const halfWidth = rect.width / 2;
-            if (Math.abs(mouseX - halfWidth) < 50) {
-              handleMouseLeave(index);
-            } else {
-              const side = mouseX < halfWidth ? "left" : "right";
-              handleMouseEnter(index, side);
-            }
-          }}
           onMouseLeave={() => handleMouseLeave(index)}
         >
           <LineChart
-            key={`chart-${startIndex}`} // 데이터 변경 시 차트 재렌더링을 위해 key 추가
+            key={`chart-${startIndex}`}
             width={chartWidth}
             height={114}
             data={data}
             margin={chartMargin}
           >
-            {/* 그래프 영역을 제한하는 clipPath 정의 */}
             <defs>
               <clipPath id={`clip-${index}`}>
                 <rect x="0" y="0" width={chartWidth} height="114" />
@@ -205,10 +260,10 @@ const Chart = ({ chartData, selectedLog }: ChartProps) => {
                 strokeWidth={3}
                 dot={false}
                 isAnimationActive={false}
-                animationDuration={300} // 더 짧은 지속 시간으로 부드럽게
-                animationEasing="linear" // 선형 이징으로 자연스러운 전환
-                clipPath={`url(#clip-${index})`} // clipPath 적용
-                className="animated-line" // CSS로 애니메이션 제어
+                animationDuration={300}
+                animationEasing="linear"
+                clipPath={`url(#clip-${index})`}
+                className="animated-line"
               />
             ))}
           </LineChart>
@@ -222,7 +277,7 @@ const Chart = ({ chartData, selectedLog }: ChartProps) => {
                 transform: "translateY(-50%)",
                 cursor: "pointer",
               }}
-              onClick={handleLeftClick} // 클릭 이벤트 추가
+              onClick={handleLeftClick}
             >
               <CaretLeftOutlined
                 style={{ fontSize: "20px", color: "#607D8B" }}
@@ -239,7 +294,7 @@ const Chart = ({ chartData, selectedLog }: ChartProps) => {
                 transform: "translateY(-50%)",
                 cursor: "pointer",
               }}
-              onClick={handleRightClick} // 클릭 이벤트 추가
+              onClick={handleRightClick}
             >
               <CaretRightOutlined
                 style={{ fontSize: "20px", color: "#607D8B" }}
