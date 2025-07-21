@@ -33,7 +33,7 @@ const Chart = ({ chartData, selectedLog, onSelectSno }: ChartProps) => {
   const [data, setData] = useState([]);
   const [startIndex, setStartIndex] = useState(0);
   const [hoveredSide, setHoveredSide] = useState<{
-    [key: number]: "left" | "right" | null;
+    [key: number]: { left: boolean; right: boolean };
   }>({});
   const [isDragging, setIsDragging] = useState(false);
   const [dragStartX, setDragStartX] = useState(0);
@@ -43,6 +43,7 @@ const Chart = ({ chartData, selectedLog, onSelectSno }: ChartProps) => {
   const scrollStep = 25;
   const chartWidth = 1140;
   const chartMargin = { top: 4, right: 10, left: 0, bottom: 0 };
+  const legendWidth = 150; // 레전드의 예상 너비 (필요에 따라 조정)
   const xAxisProps = {
     dataKey: "time",
     interval: 5,
@@ -126,11 +127,10 @@ const Chart = ({ chartData, selectedLog, onSelectSno }: ChartProps) => {
   const handleMouseUp = () => {
     setIsDragging(false);
 
-    // 중간값의 sno 추출
     const middleIndex = Math.floor(data.length / 2);
     const middleData: any = data[middleIndex];
     if (middleData && middleData.sno) {
-      onSelectSno(middleData.sno); // sno를 micom.tsx로 전달
+      onSelectSno(middleData.sno);
     }
   };
 
@@ -145,12 +145,49 @@ const Chart = ({ chartData, selectedLog, onSelectSno }: ChartProps) => {
     };
   }, []);
 
-  const handleMouseEnter = (chartIndex: number, side: "left" | "right") => {
-    setHoveredSide((prev) => ({ ...prev, [chartIndex]: side }));
+  const handleMouseEnter = (
+    chartIndex: number,
+    e: React.MouseEvent<HTMLDivElement>
+  ) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const mouseX = e.clientX - rect.left;
+    const chartWidth = rect.width;
+    const isLeftSide = mouseX < chartWidth * 0.2;
+    const isRightSide = mouseX > chartWidth * 0.8;
+
+    setHoveredSide((prev) => ({
+      ...prev,
+      [chartIndex]: {
+        left: isLeftSide,
+        right: isRightSide,
+      },
+    }));
+  };
+
+  const handleMouseMoveChart = (
+    chartIndex: number,
+    e: React.MouseEvent<HTMLDivElement>
+  ) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const mouseX = e.clientX - rect.left;
+    const chartWidth = rect.width;
+    const isLeftSide = mouseX < chartWidth * 0.2;
+    const isRightSide = mouseX > chartWidth * 0.8;
+
+    setHoveredSide((prev) => ({
+      ...prev,
+      [chartIndex]: {
+        left: isLeftSide,
+        right: isRightSide,
+      },
+    }));
   };
 
   const handleMouseLeave = (chartIndex: number) => {
-    setHoveredSide((prev) => ({ ...prev, [chartIndex]: null }));
+    setHoveredSide((prev) => ({
+      ...prev,
+      [chartIndex]: { left: false, right: false },
+    }));
   };
 
   const handleLeftClick = () => {
@@ -213,14 +250,12 @@ const Chart = ({ chartData, selectedLog, onSelectSno }: ChartProps) => {
             cursor: isDragging ? "grabbing" : "grab",
           }}
           onMouseDown={handleMouseDown}
-          onMouseMove={handleMouseMove}
-          onMouseUp={handleMouseUp}
-          onMouseEnter={(e: React.MouseEvent<HTMLDivElement>) => {
-            const rect = e.currentTarget.getBoundingClientRect();
-            const mouseX = e.clientX - rect.left;
-            const side = mouseX < rect.width / 2 ? "left" : "right";
-            handleMouseEnter(index, side);
+          onMouseMove={(e) => {
+            handleMouseMove(e);
+            handleMouseMoveChart(index, e);
           }}
+          onMouseUp={handleMouseUp}
+          onMouseEnter={(e) => handleMouseEnter(index, e)}
           onMouseLeave={() => handleMouseLeave(index)}
         >
           <LineChart
@@ -266,7 +301,7 @@ const Chart = ({ chartData, selectedLog, onSelectSno }: ChartProps) => {
               />
             ))}
           </LineChart>
-          {hoveredSide[index] === "left" && (
+          {hoveredSide[index]?.left && (
             <div
               className="chart-icon chart-icon-left"
               style={{
@@ -275,6 +310,7 @@ const Chart = ({ chartData, selectedLog, onSelectSno }: ChartProps) => {
                 top: "50%",
                 transform: "translateY(-50%)",
                 cursor: "pointer",
+                zIndex: 10,
               }}
               onClick={handleLeftClick}
             >
@@ -283,15 +319,16 @@ const Chart = ({ chartData, selectedLog, onSelectSno }: ChartProps) => {
               />
             </div>
           )}
-          {hoveredSide[index] === "right" && (
+          {hoveredSide[index]?.right && (
             <div
               className="chart-icon chart-icon-right"
               style={{
                 position: "absolute",
-                left: chartWidth - chartMargin.right - 190,
+                left: chartWidth - legendWidth - chartMargin.right - 40, // 레전드 너비와 여백을 고려
                 top: "50%",
                 transform: "translateY(-50%)",
                 cursor: "pointer",
+                zIndex: 10,
               }}
               onClick={handleRightClick}
             >
