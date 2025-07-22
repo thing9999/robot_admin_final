@@ -149,7 +149,7 @@ export default function Setup() {
                 border: "dotted 1px #1677FF",
                 padding: "10px 20px 20px 20px",
                 borderRadius: "5px",
-                width: "90vh",
+                width: "89vh",
               }}
             >
               <Tabs
