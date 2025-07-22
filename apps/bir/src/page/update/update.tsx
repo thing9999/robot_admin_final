@@ -660,7 +660,7 @@ export default function Update() {
                   width: "550px",
                   height: "500px",
                   backgroundColor: "#E4E9EC",
-                  border: "1px solid #000",
+                  border: "2px solid #D7D7D7",
                   borderRadius: "10px",
                   display: "flex",
                   alignItems: "flex-start",
@@ -768,7 +768,7 @@ export default function Update() {
               <div
                 ref={stepsContainerRef} // Steps 컨테이너에 ref 추가
                 style={{
-                  border: "1px solid #000",
+                  border: "2px solid #D7D7D7",
                   borderRadius: "10px",
                   padding: "20px",
                   width: "750px",

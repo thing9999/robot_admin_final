@@ -28,7 +28,13 @@ import {
 } from "@ant-design/icons";
 import styled from "styled-components";
 
-import { readConfig, writeConfig, fileDownload } from "../../api/api";
+import {
+  readConfig,
+  writeConfig,
+  fileDownload,
+  getDatFiles,
+  writeEnv,
+} from "../../api/api";
 
 import { MdHelp } from "react-icons/md";
 
@@ -51,8 +57,17 @@ export default function Localization() {
   const [messageApi, contextHolder] = message.useMessage();
   const [form_localization] = Form.useForm();
   const [localInfo, setLocalInfo] = useState<any>({});
+  const [isLoading, setIsLoading] = useState(true);
+  // 각 카드의 열림/닫힘 상태를 관리하는 상태 추가
+  const [collapsedModule, setCollapsedModule] = useState<{
+    [key: string]: boolean;
+  }>({});
+  const [mapItems, setMapItems] = useState<any[]>([]); // mapItems를 상태로 관리
 
   const YAML_NAME = "localization.yaml";
+
+  // env 파일명
+  const ENV_NAME = "navi_container.env";
 
   const initData = {
     max_buffer_size: 100,
@@ -135,7 +150,7 @@ export default function Localization() {
     try {
       const ezSlam = items.ez_slam || {};
       const data = {
-        SLAM: { TYPE: items.TYPE || "Ez-SLAM" },
+        SLAM: { TYPE: items.TYPE || "Ez-SLAM", MAP: items.MAP || "" },
         aslam: { ros__parameters: convertToObject(items.aslam || []) },
         ez_slam: {
           ros__parameters: {
@@ -207,8 +222,16 @@ export default function Localization() {
         },
       };
 
-      console.log("data :::::::::::::::: ", data);
+      // env 파일 등록
+      const mapInfo = data.SLAM.MAP;
+      const [mapDir, mapName] = mapInfo.split("/"); // "/" 기준으로 분리하여 첫 번째와 두 번째 값 추출
+      await writeEnv(import.meta.env.VITE_DEVICE_CONFIG_PATH, ENV_NAME, {
+        SLAM_TYPE: data.SLAM.TYPE || "",
+        MAP_DIR: mapDir || "",
+        MAP_NANE: mapName || "",
+      });
 
+      // yaml 파일 등록
       const response = await writeConfig(
         import.meta.env.VITE_DEVICE_CONFIG_PATH,
         YAML_NAME,
@@ -226,9 +249,6 @@ export default function Localization() {
     }
   };
 
-  // 로딩 상태
-  const [isLoading, setIsLoading] = useState(true);
-
   // 행 이동 함수
   const moveItem = (
     fromIndex: number,
@@ -240,11 +260,6 @@ export default function Localization() {
       move(fromIndex, toIndex);
     }
   };
-
-  // 각 카드의 열림/닫힘 상태를 관리하는 상태 추가
-  const [collapsedModule, setCollapsedModule] = useState<{
-    [key: string]: boolean;
-  }>({});
 
   const onFormChange = () => {
     console.log(
@@ -278,6 +293,8 @@ export default function Localization() {
   const readConfigLn = async () => {
     setIsLoading(true);
     try {
+      const res = await getDatFiles();
+      setMapItems(res.data.mapPath); // mapItems를 상태로 업데이트
       const response = await readConfig(
         import.meta.env.VITE_DEVICE_CONFIG_PATH,
         YAML_NAME
@@ -287,6 +304,9 @@ export default function Localization() {
 
         // SLAM.TYPE을 type 필드에 설정
         const typeValue = data?.SLAM?.TYPE;
+
+        // SLAM.MAP을 map 필드에 설정
+        const mapValue = data?.SLAM?.MAP;
 
         // aslam.ros__parameters를 aslam에 맵핑
         const aslamParams = data?.aslam?.ros__parameters
@@ -359,14 +379,13 @@ export default function Localization() {
 
         const formValues = {
           TYPE: typeValue,
+          MAP: mapValue,
           aslam: aslamParams,
           ez_slam: ezSlamParams,
         };
 
         // 폼 필드 설정
         form_localization.setFieldsValue(formValues);
-
-        console.log("form_localization :::::::::::::::::::::: ", formValues);
 
         setLocalInfo(formValues);
 
@@ -501,34 +520,80 @@ export default function Localization() {
                 <Card style={{ width: "100%" }} size="small">
                   <Form.Item label="Type" name="TYPE">
                     <HorizonDiv>
-                      <Select
-                        style={{ width: 300 }}
-                        placeholder="SLAM Type"
-                        options={typeItems.map((item) => ({
-                          label: item,
-                          value: item,
-                        }))}
-                        defaultValue={localInfo.TYPE}
-                        onChange={(value) => {
-                          form_localization.setFieldsValue({ TYPE: value });
-                          // onFormChange();
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "8px",
                         }}
-                      />
-                      <Tooltip title="SLAM package selection">
-                        <MdHelp
-                          style={{
-                            fontSize: "20px",
-                            color: "#000",
-                            verticalAlign: "middle",
-                            paddingBottom: "2px",
+                      >
+                        <Select
+                          style={{ width: 300 }}
+                          placeholder="SLAM Type"
+                          options={typeItems.map((item) => ({
+                            label: item,
+                            value: item,
+                          }))}
+                          defaultValue={localInfo.TYPE}
+                          onChange={(value) => {
+                            form_localization.setFieldsValue({ TYPE: value });
+                            // onFormChange();
                           }}
                         />
-                      </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
+                        <Tooltip title="SLAM package selection">
+                          <MdHelp
+                            style={{
+                              fontSize: "20px",
+                              color: "#000",
+                              verticalAlign: "middle",
+                              paddingBottom: "2px",
+                            }}
+                          />
+                        </Tooltip>
+                        {/* <Button size="small" style={{ marginLeft: "auto" }}>
                         초기화
-                      </Button>
+                      </Button> */}
+                      </div>
                     </HorizonDiv>
                   </Form.Item>
+
+                  {mapItems.length > 0 && (
+                    <Form.Item label="Map" name="MAP">
+                      <HorizonDiv>
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "8px",
+                          }}
+                        >
+                          <Select
+                            style={{ width: 300 }}
+                            placeholder="SLAM Map"
+                            options={mapItems.map((item) => ({
+                              label: item,
+                              value: item,
+                            }))}
+                            defaultValue={localInfo.MAP}
+                            onChange={(value) => {
+                              form_localization.setFieldsValue({ MAP: value });
+                              // onFormChange();
+                            }}
+                          />
+                          <Tooltip title="SLAM package selection">
+                            <MdHelp
+                              style={{
+                                fontSize: "20px",
+                                color: "#000",
+                                verticalAlign: "middle",
+                                paddingBottom: "2px",
+                              }}
+                            />
+                          </Tooltip>
+                        </div>
+                      </HorizonDiv>
+                    </Form.Item>
+                  )}
                 </Card>
               </div>
             </div>

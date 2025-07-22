@@ -9,29 +9,19 @@ import {
   Form,
   Button,
   Input,
-  Switch,
-  Typography,
   InputNumber,
-  Divider,
   Select,
-  Tag,
-  Alert,
   Popconfirm,
 } from "antd";
 import {
   InfoCircleTwoTone,
-  QuestionCircleTwoTone,
   PlusCircleTwoTone,
   CloseOutlined,
-  CaretRightOutlined,
-  MinusCircleOutlined,
-  PlusOutlined,
   DownOutlined,
   UpOutlined,
   CheckOutlined,
   CloudDownloadOutlined,
 } from "@ant-design/icons";
-import type { InputRef } from "antd";
 import {
   GEOMETRY_TYPE_CIRCULAR,
   GEOMETRY_TYPE_RECTANGULAR,
@@ -40,7 +30,7 @@ import {
 
 import { MdHelp } from "react-icons/md";
 import styled from "styled-components";
-import { readConfig, writeConfig, fileDownload } from "../../api/api";
+import { readConfig, writeConfig, writeEnv, fileDownload } from "../../api/api";
 import { VEHICLE_TYPE_LIST } from "../../constants/configuration";
 import { to2Fix } from "../../utils/common";
 
@@ -56,8 +46,6 @@ const HorizonDiv = styled.div`
   width: 100%; /* 부모 너비를 모두 사용 */
   justify-content: space-between;
 `;
-
-let index = 0;
 
 export default function Vehicle() {
   const dispatch = useDispatch();
@@ -77,6 +65,9 @@ export default function Vehicle() {
 
   // yaml 파일명
   const YAML_NAME = "default_device.yaml";
+
+  // env 파일명
+  const ENV_NAME = "amr_container.env";
 
   // 초기값
   const initRobot = {
@@ -158,12 +149,6 @@ export default function Vehicle() {
   };
 
   const onFormChange = () => {
-    console.log("vehicle.onFormChange 실행");
-    console.log(
-      "getFieldValue :::::::::::: ",
-      form_vehicle.getFieldValue("geometryItems")
-    );
-
     const items = form_vehicle.getFieldsValue();
     const geometrys = createGeometry(items);
 
@@ -212,6 +197,12 @@ export default function Vehicle() {
   // yaml 저장
   const saveConfig = async (jsonData: any) => {
     try {
+      // env 파일 등록
+      await writeEnv(import.meta.env.VITE_DEVICE_CONFIG_PATH, ENV_NAME, {
+        MODEL_TYPE: jsonData.robot.base.model,
+      });
+
+      // yaml 파일 등록
       const response = await writeConfig(
         import.meta.env.VITE_DEVICE_CONFIG_PATH,
         YAML_NAME,
@@ -230,10 +221,7 @@ export default function Vehicle() {
   };
 
   const onFinish = (items: any) => {
-    console.log("onFinish.items :::::::::::: ", items);
     const geometrys = createGeometry(items);
-
-    console.log("base ::::::::::::: ", geometrys);
 
     // 상태 업데이트 및 saveConfig 호출
     setDefaultDevice((prev: any) => {
@@ -249,7 +237,6 @@ export default function Vehicle() {
           },
         },
       };
-      console.log("updatedDevice ::::::::::::: ", updatedDevice);
       saveConfig(updatedDevice); // 필요 시 활성화
       return updatedDevice;
     });
@@ -336,10 +323,6 @@ export default function Vehicle() {
   useEffect(() => {
     dispatch(savedRobotStatus(defaultDevice));
   }, [defaultDevice, dispatch]);
-
-  const info = () => {
-    messageApi.info("적용될 예정 입니다");
-  };
 
   return (
     <>

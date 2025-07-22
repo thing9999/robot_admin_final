@@ -185,6 +185,45 @@ export const writeConfig = async (
   }
 };
 
+/**
+ * env 파일을 생성
+ * @param filePath
+ * @param fileName
+ * @param jsonData
+ * @returns
+ */
+export const writeEnv = async (
+  filePath: string,
+  fileName: string,
+  jsonData: Object
+) => {
+  try {
+    const response = await axiosInstance.post("/writeEnv", {
+      filePath,
+      fileName,
+      jsonData,
+    });
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching user:", error);
+    throw error;
+  }
+};
+
+/**
+ * dat 파일 리스트 추출
+ * @returns
+ */
+export const getDatFiles = async () => {
+  try {
+    const response = await axiosInstance.get("/getDatFiles");
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching user:", error);
+    throw error;
+  }
+};
+
 export const fileDownload = async (filePath: string, fileName: string) => {
   try {
     const response = await axiosInstance.get("/fileDownload", {
