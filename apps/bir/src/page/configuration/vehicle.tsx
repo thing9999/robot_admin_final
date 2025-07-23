@@ -198,7 +198,7 @@ export default function Vehicle() {
   const saveConfig = async (jsonData: any) => {
     try {
       // env 파일 등록
-      await writeEnv(import.meta.env.VITE_DEVICE_CONFIG_PATH, ENV_NAME, {
+      await writeEnv(import.meta.env.VITE_DEVICE_ENV_PATH, ENV_NAME, {
         MODEL_TYPE: jsonData.robot.base.model,
       });
 

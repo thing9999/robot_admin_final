@@ -225,7 +225,7 @@ export default function Localization() {
       // env 파일 등록
       const mapInfo = data.SLAM.MAP;
       const [mapDir, mapName] = mapInfo.split("/"); // "/" 기준으로 분리하여 첫 번째와 두 번째 값 추출
-      await writeEnv(import.meta.env.VITE_DEVICE_CONFIG_PATH, ENV_NAME, {
+      await writeEnv(import.meta.env.VITE_DEVICE_ENV_PATH, ENV_NAME, {
         SLAM_TYPE: data.SLAM.TYPE || "",
         MAP_DIR: mapDir || "",
         MAP_NANE: mapName || "",
