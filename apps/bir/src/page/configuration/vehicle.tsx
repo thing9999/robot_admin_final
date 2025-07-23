@@ -422,7 +422,7 @@ export default function Vehicle() {
                   <Form.Item
                     label="Type"
                     name="model"
-                    rules={[{ required: true, message: "Type을 선택하세요" }]}
+                    // rules={[{ required: true, message: "Type을 선택하세요" }]}
                   >
                     <HorizonDiv>
                       <div
@@ -459,13 +459,13 @@ export default function Vehicle() {
                           />
                         </Tooltip>
                       </div>
-                      <Button
+                      {/* <Button
                         size="small"
                         style={{ marginLeft: "auto" }}
                         onClick={() => form_vehicle.resetFields(["model"])}
                       >
                         초기화
-                      </Button>
+                      </Button> */}
                     </HorizonDiv>
                   </Form.Item>
                   <Form.Item label="Frame ID" name="frame_id">
