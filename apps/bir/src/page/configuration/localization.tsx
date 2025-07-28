@@ -65,6 +65,7 @@ export default function Localization() {
     [key: string]: boolean;
   }>({});
   const [mapItems, setMapItems] = useState<any[]>([]); // mapItems를 상태로 관리
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   const YAML_NAME = "localization.yaml";
 
@@ -530,7 +531,7 @@ export default function Localization() {
                         }}
                       >
                         <Select
-                          style={{ width: 300 }}
+                          style={{ width: 500 }}
                           placeholder="SLAM Type"
                           options={typeItems.map((item) => ({
                             label: item,
@@ -570,8 +571,12 @@ export default function Localization() {
                           }}
                         >
                           <Select
-                            style={{ width: 300 }}
+                            style={{ width: 500 }}
                             placeholder="SLAM Map"
+                            optionLabelProp="value" // 선택된 항목은 value(단순 문자열)로 표시
+                            onDropdownVisibleChange={(open) => {
+                              setIsDropdownOpen(open); // 드롭다운 열림/닫힘 상태 업데이트
+                            }}
                             options={mapItems.map((item) => ({
                               label: (
                                 <div
@@ -580,68 +585,66 @@ export default function Localization() {
                                     justifyContent: "space-between",
                                     alignItems: "center",
                                     width: "100%",
+                                    paddingRight: isDropdownOpen
+                                      ? "24px"
+                                      : "0px",
                                   }}
                                 >
                                   <span>{item}</span>
-                                  <Popconfirm
-                                    title="삭제 하시겠습니까?"
-                                    okText="삭제"
-                                    cancelText="취소"
-                                    onConfirm={async () => {
-                                      try {
-                                        const [folderName] = item.split("/");
-                                        if (!folderName) {
-                                          messageApi.error(
-                                            "유효한 폴더명이 없습니다."
-                                          );
-                                          return;
-                                        }
-                                        const path = `${
-                                          import.meta.env.VITE_MAP_DAT_PATH
-                                        }/${folderName}`;
-                                        const response = await deleteFolder(
-                                          path
-                                        );
-                                        if (response.success) {
-                                          const res = await getDatFiles();
-                                          messageApi.success(response.message);
-                                          setMapItems(res.data.mapPath);
-                                          await readConfigLn();
-                                          if (
-                                            form_localization.getFieldValue(
-                                              "MAP"
-                                            ) === item
-                                          ) {
-                                            form_localization.setFieldsValue({
-                                              MAP: undefined,
-                                            });
-                                            onFormChange();
+                                  {isDropdownOpen && (
+                                    <Popconfirm
+                                      title="삭제 하시겠습니까?"
+                                      okText="삭제"
+                                      cancelText="취소"
+                                      onConfirm={async () => {
+                                        try {
+                                          const [folderName] = item.split("/");
+                                          if (!folderName) {
+                                            messageApi.error(
+                                              "유효한 폴더명이 없습니다."
+                                            );
+                                            return;
                                           }
-                                        } else {
-                                          messageApi.warning(
-                                            response.message ||
-                                              "폴더 삭제에 실패했습니다."
+                                          const path = `${
+                                            import.meta.env.VITE_MAP_DAT_PATH
+                                          }/${folderName}`;
+                                          const response = await deleteFolder(
+                                            path
+                                          );
+                                          if (response.success) {
+                                            const res = await getDatFiles();
+                                            messageApi.success(
+                                              response.message
+                                            );
+                                            setMapItems(res.data.mapPath);
+                                            // readConfigLn 호출 전에 localInfo 초기화 방지
+                                            await readConfigLn();
+                                          } else {
+                                            messageApi.warning(
+                                              response.message ||
+                                                "폴더 삭제에 실패했습니다."
+                                            );
+                                          }
+                                        } catch (error) {
+                                          console.error(
+                                            "폴더 삭제 중 오류 발생:",
+                                            error
+                                          );
+                                          messageApi.error(
+                                            `폴더 삭제 중 오류 발생: ${error}`
                                           );
                                         }
-                                      } catch (error) {
-                                        console.error(
-                                          "폴더 삭제 중 오류 발생:",
-                                          error
-                                        );
-                                        messageApi.error(
-                                          `폴더 삭제 중 오류 발생: ${error}`
-                                        );
-                                      }
-                                    }}
-                                  >
-                                    <DeleteFilled
-                                      style={{
-                                        fontSize: "16px",
-                                        color: "#ED247A",
-                                        cursor: "pointer",
                                       }}
-                                    />
-                                  </Popconfirm>
+                                    >
+                                      <DeleteFilled
+                                        style={{
+                                          fontSize: "16px",
+                                          color: "#ED247A",
+                                          cursor: "pointer",
+                                        }}
+                                      />
+                                    </Popconfirm>
+                                  )}
                                 </div>
                               ),
                               value: item,
@@ -649,8 +652,10 @@ export default function Localization() {
                             defaultValue={localInfo.MAP}
                             onChange={(value) => {
                               form_localization.setFieldsValue({ MAP: value });
-                              // onFormChange();
+                              setIsDropdownOpen(false);
+                              onFormChange();
                             }}
+                            open={isDropdownOpen}
                           />
                           <Tooltip title="SLAM package selection">
                             <MdHelp
@@ -662,73 +667,6 @@ export default function Localization() {
                               }}
                             />
                           </Tooltip>
-                          {/* <Popconfirm
-                            title="삭제 하시겠습니까?"
-                            okText="삭제"
-                            cancelText="취소"
-                            onConfirm={async () => {
-                              try {
-                                // 현재 선택된 MAP 값 가져오기
-                                const selectedMap =
-                                  form_localization.getFieldValue("MAP");
-                                if (!selectedMap) {
-                                  messageApi.error(
-                                    "삭제할 맵이 선택되지 않았습니다."
-                                  );
-                                  return;
-                                }
-
-                                // MAP 값을 "/"로 분리하여 첫 번째 값을 폴더명으로 사용
-                                const [folderName] = selectedMap.split("/");
-                                if (!folderName) {
-                                  messageApi.error("유효한 폴더명이 없습니다.");
-                                  return;
-                                }
-
-                                // VITE_MAP_DAT_PATH와 결합하여 최종 경로 생성
-                                const path = `${
-                                  import.meta.env.VITE_MAP_DAT_PATH
-                                }/${folderName}`;
-
-                                // deleteFolder API 호출
-                                const response = await deleteFolder(path);
-                                if (response.success) {
-                                  // mapItems 갱신
-                                  const res = await getDatFiles();
-                                  messageApi.success(response.message);
-                                  setMapItems(res.data.mapPath); // mapItems 상태 업데이트
-
-                                  await readConfigLn(); // readConfigLn 호출로 mapItems와 localInfo 갱신
-
-                                  // 폼의 MAP 값 초기화 (선택적으로)
-                                  // form_localization.setFieldsValue({
-                                  //   MAP: undefined,
-                                  // });
-                                  // onFormChange();
-                                } else {
-                                  messageApi.warning(
-                                    response.message ||
-                                      "폴더 삭제에 실패했습니다."
-                                  );
-                                }
-                              } catch (error) {
-                                console.error("폴더 삭제 중 오류 발생:", error);
-                                messageApi.error(
-                                  `폴더 삭제 중 오류 발생: ${error}`
-                                );
-                              }
-                            }}
-                          >
-                            <DeleteFilled
-                              style={{
-                                fontSize: "16px",
-                                color: "#ED247A",
-                                verticalAlign: "middle",
-                                paddingBottom: "2px",
-                                margin: 0,
-                              }}
-                            />
-                          </Popconfirm> */}
                         </div>
                       </HorizonDiv>
                     </Form.Item>
