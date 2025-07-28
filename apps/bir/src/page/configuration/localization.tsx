@@ -590,7 +590,16 @@ export default function Localization() {
                                       : "0px",
                                   }}
                                 >
-                                  <span>{item}</span>
+                                  <span
+                                    style={{
+                                      whiteSpace: "nowrap",
+                                      overflow: "hidden",
+                                      textOverflow: "ellipsis",
+                                      maxWidth: "calc(100% - 40px)", // 아이콘 공간 확보
+                                    }}
+                                  >
+                                    {item}
+                                  </span>
                                   {isDropdownOpen && (
                                     <Popconfirm
                                       title="삭제 하시겠습니까?"
@@ -641,6 +650,10 @@ export default function Localization() {
                                           fontSize: "16px",
                                           color: "#ED247A",
                                           cursor: "pointer",
+                                          position: "absolute",
+                                          right: "8px", // 오른쪽 고정
+                                          top: "50%",
+                                          transform: "translateY(-50%)", // 세로 중앙 정렬
                                         }}
                                       />
                                     </Popconfirm>
