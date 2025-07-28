@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useMemo } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { RobotMarker } from "./components/robot-maker";
 import PathDrawing from "./components/path-drawing";
@@ -15,14 +15,11 @@ import { RouteMode } from "./components/overlay/route-mode";
 import { CameraPoseAtom, TrackingModeAtom } from "./state/camera-action";
 import InitPose from "./components/init-pose";
 import { MouseCoordAtom, MousePosAtom, scanDataSWAtom } from "./state/display";
+import { notification, message, App } from "antd";
+
+const Context = React.createContext({ name: "Default" });
 
 function Main({ mode }: any) {
-  // const [pointVisible, setPointVisible] = useState({
-  //   submap: true,
-  //   rear: true,
-  //   front: true,
-  // });
-
   const orbitControlsRef = useRef<any>(null);
 
   const [cameraPosition] = useState<[number, number, number]>([0, 0, 200]);
@@ -45,6 +42,24 @@ function Main({ mode }: any) {
   const [cameraPose, setCameraPose] = useAtom(CameraPoseAtom);
   const [pointVisible, setPointVisible] = useAtom(scanDataSWAtom);
 
+  const { notification, message } = App.useApp();
+
+  const openNotification = () => {
+    // message.info("sdf");
+    notification.info({
+      message: "sdfsdfsdf",
+      description: "설명",
+      placement: "topRight",
+    });
+  };
+
+  // useEffect(() => {
+  //   openNotification();
+  //   setTimeout(() => {
+  //     console.log("open");
+  //   }, 1000);
+  // }, []);
+
   const enabledLayers = [
     0,
     1,
@@ -54,8 +69,6 @@ function Main({ mode }: any) {
   ].filter((v, i, a) => a.indexOf(v) === i);
 
   useEffect(() => {
-    fetch(`http://${import.meta.env.VITE_SERVER_MQ}/submap/all`);
-
     const handleWheel = (event) => {
       setMousePosition(null);
     };
@@ -88,6 +101,21 @@ function Main({ mode }: any) {
 
   return (
     <div style={{ width: "100%", height: "100vh", position: "relative" }}>
+      <button
+        style={{
+          position: "absolute",
+          bottom: 100,
+          right: 100,
+          width: "100px",
+          height: "100px",
+          zIndex: "99999999",
+        }}
+        onClick={() => {
+          openNotification();
+        }}
+      >
+        노티 테스트버튼
+      </button>
       <div
         style={{
           display: pointVisible.mousePosition ? "block" : "none",
@@ -186,11 +214,8 @@ function Main({ mode }: any) {
             layer={3}
           />
         )}
-        {mode === "routes" ? (
-          <PathDrawing key="path-drawing" isToggle={true} />
-        ) : (
-          ""
-        )}
+
+        <PathDrawing key="path-drawing" isToggle={true} />
 
         <RobotMarker
           position={{ x: robotPosition.x, y: robotPosition.y }}

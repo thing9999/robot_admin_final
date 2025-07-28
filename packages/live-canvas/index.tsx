@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import "./global.css";
 import Main from "./main";
+import { App as AntdApp } from "antd";
 
 function Slam({ mode }: { mode: string }) {
   useEffect(() => {
@@ -9,7 +10,9 @@ function Slam({ mode }: { mode: string }) {
   }, []);
   return (
     <>
-      <Main mode={mode} />
+      <AntdApp>
+        <Main mode={mode} />
+      </AntdApp>
     </>
   );
 }

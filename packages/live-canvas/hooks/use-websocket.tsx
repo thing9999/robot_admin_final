@@ -246,10 +246,6 @@ export const useWebSocket = (
             setSystemStatus(decoded.data);
           }
 
-          // if (decoded.type === "map") {
-          //   console.log("xx");
-          // }
-
           if (decoded.type === "map" && decoded.data.points?.length) {
             console.log("get map!");
 

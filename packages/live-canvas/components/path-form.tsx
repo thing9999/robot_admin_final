@@ -250,9 +250,36 @@ const PathForm = () => {
             </tbody>
           </table>
         </div>
+        <EdgeList />
       </div>
     </>
   );
 };
 
 export default React.memo(PathForm);
+
+const EdgeList = () => {
+  return (
+    <>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <table className="glass-table scale-in-center">
+          <tr>
+            <td>no</td>
+            <td>uid</td>
+            <td>position</td>
+            <td></td>
+            <td>1</td>
+            <td>1</td>
+            <td>1</td>
+          </tr>
+        </table>
+      </div>
+    </>
+  );
+};

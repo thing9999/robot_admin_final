@@ -308,58 +308,6 @@ const SimpleCircleDrawing = ({ isToggle }: { isToggle: boolean }) => {
     };
   }, [scene, camera, gl, isToggle]);
 
-  // useEffect(() => {
-  //   const toggleButton = document.createElement("button");
-  //   toggleButton.textContent = circleDrawingMode
-  //     ? "Disable Circle Drawing Mode"
-  //     : "Enable Circle Drawing Mode";
-  //   toggleButton.style.position = "fixed";
-  //   toggleButton.style.top = "320px";
-  //   toggleButton.style.left = "300px";
-  //   toggleButton.style.zIndex = "9999";
-  //   toggleButton.addEventListener("click", () => {
-  //     setCircleDrawingMode((prev) => {
-  //       const newMode = !prev;
-  //       console.log(`SimpleCircleDrawing: Toggled mode to: ${newMode}`);
-  //       toggleButton.textContent = newMode
-  //         ? "Disable Circle Drawing Mode"
-  //         : "Enable Circle Drawing Mode";
-  //       return newMode;
-  //     });
-  //   });
-  //   document.body.appendChild(toggleButton);
-
-  //   return () => {
-  //     document.body.removeChild(toggleButton);
-  //   };
-  // }, [circleDrawingMode]);
-
-  // useEffect(() => {
-  //   const testButton = document.createElement("button");
-  //   testButton.textContent = "Test Draw Circle";
-  //   testButton.style.position = "fixed";
-  //   testButton.style.top = "350px";
-  //   testButton.style.left = "300px";
-  //   testButton.style.zIndex = "9999";
-  //   testButton.addEventListener("click", () => {
-  //     if (!circleDrawingMode) {
-  //       console.log(
-  //         "SimpleCircleDrawing: Test draw ignored, Circle Drawing mode is disabled"
-  //       );
-  //       return;
-  //     }
-  //     startPoint.current = new THREE.Vector2(0, 0);
-  //     const endPoint = new THREE.Vector2(5, 5);
-  //     updateCircles(endPoint);
-  //     console.log("SimpleCircleDrawing: Test draw circle triggered");
-  //   });
-  //   document.body.appendChild(testButton);
-
-  //   return () => {
-  //     document.body.removeChild(testButton);
-  //   };
-  // }, [circleDrawingMode]);
-
   return null;
 };
 

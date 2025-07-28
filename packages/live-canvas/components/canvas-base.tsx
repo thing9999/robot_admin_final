@@ -54,7 +54,7 @@ export function CanvasBase({
 
     const handleMouseMove = (event: MouseEvent) => {
       const worldPos = getMousePosition(event);
-      console.log(worldPos);
+
       setMouseCoord({
         x: worldPos.x.toFixed(2),
         y: worldPos.y.toFixed(2),
