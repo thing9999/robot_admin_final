@@ -623,19 +623,18 @@ export default function Localization() {
                                 // deleteFolder API 호출
                                 const response = await deleteFolder(path);
                                 if (response.success) {
-                                  messageApi.success(
-                                    "폴더가 성공적으로 삭제되었습니다."
-                                  );
-
                                   // mapItems 갱신
                                   const res = await getDatFiles();
+                                  messageApi.success(response.message);
                                   setMapItems(res.data.mapPath); // mapItems 상태 업데이트
 
+                                  await readConfigLn(); // readConfigLn 호출로 mapItems와 localInfo 갱신
+
                                   // 폼의 MAP 값 초기화 (선택적으로)
-                                  form_localization.setFieldsValue({
-                                    MAP: undefined,
-                                  });
-                                  onFormChange();
+                                  // form_localization.setFieldsValue({
+                                  //   MAP: undefined,
+                                  // });
+                                  // onFormChange();
                                 } else {
                                   messageApi.warning(
                                     response.message ||
