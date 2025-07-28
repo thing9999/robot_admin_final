@@ -573,7 +573,77 @@ export default function Localization() {
                             style={{ width: 300 }}
                             placeholder="SLAM Map"
                             options={mapItems.map((item) => ({
-                              label: item,
+                              label: (
+                                <div
+                                  style={{
+                                    display: "flex",
+                                    justifyContent: "space-between",
+                                    alignItems: "center",
+                                    width: "100%",
+                                  }}
+                                >
+                                  <span>{item}</span>
+                                  <Popconfirm
+                                    title="삭제 하시겠습니까?"
+                                    okText="삭제"
+                                    cancelText="취소"
+                                    onConfirm={async () => {
+                                      try {
+                                        const [folderName] = item.split("/");
+                                        if (!folderName) {
+                                          messageApi.error(
+                                            "유효한 폴더명이 없습니다."
+                                          );
+                                          return;
+                                        }
+                                        const path = `${
+                                          import.meta.env.VITE_MAP_DAT_PATH
+                                        }/${folderName}`;
+                                        const response = await deleteFolder(
+                                          path
+                                        );
+                                        if (response.success) {
+                                          const res = await getDatFiles();
+                                          messageApi.success(response.message);
+                                          setMapItems(res.data.mapPath);
+                                          await readConfigLn();
+                                          if (
+                                            form_localization.getFieldValue(
+                                              "MAP"
+                                            ) === item
+                                          ) {
+                                            form_localization.setFieldsValue({
+                                              MAP: undefined,
+                                            });
+                                            onFormChange();
+                                          }
+                                        } else {
+                                          messageApi.warning(
+                                            response.message ||
+                                              "폴더 삭제에 실패했습니다."
+                                          );
+                                        }
+                                      } catch (error) {
+                                        console.error(
+                                          "폴더 삭제 중 오류 발생:",
+                                          error
+                                        );
+                                        messageApi.error(
+                                          `폴더 삭제 중 오류 발생: ${error}`
+                                        );
+                                      }
+                                    }}
+                                  >
+                                    <DeleteFilled
+                                      style={{
+                                        fontSize: "16px",
+                                        color: "#ED247A",
+                                        cursor: "pointer",
+                                      }}
+                                    />
+                                  </Popconfirm>
+                                </div>
+                              ),
                               value: item,
                             }))}
                             defaultValue={localInfo.MAP}
@@ -592,7 +662,7 @@ export default function Localization() {
                               }}
                             />
                           </Tooltip>
-                          <Popconfirm
+                          {/* <Popconfirm
                             title="삭제 하시겠습니까?"
                             okText="삭제"
                             cancelText="취소"
@@ -658,7 +728,7 @@ export default function Localization() {
                                 margin: 0,
                               }}
                             />
-                          </Popconfirm>
+                          </Popconfirm> */}
                         </div>
                       </HorizonDiv>
                     </Form.Item>
