@@ -131,10 +131,32 @@ export const readFolder = async (folderPath: string, extension: string) => {
   }
 };
 
+/**
+ * 파일 삭제
+ * @param filePath
+ * @returns
+ */
 export const deleteFile = async (filePath: string) => {
   try {
     const response = await axiosInstance.get("/deleteFile", {
       params: { filePath },
+    });
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching user:", error);
+    throw error;
+  }
+};
+
+/**
+ * 폴더와 그 하위 모두 삭제
+ * @param path
+ * @returns
+ */
+export const deleteFolder = async (path: string) => {
+  try {
+    const response = await axiosInstance.get("/deleteFolder", {
+      params: { path },
     });
     return response.data;
   } catch (error) {

@@ -25,6 +25,7 @@ import {
   PlusCircleTwoTone,
   PlusCircleFilled,
   PlusCircleOutlined,
+  DeleteFilled,
 } from "@ant-design/icons";
 import styled from "styled-components";
 
@@ -34,6 +35,7 @@ import {
   fileDownload,
   getDatFiles,
   writeEnv,
+  deleteFolder,
 } from "../../api/api";
 
 import { MdHelp } from "react-icons/md";
@@ -590,6 +592,74 @@ export default function Localization() {
                               }}
                             />
                           </Tooltip>
+                          <Popconfirm
+                            title="삭제 하시겠습니까?"
+                            okText="삭제"
+                            cancelText="취소"
+                            onConfirm={async () => {
+                              try {
+                                // 현재 선택된 MAP 값 가져오기
+                                const selectedMap =
+                                  form_localization.getFieldValue("MAP");
+                                if (!selectedMap) {
+                                  messageApi.error(
+                                    "삭제할 맵이 선택되지 않았습니다."
+                                  );
+                                  return;
+                                }
+
+                                // MAP 값을 "/"로 분리하여 첫 번째 값을 폴더명으로 사용
+                                const [folderName] = selectedMap.split("/");
+                                if (!folderName) {
+                                  messageApi.error("유효한 폴더명이 없습니다.");
+                                  return;
+                                }
+
+                                // VITE_MAP_DAT_PATH와 결합하여 최종 경로 생성
+                                const path = `${
+                                  import.meta.env.VITE_MAP_DAT_PATH
+                                }/${folderName}`;
+
+                                // deleteFolder API 호출
+                                const response = await deleteFolder(path);
+                                if (response.success) {
+                                  messageApi.success(
+                                    "폴더가 성공적으로 삭제되었습니다."
+                                  );
+
+                                  // mapItems 갱신
+                                  const res = await getDatFiles();
+                                  setMapItems(res.data.mapPath); // mapItems 상태 업데이트
+
+                                  // 폼의 MAP 값 초기화 (선택적으로)
+                                  form_localization.setFieldsValue({
+                                    MAP: undefined,
+                                  });
+                                  onFormChange();
+                                } else {
+                                  messageApi.warning(
+                                    response.message ||
+                                      "폴더 삭제에 실패했습니다."
+                                  );
+                                }
+                              } catch (error) {
+                                console.error("폴더 삭제 중 오류 발생:", error);
+                                messageApi.error(
+                                  `폴더 삭제 중 오류 발생: ${error}`
+                                );
+                              }
+                            }}
+                          >
+                            <DeleteFilled
+                              style={{
+                                fontSize: "16px",
+                                color: "#ED247A",
+                                verticalAlign: "middle",
+                                paddingBottom: "2px",
+                                margin: 0,
+                              }}
+                            />
+                          </Popconfirm>
                         </div>
                       </HorizonDiv>
                     </Form.Item>

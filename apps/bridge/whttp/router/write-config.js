@@ -154,9 +154,9 @@ module.exports = () => {
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
         // sensors: 키 전에 빈 행 추가
-        if (line.startsWith("sensors:") && i > 0) {
-          modifiedLines.push(""); // 빈 행 추가
-        }
+        // if (line.startsWith("sensors:") && i > 0) {
+        //   modifiedLines.push(""); // 빈 행 추가
+        // }
         modifiedLines.push(line);
       }
 

@@ -18,5 +18,8 @@ VITE_UPDATE_IO_BOARD_PATH=/home/drobot/update_firmware/update_sensor_hub1
 ## Robot Device Config Yaml Path
 VITE_DEVICE_CONFIG_PATH=/home/drobot/workspace/localData/config
 
+## Robot Device Map Path
+VITE_MAP_DAT_PATH=/home/drobot/workspace/localData/map
+
 ## Robot Device Config Env Path
 VITE_DEVICE_ENV_PATH=/home/drobot/workspace/localData/env
