@@ -135,19 +135,7 @@ function Main({ mode }: any) {
           />
         )}
       </div>
-      {/* <button
-        style={{
-          zIndex: 1,
-          position: "absolute",
-          width: "100px",
-          height: "100px",
-        }}
-        onClick={() => {
-          setPointVisible({ ...pointVisible, front: !pointVisible.front });
-        }}
-      >
-        xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-      </button> */}
+
       <Canvas
         orthographic
         style={{ background: "black", touchAction: "none" }}
