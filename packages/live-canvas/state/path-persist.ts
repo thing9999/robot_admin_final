@@ -20,7 +20,7 @@ export const MousePositionAtom = atom({
 
 export const PathListAtom = atom<Ipp[]>([]);
 
-export const SelectedPath = atom<Ipp>({
+export const SelectedPoint = atom<Ipp>({
   idx: "",
   position: { x: 0, y: 0, z: 0 },
   angle: 0,

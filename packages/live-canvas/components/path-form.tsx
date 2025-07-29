@@ -10,11 +10,12 @@ import { Button } from "antd";
 import { DeleteOutlined } from "@ant-design/icons";
 import { useAtom } from "jotai";
 import {
-  SelectedPath,
+  SelectedPoint,
   PathListAtom,
   CurrentAngleAtom,
   DeletePointAtom,
 } from "../state/path-persist";
+import { EdgesAtom } from "./path-drawing";
 
 const radianToDegree = (radian: number) => {
   return radian * (180 / Math.PI);
@@ -81,7 +82,7 @@ const PathRow = React.memo(
         // onClick={() => setSelectedPathData(row)}
       >
         <td>{idx + 1}</td>
-        <td>{row.idx.split("-").pop()}</td>
+        <td>{row.idx}</td>
         <td>
           {row.position.x ? Number(row.position.x.toFixed(4)) : "N/A"}
           <br />
@@ -101,15 +102,6 @@ const PathRow = React.memo(
               handleDeletePoint(row.idx);
             }}
           />
-          {/* <Button
-          type="text"
-          icon={<PlusCircleOutlined />}
-          style={{ color: "#ff4d4f" }}
-          onClick={(e) => {
-            e.stopPropagation();
-            // handleAddPoint();
-          }}
-        /> */}
         </td>
       </tr>
     );
@@ -118,15 +110,21 @@ const PathRow = React.memo(
 
 // PathForm 컴포넌트 (기존 유지, 필요한 경우 추가 최적화)
 const PathForm = () => {
-  const [selectedPathData, setSelectedPathData] = useAtom(SelectedPath);
+  const [selectedPathData, setSelectedPathData] = useAtom(SelectedPoint);
+  const [edges, setEdges] = useAtom(EdgesAtom);
   const [pathListData, setPathListData] = useAtom(PathListAtom);
   const pointListRef = useRef(null);
 
-  const memoPathListData = useMemo(() => pathListData, [pathListData]);
+  // useEffect(() => {
+  //   console.log("dfsdfsdfsdfsdfsdf");
+  //   console.log(selectedPathData);
+  //   console.log(edges);
+  //   // edges.forEach((ed) => {
+  //   //   console.log(ed.source);
+  //   // });
+  // }, [selectedPathData, edges]);
 
-  useEffect(() => {
-    console.log(selectedPathData);
-  }, [selectedPathData]);
+  const memoPathListData = useMemo(() => pathListData, [pathListData]);
 
   useEffect(() => {
     if (pointListRef.current && selectedPathData?.idx) {
@@ -250,7 +248,13 @@ const PathForm = () => {
             </tbody>
           </table>
         </div>
-        <EdgeList />
+        {selectedPathData && (
+          <EdgeList
+            edges={edges.filter((ed) => {
+              return ed.source === selectedPathData.idx && ed;
+            })}
+          />
+        )}
       </div>
     </>
   );
@@ -258,7 +262,7 @@ const PathForm = () => {
 
 export default React.memo(PathForm);
 
-const EdgeList = () => {
+const EdgeList = ({ edges }) => {
   return (
     <>
       <div
@@ -269,15 +273,21 @@ const EdgeList = () => {
         }}
       >
         <table className="glass-table scale-in-center">
-          <tr>
-            <td>no</td>
-            <td>uid</td>
-            <td>position</td>
-            <td></td>
-            <td>1</td>
-            <td>1</td>
-            <td>1</td>
-          </tr>
+          <tbody>
+            {edges.map((ed) => (
+              <>
+                <tr>
+                  <td>no</td>
+                  <td>uid</td>
+                  <td>position</td>
+                  <td>{ed.uuid} </td>
+                  <td>{ed.source}</td>
+                  <td>{ed.target}</td>
+                  <td>{ed.name}</td>
+                </tr>
+              </>
+            ))}
+          </tbody>
         </table>
       </div>
     </>
