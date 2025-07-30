@@ -1185,7 +1185,7 @@ export default function Localization() {
                                               style={{ width: "300px" }}
                                               defaultValue={
                                                 originLocalInfo.ez_slam
-                                                  .lidarItems[index].topic
+                                                  .lidarItems[index]?.topic
                                               }
                                             />
                                             <Tooltip title="TOPIC">
@@ -1326,7 +1326,7 @@ export default function Localization() {
                                               defaultValue={
                                                 originLocalInfo.ez_slam
                                                   .lidarItems[index]
-                                                  .sensor_min_range
+                                                  ?.sensor_min_range
                                               }
                                             />
                                             <Tooltip title="SENSOR MIN RANGE">
@@ -1409,7 +1409,7 @@ export default function Localization() {
                                               defaultValue={
                                                 originLocalInfo.ez_slam
                                                   .lidarItems[index]
-                                                  .sensor_max_range
+                                                  ?.sensor_max_range
                                               }
                                             />
                                             <Tooltip title="SENSOR MAX RANGE">
@@ -1603,7 +1603,7 @@ export default function Localization() {
                                               style={{ width: "300px" }}
                                               defaultValue={
                                                 originLocalInfo.ez_slam
-                                                  .cameraItems[index].topic
+                                                  .cameraItems[index]?.topic
                                               }
                                               onChange={(e) =>
                                                 handleItemChange(
@@ -1667,7 +1667,8 @@ export default function Localization() {
                                               style={{ width: "300px" }}
                                               defaultValue={
                                                 originLocalInfo.ez_slam
-                                                  .cameraItems[index].info_topic
+                                                  .cameraItems[index]
+                                                  ?.info_topic
                                               }
                                               onChange={(e) =>
                                                 handleItemChange(
@@ -1732,7 +1733,7 @@ export default function Localization() {
                                               style={{ width: "300px" }}
                                               defaultValue={
                                                 originLocalInfo.ez_slam
-                                                  .cameraItems[index].frame_id
+                                                  .cameraItems[index]?.frame_id
                                               }
                                               onChange={(e) =>
                                                 handleItemChange(
@@ -1798,7 +1799,7 @@ export default function Localization() {
                                               defaultValue={
                                                 originLocalInfo.ez_slam
                                                   .cameraItems[index]
-                                                  .sensor_min_range
+                                                  ?.sensor_min_range
                                               }
                                               onChange={(value) =>
                                                 handleItemChange(
@@ -1864,7 +1865,7 @@ export default function Localization() {
                                               defaultValue={
                                                 originLocalInfo.ez_slam
                                                   .cameraItems[index]
-                                                  .sensor_max_range
+                                                  ?.sensor_max_range
                                               }
                                               onChange={(value) =>
                                                 handleItemChange(
@@ -1937,7 +1938,7 @@ export default function Localization() {
                                                 defaultValue={
                                                   localInfo.ez_slam.cameraItems[
                                                     index
-                                                  ].use_camera_info
+                                                  ]?.use_camera_info
                                                 }
                                                 onChange={(value) =>
                                                   handleItemChange(
@@ -1993,7 +1994,7 @@ export default function Localization() {
                                               style={{ width: "300px" }}
                                               defaultValue={arrayToString(
                                                 originLocalInfo.ez_slam
-                                                  .cameraItems[index].d
+                                                  .cameraItems[index]?.d
                                               )}
                                               onChange={(e) =>
                                                 handleItemChange(
@@ -2057,7 +2058,7 @@ export default function Localization() {
                                               style={{ width: "300px" }}
                                               defaultValue={arrayToString(
                                                 originLocalInfo.ez_slam
-                                                  .cameraItems[index].k
+                                                  .cameraItems[index]?.k
                                               )}
                                               onChange={(e) =>
                                                 handleItemChange(
@@ -2259,7 +2260,7 @@ export default function Localization() {
                                               style={{ width: "300px" }}
                                               defaultValue={
                                                 originLocalInfo.ez_slam
-                                                  .imuItems[index].topic
+                                                  .imuItems[index]?.topic
                                               }
                                               onChange={(e) =>
                                                 handleItemChange(

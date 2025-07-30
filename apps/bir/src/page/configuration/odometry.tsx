@@ -1961,7 +1961,7 @@ export default function Odometry() {
                                     )
                                   }
                                   defaultValue={
-                                    originWheelInfo.wheelItems[index].X ||
+                                    originWheelInfo.wheelItems[index]?.X ||
                                     initData.wheel.X
                                   }
                                 />
@@ -2009,7 +2009,7 @@ export default function Odometry() {
                                     )
                                   }
                                   defaultValue={
-                                    originWheelInfo.wheelItems[index].Y ||
+                                    originWheelInfo.wheelItems[index]?.Y ||
                                     initData.wheel.Y
                                   }
                                 />
