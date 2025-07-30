@@ -22,8 +22,8 @@ export const RouteMode = memo(() => {
       data: {
         route_map: {
           graph: {
-            nodes: lpoint,
-            edges: ledges,
+            nodes: JSON.parse(lpoint),
+            edges: JSON.parse(ledges),
           },
         },
       },
