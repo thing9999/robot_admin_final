@@ -43,7 +43,7 @@ import { MdHelp } from "react-icons/md";
 import { convertToObject, arrayToString } from "../../utils/common";
 
 const layout = {
-  labelCol: { span: 5 },
+  labelCol: { span: 6 },
   wrapperCol: { span: 24 },
 };
 
@@ -59,6 +59,7 @@ export default function Localization() {
   const [messageApi, contextHolder] = message.useMessage();
   const [form_localization] = Form.useForm();
   const [localInfo, setLocalInfo] = useState<any>({});
+  const [originLocalInfo, setOriginLocalInfo] = useState<any>({});
   const [isLoading, setIsLoading] = useState(true);
   // 각 카드의 열림/닫힘 상태를 관리하는 상태 추가
   const [collapsedModule, setCollapsedModule] = useState<{
@@ -391,6 +392,7 @@ export default function Localization() {
         form_localization.setFieldsValue(formValues);
 
         setLocalInfo(formValues);
+        setOriginLocalInfo(formValues);
 
         // 상태 업데이트 (필요 시)
         // setAslamItems(aslamParams);
@@ -436,7 +438,7 @@ export default function Localization() {
           form={form_localization}
           name="localization_form_complex"
           onFinish={onFinish}
-          onValuesChange={onFormChange}
+          // onValuesChange={onFormChange}/
           autoComplete="off"
         >
           <Space direction="vertical" size="middle" style={{ display: "flex" }}>
@@ -930,10 +932,9 @@ export default function Localization() {
                         <HorizonDiv>
                           <InputNumber
                             step={1}
-                            // onChange={(value: any) =>
-                            //   handleInputNumberChange(["WHEEL_DISTANCE_X"], value)
-                            // }
-                            defaultValue={localInfo.ez_slam?.max_buffer_size}
+                            defaultValue={
+                              originLocalInfo.ez_slam?.max_buffer_size
+                            }
                             onChange={(value) => {
                               form_localization.setFieldsValue({
                                 ez_slam: {
@@ -957,16 +958,19 @@ export default function Localization() {
                           <Button
                             size="small"
                             style={{ marginLeft: "auto" }}
-                            // onClick={() => {
-                            //   form_localization.setFieldsValue({
-                            //     ez_slam: {
-                            //       ...form_localization.getFieldValue("ez_slam"),
-                            //       max_buffer_size: initData.max_buffer_size, // 초기값으로 리셋
-                            //     },
-                            //   });
-                            //   messageApi.success("Max Buffer Size가 초기화되었습니다.");
-                            //   onFormChange(); // 초기화 후 상태 업데이트
-                            // }}
+                            onClick={() => {
+                              form_localization.resetFields([
+                                ["ez_slam", "max_buffer_size"],
+                              ]);
+                              form_localization.setFieldsValue({
+                                ez_slam: {
+                                  max_buffer_size:
+                                    originLocalInfo.ez_slam?.max_buffer_size ||
+                                    initData.max_buffer_size,
+                                },
+                              });
+                              onFormChange();
+                            }}
                           >
                             초기화
                           </Button>
@@ -981,7 +985,7 @@ export default function Localization() {
                           <Input
                             style={{ width: "300px" }}
                             defaultValue={arrayToString(
-                              localInfo.ez_slam?.observation_sources
+                              originLocalInfo.ez_slam?.observation_sources
                             )}
                           />
                           <Tooltip title="OBSERVATION SOURCES">
@@ -994,7 +998,25 @@ export default function Localization() {
                               }}
                             />
                           </Tooltip>
-                          <Button size="small" style={{ marginLeft: "auto" }}>
+                          <Button
+                            size="small"
+                            style={{ marginLeft: "auto" }}
+                            onClick={() => {
+                              form_localization.resetFields([
+                                ["ez_slam", "observation_sources"],
+                              ]);
+                              form_localization.setFieldsValue({
+                                ez_slam: {
+                                  observation_sources:
+                                    arrayToString(
+                                      originLocalInfo.ez_slam
+                                        ?.observation_sources
+                                    ) || initData.observation_sources,
+                                },
+                              });
+                              onFormChange();
+                            }}
+                          >
                             초기화
                           </Button>
                         </HorizonDiv>
@@ -1162,9 +1184,8 @@ export default function Localization() {
                                             <Input
                                               style={{ width: "300px" }}
                                               defaultValue={
-                                                localInfo.ez_slam.lidarItems[
-                                                  index
-                                                ].topic
+                                                originLocalInfo.ez_slam
+                                                  .lidarItems[index].topic
                                               }
                                             />
                                             <Tooltip title="TOPIC">
@@ -1180,6 +1201,33 @@ export default function Localization() {
                                             <Button
                                               size="small"
                                               style={{ marginLeft: "auto" }}
+                                              onClick={() => {
+                                                form_localization.resetFields([
+                                                  [
+                                                    "ez_slam",
+                                                    "lidarItems",
+                                                    name,
+                                                    "topic",
+                                                  ],
+                                                ]);
+
+                                                form_localization.setFieldsValue(
+                                                  {
+                                                    lidarItems: {
+                                                      [name]: {
+                                                        topic:
+                                                          originLocalInfo
+                                                            .ez_slam.lidarItems[
+                                                            index
+                                                          ].topic ||
+                                                          initData.lidar.topic,
+                                                      },
+                                                    },
+                                                  }
+                                                );
+
+                                                onFormChange();
+                                              }}
                                             >
                                               초기화
                                             </Button>
@@ -1192,45 +1240,56 @@ export default function Localization() {
                                           // rules={[{ required: true, message: "Max Buffer Size를 입력하세요" }]} // 유효성 검사 추가 (옵션)
                                         >
                                           <HorizonDiv>
-                                            <Select
-                                              style={{ width: "300px" }}
-                                              defaultValue={
-                                                localInfo.ez_slam.lidarItems[
-                                                  index
-                                                ].is_major
-                                              }
-                                              onChange={(value) =>
-                                                handleItemChange(
-                                                  "lidarItems",
-                                                  "is_major",
-                                                  value,
-                                                  index
-                                                )
-                                              }
-                                              options={[
-                                                { value: true, label: "True" },
-                                                {
-                                                  value: false,
-                                                  label: "False",
-                                                },
-                                              ]}
-                                            />
-                                            <Tooltip title="IS MAJOR">
-                                              <MdHelp
-                                                style={{
-                                                  fontSize: "20px",
-                                                  color: "#000",
-                                                  verticalAlign: "middle",
-                                                  paddingBottom: "2px",
-                                                }}
+                                            <div
+                                              style={{
+                                                display: "flex",
+                                                alignItems: "center",
+                                                gap: "8px",
+                                              }}
+                                            >
+                                              <Select
+                                                style={{ width: "300px" }}
+                                                defaultValue={
+                                                  localInfo.ez_slam.lidarItems[
+                                                    index
+                                                  ].is_major
+                                                }
+                                                onChange={(value) =>
+                                                  handleItemChange(
+                                                    "lidarItems",
+                                                    "is_major",
+                                                    value,
+                                                    index
+                                                  )
+                                                }
+                                                options={[
+                                                  {
+                                                    value: true,
+                                                    label: "True",
+                                                  },
+                                                  {
+                                                    value: false,
+                                                    label: "False",
+                                                  },
+                                                ]}
                                               />
-                                            </Tooltip>
-                                            <Button
+                                              <Tooltip title="IS MAJOR">
+                                                <MdHelp
+                                                  style={{
+                                                    fontSize: "20px",
+                                                    color: "#000",
+                                                    verticalAlign: "middle",
+                                                    paddingBottom: "2px",
+                                                  }}
+                                                />
+                                              </Tooltip>
+                                            </div>
+                                            {/* <Button
                                               size="small"
                                               style={{ marginLeft: "auto" }}
                                             >
                                               초기화
-                                            </Button>
+                                            </Button> */}
                                           </HorizonDiv>
                                         </Form.Item>
 
@@ -1265,9 +1324,9 @@ export default function Localization() {
                                                 onFormChange(); // 폼 데이터 변경 시 상태 업데이트
                                               }}
                                               defaultValue={
-                                                localInfo.ez_slam.lidarItems[
-                                                  index
-                                                ].sensor_min_range
+                                                originLocalInfo.ez_slam
+                                                  .lidarItems[index]
+                                                  .sensor_min_range
                                               }
                                             />
                                             <Tooltip title="SENSOR MIN RANGE">
@@ -1283,6 +1342,34 @@ export default function Localization() {
                                             <Button
                                               size="small"
                                               style={{ marginLeft: "auto" }}
+                                              onClick={() => {
+                                                form_localization.resetFields([
+                                                  [
+                                                    "ez_slam",
+                                                    "lidarItems",
+                                                    name,
+                                                    "sensor_min_range",
+                                                  ],
+                                                ]);
+
+                                                form_localization.setFieldsValue(
+                                                  {
+                                                    lidarItems: {
+                                                      [name]: {
+                                                        sensor_min_range:
+                                                          originLocalInfo
+                                                            .ez_slam.lidarItems[
+                                                            index
+                                                          ].sensor_min_range ||
+                                                          initData.lidar
+                                                            .sensor_min_range,
+                                                      },
+                                                    },
+                                                  }
+                                                );
+
+                                                onFormChange();
+                                              }}
                                             >
                                               초기화
                                             </Button>
@@ -1320,9 +1407,9 @@ export default function Localization() {
                                                 onFormChange(); // 폼 데이터 변경 시 상태 업데이트
                                               }}
                                               defaultValue={
-                                                localInfo.ez_slam.lidarItems[
-                                                  index
-                                                ].sensor_max_range
+                                                originLocalInfo.ez_slam
+                                                  .lidarItems[index]
+                                                  .sensor_max_range
                                               }
                                             />
                                             <Tooltip title="SENSOR MAX RANGE">
@@ -1338,6 +1425,32 @@ export default function Localization() {
                                             <Button
                                               size="small"
                                               style={{ marginLeft: "auto" }}
+                                              onClick={() => {
+                                                form_localization.resetFields([
+                                                  [
+                                                    "ez_slam",
+                                                    "lidarItems",
+                                                    name,
+                                                    "sensor_max_range",
+                                                  ],
+                                                ]);
+                                                form_localization.setFieldsValue(
+                                                  {
+                                                    lidarItems: {
+                                                      [name]: {
+                                                        sensor_max_range:
+                                                          originLocalInfo
+                                                            .ez_slam.lidarItems[
+                                                            index
+                                                          ].sensor_max_range ||
+                                                          initData.lidar
+                                                            .sensor_max_range,
+                                                      },
+                                                    },
+                                                  }
+                                                );
+                                                onFormChange();
+                                              }}
                                             >
                                               초기화
                                             </Button>
@@ -1489,9 +1602,8 @@ export default function Localization() {
                                             <Input
                                               style={{ width: "300px" }}
                                               defaultValue={
-                                                localInfo.ez_slam.cameraItems[
-                                                  index
-                                                ].topic
+                                                originLocalInfo.ez_slam
+                                                  .cameraItems[index].topic
                                               }
                                               onChange={(e) =>
                                                 handleItemChange(
@@ -1515,14 +1627,31 @@ export default function Localization() {
                                             <Button
                                               size="small"
                                               style={{ marginLeft: "auto" }}
-                                              onClick={() =>
-                                                handleItemReset(
-                                                  "cameraItems",
-                                                  "topic",
-                                                  index,
-                                                  initData.camera.topic
-                                                )
-                                              }
+                                              onClick={() => {
+                                                form_localization.resetFields([
+                                                  [
+                                                    "ez_slam",
+                                                    "cameraItems",
+                                                    name,
+                                                    "topic",
+                                                  ],
+                                                ]);
+                                                form_localization.setFieldsValue(
+                                                  {
+                                                    cameraItems: {
+                                                      [name]: {
+                                                        topic:
+                                                          originLocalInfo
+                                                            .ez_slam
+                                                            .cameraItems[index]
+                                                            .topic ||
+                                                          initData.camera.topic,
+                                                      },
+                                                    },
+                                                  }
+                                                );
+                                                onFormChange();
+                                              }}
                                             >
                                               초기화
                                             </Button>
@@ -1537,9 +1666,8 @@ export default function Localization() {
                                             <Input
                                               style={{ width: "300px" }}
                                               defaultValue={
-                                                localInfo.ez_slam.cameraItems[
-                                                  index
-                                                ].info_topic
+                                                originLocalInfo.ez_slam
+                                                  .cameraItems[index].info_topic
                                               }
                                               onChange={(e) =>
                                                 handleItemChange(
@@ -1563,14 +1691,32 @@ export default function Localization() {
                                             <Button
                                               size="small"
                                               style={{ marginLeft: "auto" }}
-                                              onClick={() =>
-                                                handleItemReset(
-                                                  "cameraItems",
-                                                  "info_topic",
-                                                  index,
-                                                  initData.camera.info_topic
-                                                )
-                                              }
+                                              onClick={() => {
+                                                form_localization.resetFields([
+                                                  [
+                                                    "ez_slam",
+                                                    "cameraItems",
+                                                    name,
+                                                    "info_topic",
+                                                  ],
+                                                ]);
+                                                form_localization.setFieldsValue(
+                                                  {
+                                                    cameraItems: {
+                                                      [name]: {
+                                                        info_topic:
+                                                          originLocalInfo
+                                                            .ez_slam
+                                                            .cameraItems[index]
+                                                            .info_topic ||
+                                                          initData.camera
+                                                            .info_topic,
+                                                      },
+                                                    },
+                                                  }
+                                                );
+                                                onFormChange();
+                                              }}
                                             >
                                               초기화
                                             </Button>
@@ -1585,9 +1731,8 @@ export default function Localization() {
                                             <Input
                                               style={{ width: "300px" }}
                                               defaultValue={
-                                                localInfo.ez_slam.cameraItems[
-                                                  index
-                                                ].frame_id
+                                                originLocalInfo.ez_slam
+                                                  .cameraItems[index].frame_id
                                               }
                                               onChange={(e) =>
                                                 handleItemChange(
@@ -1611,14 +1756,32 @@ export default function Localization() {
                                             <Button
                                               size="small"
                                               style={{ marginLeft: "auto" }}
-                                              onClick={() =>
-                                                handleItemReset(
-                                                  "cameraItems",
-                                                  "frame_id",
-                                                  index,
-                                                  initData.camera.frame_id
-                                                )
-                                              }
+                                              onClick={() => {
+                                                form_localization.resetFields([
+                                                  [
+                                                    "ez_slam",
+                                                    "cameraItems",
+                                                    name,
+                                                    "frame_id",
+                                                  ],
+                                                ]);
+                                                form_localization.setFieldsValue(
+                                                  {
+                                                    cameraItems: {
+                                                      [name]: {
+                                                        frame_id:
+                                                          originLocalInfo
+                                                            .ez_slam
+                                                            .cameraItems[index]
+                                                            .frame_id ||
+                                                          initData.camera
+                                                            .frame_id,
+                                                      },
+                                                    },
+                                                  }
+                                                );
+                                                onFormChange();
+                                              }}
                                             >
                                               초기화
                                             </Button>
@@ -1633,9 +1796,9 @@ export default function Localization() {
                                             <InputNumber
                                               step={0.1}
                                               defaultValue={
-                                                localInfo.ez_slam.cameraItems[
-                                                  index
-                                                ].sensor_min_range
+                                                originLocalInfo.ez_slam
+                                                  .cameraItems[index]
+                                                  .sensor_min_range
                                               }
                                               onChange={(value) =>
                                                 handleItemChange(
@@ -1659,15 +1822,32 @@ export default function Localization() {
                                             <Button
                                               size="small"
                                               style={{ marginLeft: "auto" }}
-                                              onClick={() =>
-                                                handleItemReset(
-                                                  "cameraItems",
-                                                  "sensor_min_range",
-                                                  index,
-                                                  initData.camera
-                                                    .sensor_min_range
-                                                )
-                                              }
+                                              onClick={() => {
+                                                form_localization.resetFields([
+                                                  [
+                                                    "ez_slam",
+                                                    "cameraItems",
+                                                    name,
+                                                    "sensor_min_range",
+                                                  ],
+                                                ]);
+                                                form_localization.setFieldsValue(
+                                                  {
+                                                    cameraItems: {
+                                                      [name]: {
+                                                        sensor_min_range:
+                                                          originLocalInfo
+                                                            .ez_slam
+                                                            .cameraItems[index]
+                                                            .sensor_min_range ||
+                                                          initData.camera
+                                                            .sensor_min_range,
+                                                      },
+                                                    },
+                                                  }
+                                                );
+                                                onFormChange();
+                                              }}
                                             >
                                               초기화
                                             </Button>
@@ -1682,9 +1862,9 @@ export default function Localization() {
                                             <InputNumber
                                               step={0.1}
                                               defaultValue={
-                                                localInfo.ez_slam.cameraItems[
-                                                  index
-                                                ].sensor_max_range
+                                                originLocalInfo.ez_slam
+                                                  .cameraItems[index]
+                                                  .sensor_max_range
                                               }
                                               onChange={(value) =>
                                                 handleItemChange(
@@ -1708,15 +1888,32 @@ export default function Localization() {
                                             <Button
                                               size="small"
                                               style={{ marginLeft: "auto" }}
-                                              onClick={() =>
-                                                handleItemReset(
-                                                  "cameraItems",
-                                                  "sensor_max_range",
-                                                  index,
-                                                  initData.camera
-                                                    .sensor_max_range
-                                                )
-                                              }
+                                              onClick={() => {
+                                                form_localization.resetFields([
+                                                  [
+                                                    "ez_slam",
+                                                    "cameraItems",
+                                                    name,
+                                                    "sensor_max_range",
+                                                  ],
+                                                ]);
+                                                form_localization.setFieldsValue(
+                                                  {
+                                                    cameraItems: {
+                                                      [name]: {
+                                                        sensor_max_range:
+                                                          originLocalInfo
+                                                            .ez_slam
+                                                            .cameraItems[index]
+                                                            .sensor_max_range ||
+                                                          initData.camera
+                                                            .sensor_max_range,
+                                                      },
+                                                    },
+                                                  }
+                                                );
+                                                onFormChange();
+                                              }}
                                             >
                                               초기화
                                             </Button>
@@ -1728,40 +1925,51 @@ export default function Localization() {
                                           name={[name, "use_camera_info"]}
                                         >
                                           <HorizonDiv>
-                                            <Select
-                                              style={{ width: "300px" }}
-                                              defaultValue={
-                                                localInfo.ez_slam.cameraItems[
-                                                  index
-                                                ].use_camera_info
-                                              }
-                                              onChange={(value) =>
-                                                handleItemChange(
-                                                  "cameraItems",
-                                                  "use_camera_info",
-                                                  value,
-                                                  index
-                                                )
-                                              }
-                                              options={[
-                                                { value: true, label: "True" },
-                                                {
-                                                  value: false,
-                                                  label: "False",
-                                                },
-                                              ]}
-                                            />
-                                            <Tooltip title="USE CAMERA INFO">
-                                              <MdHelp
-                                                style={{
-                                                  fontSize: "20px",
-                                                  color: "#000",
-                                                  verticalAlign: "middle",
-                                                  paddingBottom: "2px",
-                                                }}
+                                            <div
+                                              style={{
+                                                display: "flex",
+                                                alignItems: "center",
+                                                gap: "8px",
+                                              }}
+                                            >
+                                              <Select
+                                                style={{ width: "300px" }}
+                                                defaultValue={
+                                                  localInfo.ez_slam.cameraItems[
+                                                    index
+                                                  ].use_camera_info
+                                                }
+                                                onChange={(value) =>
+                                                  handleItemChange(
+                                                    "cameraItems",
+                                                    "use_camera_info",
+                                                    value,
+                                                    index
+                                                  )
+                                                }
+                                                options={[
+                                                  {
+                                                    value: true,
+                                                    label: "True",
+                                                  },
+                                                  {
+                                                    value: false,
+                                                    label: "False",
+                                                  },
+                                                ]}
                                               />
-                                            </Tooltip>
-                                            <Button
+                                              <Tooltip title="USE CAMERA INFO">
+                                                <MdHelp
+                                                  style={{
+                                                    fontSize: "20px",
+                                                    color: "#000",
+                                                    verticalAlign: "middle",
+                                                    paddingBottom: "2px",
+                                                  }}
+                                                />
+                                              </Tooltip>
+                                            </div>
+                                            {/* <Button
                                               size="small"
                                               style={{ marginLeft: "auto" }}
                                               onClick={() =>
@@ -1775,7 +1983,7 @@ export default function Localization() {
                                               }
                                             >
                                               초기화
-                                            </Button>
+                                            </Button> */}
                                           </HorizonDiv>
                                         </Form.Item>
 
@@ -1784,9 +1992,8 @@ export default function Localization() {
                                             <Input
                                               style={{ width: "300px" }}
                                               defaultValue={arrayToString(
-                                                localInfo.ez_slam.cameraItems[
-                                                  index
-                                                ].d
+                                                originLocalInfo.ez_slam
+                                                  .cameraItems[index].d
                                               )}
                                               onChange={(e) =>
                                                 handleItemChange(
@@ -1810,14 +2017,34 @@ export default function Localization() {
                                             <Button
                                               size="small"
                                               style={{ marginLeft: "auto" }}
-                                              onClick={() =>
-                                                handleItemReset(
-                                                  "cameraItems",
-                                                  "d",
-                                                  index,
-                                                  initData.camera.d
-                                                )
-                                              }
+                                              onClick={() => {
+                                                form_localization.resetFields([
+                                                  [
+                                                    "ez_slam",
+                                                    "cameraItems",
+                                                    name,
+                                                    "d",
+                                                  ],
+                                                ]);
+                                                form_localization.setFieldsValue(
+                                                  {
+                                                    cameraItems: {
+                                                      [name]: {
+                                                        d:
+                                                          arrayToString(
+                                                            originLocalInfo
+                                                              .ez_slam
+                                                              .cameraItems[
+                                                              index
+                                                            ].d
+                                                          ) ||
+                                                          initData.camera.d,
+                                                      },
+                                                    },
+                                                  }
+                                                );
+                                                onFormChange();
+                                              }}
                                             >
                                               초기화
                                             </Button>
@@ -1829,9 +2056,8 @@ export default function Localization() {
                                             <Input
                                               style={{ width: "300px" }}
                                               defaultValue={arrayToString(
-                                                localInfo.ez_slam.cameraItems[
-                                                  index
-                                                ].k
+                                                originLocalInfo.ez_slam
+                                                  .cameraItems[index].k
                                               )}
                                               onChange={(e) =>
                                                 handleItemChange(
@@ -1855,14 +2081,34 @@ export default function Localization() {
                                             <Button
                                               size="small"
                                               style={{ marginLeft: "auto" }}
-                                              onClick={() =>
-                                                handleItemReset(
-                                                  "cameraItems",
-                                                  "k",
-                                                  index,
-                                                  initData.camera.k
-                                                )
-                                              }
+                                              onClick={() => {
+                                                form_localization.resetFields([
+                                                  [
+                                                    "ez_slam",
+                                                    "cameraItems",
+                                                    name,
+                                                    "k",
+                                                  ],
+                                                ]);
+                                                form_localization.setFieldsValue(
+                                                  {
+                                                    cameraItems: {
+                                                      [name]: {
+                                                        k:
+                                                          arrayToString(
+                                                            originLocalInfo
+                                                              .ez_slam
+                                                              .cameraItems[
+                                                              index
+                                                            ].k
+                                                          ) ||
+                                                          initData.camera.k,
+                                                      },
+                                                    },
+                                                  }
+                                                );
+                                                onFormChange();
+                                              }}
                                             >
                                               초기화
                                             </Button>
@@ -2012,9 +2258,8 @@ export default function Localization() {
                                             <Input
                                               style={{ width: "300px" }}
                                               defaultValue={
-                                                localInfo.ez_slam.imuItems[
-                                                  index
-                                                ].topic
+                                                originLocalInfo.ez_slam
+                                                  .imuItems[index].topic
                                               }
                                               onChange={(e) =>
                                                 handleItemChange(
@@ -2038,14 +2283,31 @@ export default function Localization() {
                                             <Button
                                               size="small"
                                               style={{ marginLeft: "auto" }}
-                                              onClick={() =>
-                                                handleItemReset(
-                                                  "imuItems",
-                                                  "topic",
-                                                  index,
-                                                  initData.imu.topic
-                                                )
-                                              }
+                                              onClick={() => {
+                                                form_localization.resetFields([
+                                                  [
+                                                    "ez_slam",
+                                                    "imuItems",
+                                                    name,
+                                                    "topic",
+                                                  ],
+                                                ]);
+                                                form_localization.setFieldsValue(
+                                                  {
+                                                    imuItems: {
+                                                      [name]: {
+                                                        topic:
+                                                          originLocalInfo
+                                                            .ez_slam.imuItems[
+                                                            index
+                                                          ].topic ||
+                                                          initData.imu.topic,
+                                                      },
+                                                    },
+                                                  }
+                                                );
+                                                onFormChange();
+                                              }}
                                             >
                                               초기화
                                             </Button>
