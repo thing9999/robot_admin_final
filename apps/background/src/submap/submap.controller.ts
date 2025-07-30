@@ -21,4 +21,24 @@ export class SubmapController {
       return e;
     }
   }
+
+  @Get("save")
+  async setSave(@Query("map") lmap: string) {
+    const parseMap = JSON.parse(lmap);
+    console.log(parseMap);
+    try {
+      this.valkeyService.pub(
+        "route_map_event",
+        JSON.stringify({
+          data: {
+            parseMap,
+          },
+          type: "route_map_event",
+        })
+      );
+      return "ok";
+    } catch (e) {
+      return e;
+    }
+  }
 }

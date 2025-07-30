@@ -15,7 +15,7 @@ import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 import { LineGeometry } from "three/addons/lines/LineGeometry.js";
 import {
   PathListAtom,
-  SelectedPath,
+  SelectedPoint,
   Ipp,
   CurrentAngleAtom,
   DeletePointAtom,
@@ -634,17 +634,7 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
       document.removeEventListener("mouseup", handleMouseUp);
       document.addEventListener("keydown", handleKeyDown);
     };
-  }, [
-    points,
-    setPoints,
-    setSelectedPoint,
-    setSelectedLine,
-    setMousePosition,
-    // scene,
-    // camera,
-    // gl,
-    // cc,
-  ]);
+  }, [points, setPoints, setSelectedPoint, setSelectedLine, setMousePosition]);
 
   useEffect(() => {
     selectedPointRef.current = selectedPoint;
