@@ -34,7 +34,7 @@ export const RouteMode = memo(() => {
     try {
       // 실제 서버 API 호출로 대체
       await fetch(
-        `http://${import.meta.env.VITE_SERVER_HOST_ADDR}/submap/save?map=${JSON.stringify(serverData.data)}`,
+        `http://${import.meta.env.VITE_SERVER_MQ}/submap/save?map=${JSON.stringify(serverData.data)}`,
         {
           method: "GET",
         }
