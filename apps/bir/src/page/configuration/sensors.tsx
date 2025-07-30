@@ -697,7 +697,8 @@ export default function Sensors() {
                                       lidarItems: {
                                         [field.name]: {
                                           topic_name:
-                                            lidarList[index].topic_name, // "topicName"으로 설정
+                                            lidarList[index].topic_name ||
+                                            initData.lidar.topic_name, // "topicName"으로 설정
                                         },
                                       },
                                     });
@@ -742,7 +743,9 @@ export default function Sensors() {
                                     form_sensor.setFieldsValue({
                                       lidarItems: {
                                         [field.name]: {
-                                          frame_id: lidarList[index].frame_id,
+                                          frame_id:
+                                            lidarList[index].frame_id ||
+                                            initData.lidar.frame_id,
                                         },
                                       },
                                     });
@@ -788,7 +791,8 @@ export default function Sensors() {
                                       lidarItems: {
                                         [field.name]: {
                                           ip_address:
-                                            lidarList[index].ip_address,
+                                            lidarList[index].ip_address ||
+                                            initData.lidar.ip_address,
                                         },
                                       },
                                     });
@@ -851,7 +855,8 @@ export default function Sensors() {
                                       lidarItems: {
                                         [field.name]: {
                                           poseX: to2Fix(
-                                            lidarList[index]?.pose.x
+                                            lidarList[index]?.pose.x ||
+                                              initData.lidar.poseX
                                           ),
                                         },
                                       },
@@ -904,7 +909,8 @@ export default function Sensors() {
                                       lidarItems: {
                                         [field.name]: {
                                           poseY: to2Fix(
-                                            lidarList[index]?.pose.y
+                                            lidarList[index]?.pose.y ||
+                                              initData.lidar.poseY
                                           ),
                                         },
                                       },
@@ -957,7 +963,8 @@ export default function Sensors() {
                                       lidarItems: {
                                         [field.name]: {
                                           poseZ: to2Fix(
-                                            lidarList[index]?.pose.z
+                                            lidarList[index]?.pose.z ||
+                                              initData.lidar.poseZ
                                           ),
                                         },
                                       },
@@ -1013,7 +1020,8 @@ export default function Sensors() {
                                       lidarItems: {
                                         [field.name]: {
                                           poseYaw: to2Fix(
-                                            lidarList[index]?.pose.yaw
+                                            lidarList[index]?.pose.yaw ||
+                                              initData.lidar.poseYaw
                                           ),
                                         },
                                       },
@@ -1069,7 +1077,8 @@ export default function Sensors() {
                                       lidarItems: {
                                         [field.name]: {
                                           posePitch: to2Fix(
-                                            lidarList[index]?.pose.pitch
+                                            lidarList[index]?.pose.pitch ||
+                                              initData.lidar.posePitch
                                           ),
                                         },
                                       },
@@ -1125,7 +1134,8 @@ export default function Sensors() {
                                       lidarItems: {
                                         [field.name]: {
                                           poseRoll: to2Fix(
-                                            lidarList[index]?.pose.roll
+                                            lidarList[index]?.pose.roll ||
+                                              initData.lidar.poseRoll
                                           ),
                                         },
                                       },
@@ -1303,7 +1313,8 @@ export default function Sensors() {
                                       cameraItems: {
                                         [field.name]: {
                                           camera_name:
-                                            cameraList[index].camera_name,
+                                            cameraList[index].camera_name ||
+                                            initData.camera.camera_name,
                                         },
                                       },
                                     });
@@ -1348,7 +1359,9 @@ export default function Sensors() {
                                     form_sensor.setFieldsValue({
                                       cameraItems: {
                                         [field.name]: {
-                                          frame_id: cameraList[index].frame_id,
+                                          frame_id:
+                                            cameraList[index].frame_id ||
+                                            initData.camera.frame_id,
                                         },
                                       },
                                     });
@@ -1394,7 +1407,8 @@ export default function Sensors() {
                                       cameraItems: {
                                         [field.name]: {
                                           serial_no:
-                                            cameraList[index].serial_no,
+                                            cameraList[index].serial_no ||
+                                            initData.camera.serial_no,
                                         },
                                       },
                                     });
@@ -1456,9 +1470,9 @@ export default function Sensors() {
                                     form_sensor.setFieldsValue({
                                       cameraItems: {
                                         [field.name]: {
-                                          poseX: to2Fix(
-                                            cameraList[index]?.pose.x
-                                          ),
+                                          poseX:
+                                            to2Fix(cameraList[index]?.pose.x) ||
+                                            initData.camera.poseX,
                                         },
                                       },
                                     });
@@ -1509,9 +1523,9 @@ export default function Sensors() {
                                     form_sensor.setFieldsValue({
                                       cameraItems: {
                                         [field.name]: {
-                                          poseX: to2Fix(
-                                            cameraList[index]?.pose.y
-                                          ),
+                                          poseY:
+                                            to2Fix(cameraList[index]?.pose.y) ||
+                                            initData.camera.poseY,
                                         },
                                       },
                                     });
@@ -1563,7 +1577,8 @@ export default function Sensors() {
                                       cameraItems: {
                                         [field.name]: {
                                           poseZ: to2Fix(
-                                            cameraList[index]?.pose.z
+                                            cameraList[index]?.pose.z ||
+                                              initData.camera.poseZ
                                           ),
                                         },
                                       },
@@ -1619,7 +1634,8 @@ export default function Sensors() {
                                       cameraItems: {
                                         [field.name]: {
                                           poseYaw: to2Fix(
-                                            cameraList[index]?.pose.yaw
+                                            cameraList[index]?.pose.yaw ||
+                                              initData.camera.poseYaw
                                           ),
                                         },
                                       },
@@ -1675,7 +1691,8 @@ export default function Sensors() {
                                       cameraItems: {
                                         [field.name]: {
                                           posePitch: to2Fix(
-                                            cameraList[index]?.pose.pitch
+                                            cameraList[index]?.pose.pitch ||
+                                              initData.camera.posePitch
                                           ),
                                         },
                                       },
@@ -1731,7 +1748,8 @@ export default function Sensors() {
                                       cameraItems: {
                                         [field.name]: {
                                           poseRoll: to2Fix(
-                                            cameraList[index]?.pose.roll
+                                            cameraList[index]?.pose.roll ||
+                                              initData.camera.poseRoll
                                           ),
                                         },
                                       },
