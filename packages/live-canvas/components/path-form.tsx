@@ -6,8 +6,8 @@ import React, {
   useMemo,
   memo,
 } from "react";
-import { Button } from "antd";
-import { DeleteOutlined } from "@ant-design/icons";
+import { Button, Input, Modal } from "antd";
+import { DeleteOutlined, BarsOutlined } from "@ant-design/icons";
 import { useAtom } from "jotai";
 import {
   SelectedPoint,
@@ -66,7 +66,14 @@ const InputAngle = memo(({ row, setPathListData }) => {
 
 // PathRow 컴포넌트
 const PathRow = React.memo(
-  ({ row, idx, setPathListData, pathListData, setSelectedPathData }) => {
+  ({
+    row,
+    idx,
+    setPathListData,
+    pathListData,
+    setSelectedPathData,
+    showModal,
+  }) => {
     const [deletePointAtom, setDeletePointAtom] = useAtom(DeletePointAtom);
     const handleDeletePoint = (idx: string) => {
       const updatedList = pathListData.filter((point) => point.idx !== idx);
@@ -95,6 +102,12 @@ const PathRow = React.memo(
           <Button
             type="text"
             danger
+            icon={<BarsOutlined />}
+            onClick={() => showModal()}
+          />
+          <Button
+            type="text"
+            danger
             icon={<DeleteOutlined />}
             style={{ color: "#ff4d4f" }}
             onClick={(e) => {
@@ -115,14 +128,19 @@ const PathForm = () => {
   const [pathListData, setPathListData] = useAtom(PathListAtom);
   const pointListRef = useRef(null);
 
-  // useEffect(() => {
-  //   console.log("dfsdfsdfsdfsdfsdf");
-  //   console.log(selectedPathData);
-  //   console.log(edges);
-  //   // edges.forEach((ed) => {
-  //   //   console.log(ed.source);
-  //   // });
-  // }, [selectedPathData, edges]);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const showModal = () => {
+    setIsModalOpen(true);
+  };
+
+  const handleOk = () => {
+    setIsModalOpen(false);
+  };
+
+  const handleCancel = () => {
+    setIsModalOpen(false);
+  };
 
   const memoPathListData = useMemo(() => pathListData, [pathListData]);
 
@@ -143,11 +161,44 @@ const PathForm = () => {
 
   return (
     <>
+      <Modal
+        title="Path Attribute"
+        closable={{ "aria-label": "Custom Close Button" }}
+        open={isModalOpen}
+        onOk={handleOk}
+        onCancel={handleCancel}
+      >
+        <h5>New attribute</h5>
+        <div style={{ display: "flex", flexDirection: "row" }}>
+          <Input placeholder="key" />
+          &nbsp;
+          <Input placeholder="value" />
+          &nbsp;
+          <Button> Submit</Button>
+        </div>
+        &nbsp;
+        <h5>Attribute list</h5>
+        {[1, 2, 3].map(() => {
+          return (
+            <>
+              <div style={{ display: "flex", flexDirection: "row" }}>
+                <Input placeholder="key" />
+                &nbsp;
+                <Input placeholder="value" />
+                &nbsp;
+                <Button> Edit</Button>
+                &nbsp;
+                <Button> Del</Button>
+              </div>
+            </>
+          );
+        })}
+      </Modal>
       <div
         style={{
           display:
             !selectedPathData && pathListData.length === 0 ? "none" : "block",
-          zIndex: "9999",
+          zIndex: "1",
           position: "fixed",
           top: "100px",
           right: "20px",
@@ -164,14 +215,10 @@ const PathForm = () => {
         <div style={{ minHeight: "50px" }}>
           {selectedPathData && (
             <>
-              {/* <h5 style={{ color: "#ffffff" }}>Selected</h5> */}
               <table className="glass-table scale-in-center">
                 <thead>
                   <tr>
-                    <td>
-                      {/* {selectedPathData.idx &&
-                        selectedPathData.idx.split("-").pop()} */}
-                    </td>
+                    <td></td>
                     <td>
                       {selectedPathData.position.x
                         ? Number(selectedPathData.position.x.toFixed(3))
@@ -224,9 +271,7 @@ const PathForm = () => {
                     key={`${idx}`}
                     pathListData={pathListData}
                     setSelectedPathData={setSelectedPathData}
-                    // pathListData={memoPathListData}
-                    // setSelectedPathData={setSelectedPathData}
-                    // setPathListData={setPathListData}
+                    showModal={showModal}
                   />
                 );
               })}

@@ -355,68 +355,73 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
   // 서버로 데이터 전송
   const sendDataToServer = async () => {
     // 엣지 중복 제거
-    const edgeMap = new Map<string, { count: number; uuids: Set<string> }>();
-    const uniqueEdges = edges.filter((edge) => {
-      const key1 = `${edge.source}-${edge.target}`;
-      const key2 = `${edge.target}-${edge.source}`;
-      const entry = edgeMap.get(key1) ||
-        edgeMap.get(key2) || { count: 0, uuids: new Set() };
+    // const edgeMap = new Map<string, { count: number; uuids: Set<string> }>();
 
-      const sameDirectionExists = uniqueEdges.some(
-        (e) => e.source === edge.source && e.target === edge.target
-      );
-      if (
-        entry.count < 2 &&
-        !entry.uuids.has(edge.uuid) &&
-        !sameDirectionExists
-      ) {
-        entry.count += 1;
-        entry.uuids.add(edge.uuid);
-        edgeMap.set(key1, entry);
-        return true;
-      }
-      console.warn(
-        `Duplicate edge removed before sending: ${edge.source} -> ${edge.target}, UUID: ${edge.uuid}, NID: E${edge.nid}`
-      );
-      return false;
-    });
+    // const uniqueEdges = edges.filter((edge) => {
+    //   const key1 = `${edge.source}-${edge.target}`;
+    //   const key2 = `${edge.target}-${edge.source}`;
+    //   const entry = edgeMap.get(key1) ||
+    //     edgeMap.get(key2) || { count: 0, uuids: new Set() };
+
+    //   const sameDirectionExists = uniqueEdges.some(
+    //     (e) => e.source === edge.source && e.target === edge.target
+    //   );
+    //   if (
+    //     entry.count < 2 &&
+    //     !entry.uuids.has(edge.uuid) &&
+    //     !sameDirectionExists
+    //   ) {
+    //     entry.count += 1;
+    //     entry.uuids.add(edge.uuid);
+    //     edgeMap.set(key1, entry);
+    //     return true;
+    //   }
+    //   console.warn(
+    //     `Duplicate edge removed before sending: ${edge.source} -> ${edge.target}, UUID: ${edge.uuid}, NID: E${edge.nid}`
+    //   );
+    //   return false;
+    // });
 
     // 중복 제거된 엣지로 상태 업데이트
-    setEdges(uniqueEdges);
-    console.log(
-      "Edges after deduplication:",
-      uniqueEdges.map((e) => ({ ...e, nid: `E${e.nid}` }))
-    );
+    // setEdges(edges);
+    // console.log(
+    //   "Edges after deduplication:",
+    //   uniqueEdges.map((e) => ({ ...e, nid: `E${e.nid}` }))
+    // );
+
+    const lpoint = localStorage.getItem("route_map_point");
+    const ledges = localStorage.getItem("route_map_edges");
 
     const serverData: ServerData = {
       data: {
         route_map: {
           graph: {
-            nodes: points.map((point) => ({
-              attributes: point.params.reduce(
-                (acc, param) => ({ ...acc, [param.key]: param.val }),
-                {}
-              ),
-              name: point.name || `Node_${point.idx}`,
-              nid: point.nid,
-              pose: {
-                x: point.position.x,
-                y: point.position.y,
-                yaw: parseFloat(point.angle),
-              },
-              type: "Node",
-              uuid: point.idx,
-            })),
-            edges: uniqueEdges.map((edge) => ({
-              bidirectional: edge.bidirectional,
-              name: edge.name || `${edge.source}->${edge.target}`,
-              nid: edge.nid,
-              source: edge.source,
-              target: edge.target,
-              type: "edge",
-              uuid: edge.uuid,
-              weight: edge.weight || 1.0,
-            })),
+            nodes: lpoint,
+            //   points.map((point) => ({
+            //   attributes: point.params.reduce(
+            //     (acc, param) => ({ ...acc, [param.key]: param.val }),
+            //     {}
+            //   ),
+            //   name: point.name || `Node_${point.idx}`,
+            //   nid: point.nid,
+            //   pose: {
+            //     x: point.position.x,
+            //     y: point.position.y,
+            //     yaw: parseFloat(point.angle),
+            //   },
+            //   type: "Node",
+            //   uuid: point.idx,
+            // })),
+            edges: ledges,
+            //   edges.map((edge) => ({
+            //   name: edge.name || `${edge.source}->${edge.target}`,
+            //   nid: edge.nid,
+            //   source: edge.source,
+            //   target: edge.target,
+            //   type: "edge",
+            //   uuid: edge.uuid,
+            //   weight: edge.weight || 1.0,
+            // })),
           },
         },
       },
@@ -426,7 +431,10 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
     console.log("Sending data to server:", JSON.stringify(serverData, null, 2));
     try {
       // 실제 서버 API 호출로 대체
-      // await fetch("/api/route_map", { method: "POST", body: JSON.stringify(serverData) });
+      await fetch(`http://localhost:3000/submap/save`, {
+        method: "get",
+        body: JSON.stringify(serverData),
+      });
     } catch (error) {
       console.error("Failed to send data to server:", error);
     }
