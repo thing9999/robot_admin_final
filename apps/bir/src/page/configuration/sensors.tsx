@@ -127,7 +127,7 @@ export default function Sensors() {
   const YAML_NAME = "default_device.yaml";
 
   // 초기값
-  const initSensors = {
+  const initData = {
     lidar: {
       type: "nanoScan3",
       topic_name: "topicName",
@@ -490,32 +490,32 @@ export default function Sensors() {
                         return;
                       }
                       add({
-                        type: initSensors.lidar.type,
-                        topic_name: initSensors.lidar.topic_name,
-                        frame_id: initSensors.lidar.frame_id,
-                        ip_address: initSensors.lidar.ip_address,
-                        poseX: initSensors.lidar.poseX,
-                        poseY: initSensors.lidar.poseY,
-                        poseZ: initSensors.lidar.poseZ,
-                        poseYaw: initSensors.lidar.poseYaw,
-                        posePitch: initSensors.lidar.posePitch,
-                        poseRoll: initSensors.lidar.poseRoll,
+                        type: initData.lidar.type,
+                        topic_name: initData.lidar.topic_name,
+                        frame_id: initData.lidar.frame_id,
+                        ip_address: initData.lidar.ip_address,
+                        poseX: initData.lidar.poseX,
+                        poseY: initData.lidar.poseY,
+                        poseZ: initData.lidar.poseZ,
+                        poseYaw: initData.lidar.poseYaw,
+                        posePitch: initData.lidar.posePitch,
+                        poseRoll: initData.lidar.poseRoll,
                       });
                       setLidarList((prev) => [
                         ...prev,
                         {
                           // 기본 데이터 세팅
-                          type: initSensors.lidar.type,
-                          topic_name: initSensors.lidar.topic_name,
-                          frame_id: initSensors.lidar.frame_id,
-                          ip_address: initSensors.lidar.ip_address,
+                          type: initData.lidar.type,
+                          topic_name: initData.lidar.topic_name,
+                          frame_id: initData.lidar.frame_id,
+                          ip_address: initData.lidar.ip_address,
                           pose: {
-                            x: initSensors.lidar.poseX,
-                            y: initSensors.lidar.poseY,
-                            z: initSensors.lidar.poseZ,
-                            yaw: initSensors.lidar.poseYaw,
-                            pitch: initSensors.lidar.posePitch,
-                            roll: initSensors.lidar.poseRoll,
+                            x: initData.lidar.poseX,
+                            y: initData.lidar.poseY,
+                            z: initData.lidar.poseZ,
+                            yaw: initData.lidar.poseYaw,
+                            pitch: initData.lidar.posePitch,
+                            roll: initData.lidar.poseRoll,
                           },
                         },
                       ]);
@@ -580,63 +580,88 @@ export default function Sensors() {
                           <>
                             <Form.Item label="Type" name={[field.name, "type"]}>
                               <HorizonDiv>
-                                <Select
-                                  style={{ width: 300 }}
-                                  placeholder="LiDAR Type"
-                                  defaultValue={lidarList[index].type}
-                                  options={LIDAR_TYPE_LIST.map((item) => ({
-                                    label: item,
-                                    value: item,
-                                  }))}
-                                  onChange={(value) => {
+                                <div
+                                  style={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: "8px",
+                                  }}
+                                >
+                                  <Select
+                                    style={{ width: 300 }}
+                                    placeholder="LiDAR Type"
+                                    defaultValue={lidarList[index].type}
+                                    options={LIDAR_TYPE_LIST.map((item) => ({
+                                      label: item,
+                                      value: item,
+                                    }))}
+                                    onChange={(value) => {
+                                      form_sensor.setFieldsValue({
+                                        lidarItems: {
+                                          [field.name]: {
+                                            type: value,
+                                          },
+                                        },
+                                      });
+                                      onFormChange();
+                                    }}
+                                    // dropdownRender={(menu) => (
+                                    //   <>
+                                    //     {menu}
+                                    //     <Divider style={{ margin: "8px 0" }} />
+                                    //     <Space style={{ padding: "0 8px 4px" }}>
+                                    //       <Input
+                                    //         placeholder="Please enter item"
+                                    //         ref={inputRef}
+                                    //         value={name}
+                                    //         onChange={onNameChange}
+                                    //         onKeyDown={(e) => e.stopPropagation()}
+                                    //       />
+                                    //       <Button
+                                    //         type="text"
+                                    //         icon={<PlusOutlined />}
+                                    //         onClick={addItem}
+                                    //       >
+                                    //         Add LiDAR Type
+                                    //       </Button>
+                                    //     </Space>
+                                    //   </>
+                                    // )}
+                                  />
+                                  <Tooltip title="LiDAR Type">
+                                    <MdHelp
+                                      style={{
+                                        fontSize: "20px",
+                                        color: "#000",
+                                        verticalAlign: "middle",
+                                        paddingBottom: "2px",
+                                      }}
+                                    />
+                                  </Tooltip>
+                                </div>
+                                {/* <Button
+                                  size="small"
+                                  style={{ marginLeft: "auto" }}
+                                  onClick={() => {
+                                    // 특정 필드 초기화
+                                    form_sensor.resetFields([
+                                      ["lidarItems", field.name, "type"],
+                                    ]);
+
                                     form_sensor.setFieldsValue({
                                       lidarItems: {
                                         [field.name]: {
-                                          type: value,
+                                          type: lidarList[index].type,
                                         },
                                       },
                                     });
+
+                                    // 폼 데이터 변경 반영
                                     onFormChange();
                                   }}
-                                  // dropdownRender={(menu) => (
-                                  //   <>
-                                  //     {menu}
-                                  //     <Divider style={{ margin: "8px 0" }} />
-                                  //     <Space style={{ padding: "0 8px 4px" }}>
-                                  //       <Input
-                                  //         placeholder="Please enter item"
-                                  //         ref={inputRef}
-                                  //         value={name}
-                                  //         onChange={onNameChange}
-                                  //         onKeyDown={(e) => e.stopPropagation()}
-                                  //       />
-                                  //       <Button
-                                  //         type="text"
-                                  //         icon={<PlusOutlined />}
-                                  //         onClick={addItem}
-                                  //       >
-                                  //         Add LiDAR Type
-                                  //       </Button>
-                                  //     </Space>
-                                  //   </>
-                                  // )}
-                                />
-                                <Tooltip title="LiDAR Type">
-                                  <MdHelp
-                                    style={{
-                                      fontSize: "20px",
-                                      color: "#000",
-                                      verticalAlign: "middle",
-                                      paddingBottom: "2px",
-                                    }}
-                                  />
-                                </Tooltip>
-                                <Button
-                                  size="small"
-                                  style={{ marginLeft: "auto" }}
                                 >
                                   초기화
-                                </Button>
+                                </Button> */}
                               </HorizonDiv>
                             </Form.Item>
 
@@ -662,6 +687,24 @@ export default function Sensors() {
                                 <Button
                                   size="small"
                                   style={{ marginLeft: "auto" }}
+                                  onClick={() => {
+                                    // 특정 필드 초기화
+                                    form_sensor.resetFields([
+                                      ["lidarItems", field.name, "topic_name"],
+                                    ]);
+
+                                    form_sensor.setFieldsValue({
+                                      lidarItems: {
+                                        [field.name]: {
+                                          topic_name:
+                                            lidarList[index].topic_name, // "topicName"으로 설정
+                                        },
+                                      },
+                                    });
+
+                                    // 폼 데이터 변경 반영
+                                    onFormChange();
+                                  }}
                                 >
                                   초기화
                                 </Button>
@@ -690,6 +733,23 @@ export default function Sensors() {
                                 <Button
                                   size="small"
                                   style={{ marginLeft: "auto" }}
+                                  onClick={() => {
+                                    // 특정 필드 초기화
+                                    form_sensor.resetFields([
+                                      ["lidarItems", field.name, "frame_id"],
+                                    ]);
+
+                                    form_sensor.setFieldsValue({
+                                      lidarItems: {
+                                        [field.name]: {
+                                          frame_id: lidarList[index].frame_id,
+                                        },
+                                      },
+                                    });
+
+                                    // 폼 데이터 변경 반영
+                                    onFormChange();
+                                  }}
                                 >
                                   초기화
                                 </Button>
@@ -718,6 +778,24 @@ export default function Sensors() {
                                 <Button
                                   size="small"
                                   style={{ marginLeft: "auto" }}
+                                  onClick={() => {
+                                    // 특정 필드 초기화
+                                    form_sensor.resetFields([
+                                      ["lidarItems", field.name, "ip_address"],
+                                    ]);
+
+                                    form_sensor.setFieldsValue({
+                                      lidarItems: {
+                                        [field.name]: {
+                                          ip_address:
+                                            lidarList[index].ip_address,
+                                        },
+                                      },
+                                    });
+
+                                    // 폼 데이터 변경 반영
+                                    onFormChange();
+                                  }}
                                 >
                                   초기화
                                 </Button>
@@ -763,6 +841,25 @@ export default function Sensors() {
                                 <Button
                                   size="small"
                                   style={{ marginLeft: "auto" }}
+                                  onClick={() => {
+                                    // 특정 필드 초기화
+                                    form_sensor.resetFields([
+                                      ["lidarItems", field.name, "poseX"],
+                                    ]);
+
+                                    form_sensor.setFieldsValue({
+                                      lidarItems: {
+                                        [field.name]: {
+                                          poseX: to2Fix(
+                                            lidarList[index]?.pose.x
+                                          ),
+                                        },
+                                      },
+                                    });
+
+                                    // 폼 데이터 변경 반영
+                                    onFormChange();
+                                  }}
                                 >
                                   초기화
                                 </Button>
@@ -797,6 +894,25 @@ export default function Sensors() {
                                 <Button
                                   size="small"
                                   style={{ marginLeft: "auto" }}
+                                  onClick={() => {
+                                    // 특정 필드 초기화
+                                    form_sensor.resetFields([
+                                      ["lidarItems", field.name, "poseY"],
+                                    ]);
+
+                                    form_sensor.setFieldsValue({
+                                      lidarItems: {
+                                        [field.name]: {
+                                          poseY: to2Fix(
+                                            lidarList[index]?.pose.y
+                                          ),
+                                        },
+                                      },
+                                    });
+
+                                    // 폼 데이터 변경 반영
+                                    onFormChange();
+                                  }}
                                 >
                                   초기화
                                 </Button>
@@ -831,6 +947,25 @@ export default function Sensors() {
                                 <Button
                                   size="small"
                                   style={{ marginLeft: "auto" }}
+                                  onClick={() => {
+                                    // 특정 필드 초기화
+                                    form_sensor.resetFields([
+                                      ["lidarItems", field.name, "poseZ"],
+                                    ]);
+
+                                    form_sensor.setFieldsValue({
+                                      lidarItems: {
+                                        [field.name]: {
+                                          poseZ: to2Fix(
+                                            lidarList[index]?.pose.z
+                                          ),
+                                        },
+                                      },
+                                    });
+
+                                    // 폼 데이터 변경 반영
+                                    onFormChange();
+                                  }}
                                 >
                                   초기화
                                 </Button>
@@ -868,6 +1003,25 @@ export default function Sensors() {
                                 <Button
                                   size="small"
                                   style={{ marginLeft: "auto" }}
+                                  onClick={() => {
+                                    // 특정 필드 초기화
+                                    form_sensor.resetFields([
+                                      ["lidarItems", field.name, "poseYaw"],
+                                    ]);
+
+                                    form_sensor.setFieldsValue({
+                                      lidarItems: {
+                                        [field.name]: {
+                                          poseYaw: to2Fix(
+                                            lidarList[index]?.pose.yaw
+                                          ),
+                                        },
+                                      },
+                                    });
+
+                                    // 폼 데이터 변경 반영
+                                    onFormChange();
+                                  }}
                                 >
                                   초기화
                                 </Button>
@@ -905,6 +1059,25 @@ export default function Sensors() {
                                 <Button
                                   size="small"
                                   style={{ marginLeft: "auto" }}
+                                  onClick={() => {
+                                    // 특정 필드 초기화
+                                    form_sensor.resetFields([
+                                      ["lidarItems", field.name, "posePitch"],
+                                    ]);
+
+                                    form_sensor.setFieldsValue({
+                                      lidarItems: {
+                                        [field.name]: {
+                                          posePitch: to2Fix(
+                                            lidarList[index]?.pose.pitch
+                                          ),
+                                        },
+                                      },
+                                    });
+
+                                    // 폼 데이터 변경 반영
+                                    onFormChange();
+                                  }}
                                 >
                                   초기화
                                 </Button>
@@ -942,6 +1115,25 @@ export default function Sensors() {
                                 <Button
                                   size="small"
                                   style={{ marginLeft: "auto" }}
+                                  onClick={() => {
+                                    // 특정 필드 초기화
+                                    form_sensor.resetFields([
+                                      ["lidarItems", field.name, "poseRoll"],
+                                    ]);
+
+                                    form_sensor.setFieldsValue({
+                                      lidarItems: {
+                                        [field.name]: {
+                                          poseRoll: to2Fix(
+                                            lidarList[index]?.pose.roll
+                                          ),
+                                        },
+                                      },
+                                    });
+
+                                    // 폼 데이터 변경 반영
+                                    onFormChange();
+                                  }}
                                 >
                                   초기화
                                 </Button>
@@ -991,28 +1183,28 @@ export default function Sensors() {
                         return;
                       }
                       add({
-                        camera_name: initSensors.camera.camera_name,
-                        frame_id: initSensors.camera.frame_id,
-                        serial_no: initSensors.camera.serial_no,
-                        poseX: initSensors.camera.poseX,
-                        poseY: initSensors.camera.poseY,
-                        poseYaw: initSensors.camera.poseYaw,
-                        posePitch: initSensors.camera.posePitch,
-                        poseRoll: initSensors.camera.poseRoll,
+                        camera_name: initData.camera.camera_name,
+                        frame_id: initData.camera.frame_id,
+                        serial_no: initData.camera.serial_no,
+                        poseX: initData.camera.poseX,
+                        poseY: initData.camera.poseY,
+                        poseYaw: initData.camera.poseYaw,
+                        posePitch: initData.camera.posePitch,
+                        poseRoll: initData.camera.poseRoll,
                       });
                       setCameraList((prev) => [
                         ...prev,
                         {
-                          camera_name: initSensors.camera.camera_name,
-                          frame_id: initSensors.camera.frame_id,
-                          serial_no: initSensors.camera.serial_no,
+                          camera_name: initData.camera.camera_name,
+                          frame_id: initData.camera.frame_id,
+                          serial_no: initData.camera.serial_no,
                           pose: {
-                            x: initSensors.camera.poseX,
-                            y: initSensors.camera.poseY,
-                            z: initSensors.camera.poseZ,
-                            yaw: initSensors.camera.poseYaw,
-                            pitch: initSensors.camera.posePitch,
-                            roll: initSensors.camera.poseRoll,
+                            x: initData.camera.poseX,
+                            y: initData.camera.poseY,
+                            z: initData.camera.poseZ,
+                            yaw: initData.camera.poseYaw,
+                            pitch: initData.camera.posePitch,
+                            roll: initData.camera.poseRoll,
                           },
                         },
                       ]);
@@ -1097,6 +1289,28 @@ export default function Sensors() {
                                 <Button
                                   size="small"
                                   style={{ marginLeft: "auto" }}
+                                  onClick={() => {
+                                    // 특정 필드 초기화
+                                    form_sensor.resetFields([
+                                      [
+                                        "cameraItems",
+                                        field.name,
+                                        "camera_name",
+                                      ],
+                                    ]);
+
+                                    form_sensor.setFieldsValue({
+                                      cameraItems: {
+                                        [field.name]: {
+                                          camera_name:
+                                            cameraList[index].camera_name,
+                                        },
+                                      },
+                                    });
+
+                                    // 폼 데이터 변경 반영
+                                    onFormChange();
+                                  }}
                                 >
                                   초기화
                                 </Button>
@@ -1125,6 +1339,23 @@ export default function Sensors() {
                                 <Button
                                   size="small"
                                   style={{ marginLeft: "auto" }}
+                                  onClick={() => {
+                                    // 특정 필드 초기화
+                                    form_sensor.resetFields([
+                                      ["cameraItems", field.name, "frame_id"],
+                                    ]);
+
+                                    form_sensor.setFieldsValue({
+                                      cameraItems: {
+                                        [field.name]: {
+                                          frame_id: cameraList[index].frame_id,
+                                        },
+                                      },
+                                    });
+
+                                    // 폼 데이터 변경 반영
+                                    onFormChange();
+                                  }}
                                 >
                                   초기화
                                 </Button>
@@ -1153,6 +1384,24 @@ export default function Sensors() {
                                 <Button
                                   size="small"
                                   style={{ marginLeft: "auto" }}
+                                  onClick={() => {
+                                    // 특정 필드 초기화
+                                    form_sensor.resetFields([
+                                      ["cameraItems", field.name, "serial_no"],
+                                    ]);
+
+                                    form_sensor.setFieldsValue({
+                                      cameraItems: {
+                                        [field.name]: {
+                                          serial_no:
+                                            cameraList[index].serial_no,
+                                        },
+                                      },
+                                    });
+
+                                    // 폼 데이터 변경 반영
+                                    onFormChange();
+                                  }}
                                 >
                                   초기화
                                 </Button>
@@ -1198,6 +1447,25 @@ export default function Sensors() {
                                 <Button
                                   size="small"
                                   style={{ marginLeft: "auto" }}
+                                  onClick={() => {
+                                    // 특정 필드 초기화
+                                    form_sensor.resetFields([
+                                      ["cameraItems", field.name, "poseX"],
+                                    ]);
+
+                                    form_sensor.setFieldsValue({
+                                      cameraItems: {
+                                        [field.name]: {
+                                          poseX: to2Fix(
+                                            cameraList[index]?.pose.x
+                                          ),
+                                        },
+                                      },
+                                    });
+
+                                    // 폼 데이터 변경 반영
+                                    onFormChange();
+                                  }}
                                 >
                                   초기화
                                 </Button>
@@ -1232,6 +1500,25 @@ export default function Sensors() {
                                 <Button
                                   size="small"
                                   style={{ marginLeft: "auto" }}
+                                  onClick={() => {
+                                    // 특정 필드 초기화
+                                    form_sensor.resetFields([
+                                      ["cameraItems", field.name, "poseY"],
+                                    ]);
+
+                                    form_sensor.setFieldsValue({
+                                      cameraItems: {
+                                        [field.name]: {
+                                          poseX: to2Fix(
+                                            cameraList[index]?.pose.y
+                                          ),
+                                        },
+                                      },
+                                    });
+
+                                    // 폼 데이터 변경 반영
+                                    onFormChange();
+                                  }}
                                 >
                                   초기화
                                 </Button>
@@ -1266,6 +1553,25 @@ export default function Sensors() {
                                 <Button
                                   size="small"
                                   style={{ marginLeft: "auto" }}
+                                  onClick={() => {
+                                    // 특정 필드 초기화
+                                    form_sensor.resetFields([
+                                      ["cameraItems", field.name, "poseZ"],
+                                    ]);
+
+                                    form_sensor.setFieldsValue({
+                                      cameraItems: {
+                                        [field.name]: {
+                                          poseZ: to2Fix(
+                                            cameraList[index]?.pose.z
+                                          ),
+                                        },
+                                      },
+                                    });
+
+                                    // 폼 데이터 변경 반영
+                                    onFormChange();
+                                  }}
                                 >
                                   초기화
                                 </Button>
@@ -1303,6 +1609,25 @@ export default function Sensors() {
                                 <Button
                                   size="small"
                                   style={{ marginLeft: "auto" }}
+                                  onClick={() => {
+                                    // 특정 필드 초기화
+                                    form_sensor.resetFields([
+                                      ["cameraItems", field.name, "poseYaw"],
+                                    ]);
+
+                                    form_sensor.setFieldsValue({
+                                      cameraItems: {
+                                        [field.name]: {
+                                          poseYaw: to2Fix(
+                                            cameraList[index]?.pose.yaw
+                                          ),
+                                        },
+                                      },
+                                    });
+
+                                    // 폼 데이터 변경 반영
+                                    onFormChange();
+                                  }}
                                 >
                                   초기화
                                 </Button>
@@ -1340,6 +1665,25 @@ export default function Sensors() {
                                 <Button
                                   size="small"
                                   style={{ marginLeft: "auto" }}
+                                  onClick={() => {
+                                    // 특정 필드 초기화
+                                    form_sensor.resetFields([
+                                      ["cameraItems", field.name, "posePitch"],
+                                    ]);
+
+                                    form_sensor.setFieldsValue({
+                                      cameraItems: {
+                                        [field.name]: {
+                                          posePitch: to2Fix(
+                                            cameraList[index]?.pose.pitch
+                                          ),
+                                        },
+                                      },
+                                    });
+
+                                    // 폼 데이터 변경 반영
+                                    onFormChange();
+                                  }}
                                 >
                                   초기화
                                 </Button>
@@ -1377,6 +1721,25 @@ export default function Sensors() {
                                 <Button
                                   size="small"
                                   style={{ marginLeft: "auto" }}
+                                  onClick={() => {
+                                    // 특정 필드 초기화
+                                    form_sensor.resetFields([
+                                      ["cameraItems", field.name, "poseRoll"],
+                                    ]);
+
+                                    form_sensor.setFieldsValue({
+                                      cameraItems: {
+                                        [field.name]: {
+                                          poseRoll: to2Fix(
+                                            cameraList[index]?.pose.roll
+                                          ),
+                                        },
+                                      },
+                                    });
+
+                                    // 폼 데이터 변경 반영
+                                    onFormChange();
+                                  }}
                                 >
                                   초기화
                                 </Button>

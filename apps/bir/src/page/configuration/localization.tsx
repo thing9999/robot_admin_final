@@ -531,7 +531,7 @@ export default function Localization() {
                         }}
                       >
                         <Select
-                          style={{ width: 500 }}
+                          style={{ width: 400 }}
                           placeholder="SLAM Type"
                           options={typeItems.map((item) => ({
                             label: item,
@@ -571,7 +571,7 @@ export default function Localization() {
                           }}
                         >
                           <Select
-                            style={{ width: 500 }}
+                            style={{ width: 400 }}
                             placeholder="SLAM Map"
                             optionLabelProp="value" // 선택된 항목은 value(단순 문자열)로 표시
                             onDropdownVisibleChange={(open) => {

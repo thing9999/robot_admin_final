@@ -93,6 +93,11 @@ export default function Vehicle() {
     });
   };
 
+  const onResetName = (fieldName: any) => {
+    console.log("여기 실행");
+    form_vehicle.resetFields([fieldName]);
+  };
+
   // handleInputNumberChange 수정: undefined 값 처리
   const handleInputNumberChange = (
     fieldName: string,
@@ -333,7 +338,7 @@ export default function Vehicle() {
           form={form_vehicle}
           name="vehicle_form_complex"
           onFinish={onFinish}
-          onValuesChange={onFormChange}
+          // onValuesChange={onFormChange}
           autoComplete="off"
         >
           <Space direction="vertical" size="middle" style={{ display: "flex" }}>
@@ -478,10 +483,6 @@ export default function Vehicle() {
                         }}
                       >
                         <Input
-                          // value={wheelInfo.distanceX}
-                          // onChange={(value) =>
-                          //   handleInputNumberChange(["distanceX"], value)
-                          // }
                           style={{ width: "300px" }}
                           defaultValue={
                             defaultDevice.robot?.base?.frame_id ||
@@ -499,45 +500,67 @@ export default function Vehicle() {
                           />
                         </Tooltip>
                       </div>
-                      {/* <Button size="small" style={{ marginLeft: "auto" }}>
-                      초기화
-                    </Button> */}
+                      <Button
+                        size="small"
+                        style={{ marginLeft: "auto" }}
+                        onClick={() => {
+                          // 특정 필드 초기화
+                          form_vehicle.resetFields(["frame_id"]);
+
+                          // 초기값 설정
+                          const initialFrameId =
+                            defaultDevice.robot?.base?.frame_id ||
+                            initRobot.base.frame_id;
+                          form_vehicle.setFieldsValue({
+                            frame_id: initialFrameId,
+                          });
+                        }}
+                      >
+                        초기화
+                      </Button>
                     </HorizonDiv>
                   </Form.Item>
                   <Form.Item label="Name" name="name">
                     <HorizonDiv>
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "8px",
+                      <Input
+                        // value={wheelInfo.distanceY}
+                        // onChange={(value) =>
+                        //   handleInputNumberChange(["distanceY"], value)
+                        // }
+                        style={{ width: "300px" }}
+                        defaultValue={
+                          defaultDevice?.robot?.base?.name ||
+                          initRobot.base.name
+                        }
+                      />
+                      <Tooltip title="NAME">
+                        <MdHelp
+                          style={{
+                            fontSize: "20px",
+                            color: "#000",
+                            verticalAlign: "middle",
+                            paddingBottom: "2px",
+                          }}
+                        />
+                      </Tooltip>
+                      <Button
+                        size="small"
+                        style={{ marginLeft: "auto" }}
+                        onClick={() => {
+                          // 특정 필드 초기화
+                          form_vehicle.resetFields(["name"]);
+
+                          // 초기값 설정
+                          const initialFrameId =
+                            defaultDevice.robot?.base?.name ||
+                            initRobot.base.name;
+                          form_vehicle.setFieldsValue({
+                            name: initialFrameId,
+                          });
                         }}
                       >
-                        <Input
-                          // value={wheelInfo.distanceY}
-                          // onChange={(value) =>
-                          //   handleInputNumberChange(["distanceY"], value)
-                          // }
-                          style={{ width: "300px" }}
-                          defaultValue={
-                            defaultDevice?.robot?.base?.name ||
-                            initRobot.base.name
-                          }
-                        />
-                        <Tooltip title="NAME">
-                          <MdHelp
-                            style={{
-                              fontSize: "20px",
-                              color: "#000",
-                              verticalAlign: "middle",
-                              paddingBottom: "2px",
-                            }}
-                          />
-                        </Tooltip>
-                        {/* <Button size="small" style={{ marginLeft: "auto" }}>
-                      초기화
-                    </Button> */}
-                      </div>
+                        초기화
+                      </Button>
                     </HorizonDiv>
                   </Form.Item>
                 </Card>
@@ -654,37 +677,79 @@ export default function Vehicle() {
                           <>
                             <Form.Item label="Type" name={[field.name, "type"]}>
                               <HorizonDiv>
-                                <Select
-                                  style={{ width: 300 }}
-                                  placeholder="Robot Shape"
-                                  defaultValue={
-                                    geometryList[index]?.type ||
-                                    initRobot.geometry.type
-                                  }
-                                  options={GEOMETRY_TYPE_LIST.map((item) => ({
-                                    label: item,
-                                    value: item,
-                                  }))}
-                                  onChange={(value) =>
-                                    handleTypeChange(field.name, value)
-                                  } // 새로운 핸들러 사용
-                                />
-                                <Tooltip title="Robot Shape">
-                                  <MdHelp
-                                    style={{
-                                      fontSize: "20px",
-                                      color: "#000",
-                                      verticalAlign: "middle",
-                                      paddingBottom: "2px",
+                                <div
+                                  style={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: "8px",
+                                  }}
+                                >
+                                  <Select
+                                    style={{ width: 300 }}
+                                    placeholder="Robot Shape"
+                                    defaultValue={
+                                      geometryList[index]?.type ||
+                                      initRobot.geometry.type
+                                    }
+                                    options={GEOMETRY_TYPE_LIST.map((item) => ({
+                                      label: item,
+                                      value: item,
+                                    }))}
+                                    onChange={(value) => {
+                                      handleTypeChange(field.name, value);
                                     }}
                                   />
-                                </Tooltip>
-                                <Button
+                                  <Tooltip title="Robot Shape">
+                                    <MdHelp
+                                      style={{
+                                        fontSize: "20px",
+                                        color: "#000",
+                                        verticalAlign: "middle",
+                                        paddingBottom: "2px",
+                                      }}
+                                    />
+                                  </Tooltip>
+                                </div>
+                                {/* <Button
                                   size="small"
                                   style={{ marginLeft: "auto" }}
+                                  onClick={() => {
+                                    // 특정 필드 초기화
+                                    form_vehicle.resetFields([
+                                      ["geometryItems", field.name, "type"],
+                                    ]);
+
+                                    // 초기값으로 설정
+                                    form_vehicle.setFieldsValue({
+                                      geometryItems: {
+                                        [field.name]: {
+                                          type: geometryList[index]?.type, // 초기값으로 설정
+                                        },
+                                      },
+                                    });
+
+                                    // 디버깅: 초기화 후 폼 값 확인
+                                    console.log(
+                                      "Form values after reset:",
+                                      form_vehicle.getFieldsValue()
+                                    );
+
+                                    // geometryList 동기화
+                                    // setGeometryList((prev) => {
+                                    //   const newList = [...prev];
+                                    //   newList[field.name] = {
+                                    //     ...newList[field.name],
+                                    //     type: initRobot.geometry.type,
+                                    //   };
+                                    //   return newList;
+                                    // });
+
+                                    // 폼 데이터 변경 반영
+                                    onFormChange();
+                                  }}
                                 >
                                   초기화
-                                </Button>
+                                </Button> */}
                               </HorizonDiv>
                             </Form.Item>
 
@@ -732,6 +797,32 @@ export default function Vehicle() {
                                         <Button
                                           size="small"
                                           style={{ marginLeft: "auto" }}
+                                          onClick={() => {
+                                            // 특정 필드 초기화
+                                            form_vehicle.resetFields([
+                                              [
+                                                "geometryItems",
+                                                field.name,
+                                                "centerX",
+                                              ],
+                                            ]);
+
+                                            form_vehicle.setFieldsValue({
+                                              geometryItems: {
+                                                [field.name]: {
+                                                  centerX:
+                                                    to2Fix(
+                                                      geometryList[index]
+                                                        ?.centerX
+                                                    ) ||
+                                                    initRobot.geometry.centerX,
+                                                },
+                                              },
+                                            });
+
+                                            // 폼 데이터 변경 반영
+                                            onFormChange();
+                                          }}
                                         >
                                           초기화
                                         </Button>
@@ -771,6 +862,32 @@ export default function Vehicle() {
                                         <Button
                                           size="small"
                                           style={{ marginLeft: "auto" }}
+                                          onClick={() => {
+                                            // 특정 필드 초기화
+                                            form_vehicle.resetFields([
+                                              [
+                                                "geometryItems",
+                                                field.name,
+                                                "centerY",
+                                              ],
+                                            ]);
+
+                                            form_vehicle.setFieldsValue({
+                                              geometryItems: {
+                                                [field.name]: {
+                                                  centerY:
+                                                    to2Fix(
+                                                      geometryList[index]
+                                                        ?.centerY
+                                                    ) ||
+                                                    initRobot.geometry.centerY,
+                                                },
+                                              },
+                                            });
+
+                                            // 폼 데이터 변경 반영
+                                            onFormChange();
+                                          }}
                                         >
                                           초기화
                                         </Button>
@@ -811,6 +928,32 @@ export default function Vehicle() {
                                           <Button
                                             size="small"
                                             style={{ marginLeft: "auto" }}
+                                            onClick={() => {
+                                              // 특정 필드 초기화
+                                              form_vehicle.resetFields([
+                                                [
+                                                  "geometryItems",
+                                                  field.name,
+                                                  "radius",
+                                                ],
+                                              ]);
+
+                                              form_vehicle.setFieldsValue({
+                                                geometryItems: {
+                                                  [field.name]: {
+                                                    radius:
+                                                      to2Fix(
+                                                        geometryList[index]
+                                                          ?.radius
+                                                      ) ||
+                                                      initRobot.geometry.radius,
+                                                  },
+                                                },
+                                              });
+
+                                              // 폼 데이터 변경 반영
+                                              onFormChange();
+                                            }}
                                           >
                                             초기화
                                           </Button>
@@ -853,6 +996,33 @@ export default function Vehicle() {
                                             <Button
                                               size="small"
                                               style={{ marginLeft: "auto" }}
+                                              onClick={() => {
+                                                // 특정 필드 초기화
+                                                form_vehicle.resetFields([
+                                                  [
+                                                    "geometryItems",
+                                                    field.name,
+                                                    "length",
+                                                  ],
+                                                ]);
+
+                                                form_vehicle.setFieldsValue({
+                                                  geometryItems: {
+                                                    [field.name]: {
+                                                      length:
+                                                        to2Fix(
+                                                          geometryList[index]
+                                                            ?.length
+                                                        ) ||
+                                                        initRobot.geometry
+                                                          .length,
+                                                    },
+                                                  },
+                                                });
+
+                                                // 폼 데이터 변경 반영
+                                                onFormChange();
+                                              }}
                                             >
                                               초기화
                                             </Button>

@@ -34,8 +34,8 @@ import {
 import { readConfig, writeConfig, fileDownload } from "../../api/api";
 
 const layout = {
-  labelCol: { span: 5 },
-  wrapperCol: { span: 20 },
+  labelCol: { span: 7 },
+  wrapperCol: { span: 19 },
 };
 
 const HorizonDiv = styled.div`
@@ -58,6 +58,12 @@ export default function Odometry() {
 
   // wheelInfo
   const [wheelInfo, setWheelInfo] = useState<any>({});
+
+  // origin wheelInfo
+  const [originWheelInfo, setOriginWheelInfo] = useState<any>({});
+
+  // wheelList
+  // const [wheelList, setWheelList] = useState<any[]>([]);
 
   // 로딩 상태
   const [isLoading, setIsLoading] = useState(true);
@@ -110,9 +116,9 @@ export default function Odometry() {
     wheel: {
       name: "middle_right",
       radius: 0.001,
-      x: 0.0,
-      y: 0.56,
-      yaw: 0,
+      X: 0.0,
+      Y: 0.56,
+      Yaw: 0,
     },
   };
 
@@ -245,6 +251,14 @@ export default function Odometry() {
             Yaw: data[key].Yaw,
           }));
 
+        // const formattedWheelItems = wheelArray.map((wheel) => ({
+        //   name: wheel.name,
+        //   radius: wheel.radius,
+        //   X: wheel.X,
+        //   Y: wheel.Y,
+        //   Yaw: wheel.Yaw,
+        // }));
+
         // Form 값 매핑
         const formValues = {
           WHEEL_TYPE: data.WHEEL_TYPE,
@@ -285,10 +299,14 @@ export default function Odometry() {
           DISABLE_PARAM_UPDATE: data.DISABLE_PARAM_UPDATE,
 
           wheelItems: wheelArray,
+          // wheelItems: formattedWheelItems,
         };
 
         form_odom.setFieldsValue(formValues);
         setWheelInfo(formValues);
+        setOriginWheelInfo(formValues);
+        // setWheelList(formattedWheelItems);
+
         // messageApi.success("Config loaded successfully");
       } else {
         messageApi.warning("motor.yaml 파일이 비어 있습니다");
@@ -351,7 +369,7 @@ export default function Odometry() {
           form={form_odom}
           name="odometry_form_complex"
           onFinish={onFinish}
-          onValuesChange={onFormChange}
+          // onValuesChange={onFormChange}
           autoComplete="off"
         >
           <Space direction="vertical" size="middle" style={{ display: "flex" }}>
@@ -437,32 +455,40 @@ export default function Odometry() {
                 <Card style={{ width: "100%" }} size="small">
                   <Form.Item label="Type" name="WHEEL_TYPE">
                     <HorizonDiv>
-                      <Select
-                        style={{ width: 300 }}
-                        placeholder="Wheel Type"
-                        options={ODOM_WHEEL_TYPE_LIST.map((item) => ({
-                          label: item,
-                          value: item,
-                        }))}
-                        defaultValue={wheelInfo.WHEEL_TYPE}
-                        onChange={(value) => {
-                          form_odom.setFieldsValue({ WHEEL_TYPE: value });
-                          onFormChange();
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "8px",
                         }}
-                      />
-                      <Tooltip title="Wheel Type">
-                        <MdHelp
-                          style={{
-                            fontSize: "20px",
-                            color: "#000",
-                            verticalAlign: "middle",
-                            paddingBottom: "2px",
+                      >
+                        <Select
+                          style={{ width: 300 }}
+                          placeholder="Wheel Type"
+                          options={ODOM_WHEEL_TYPE_LIST.map((item) => ({
+                            label: item,
+                            value: item,
+                          }))}
+                          defaultValue={wheelInfo.WHEEL_TYPE}
+                          onChange={(value) => {
+                            form_odom.setFieldsValue({ WHEEL_TYPE: value });
+                            onFormChange();
                           }}
                         />
-                      </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
+                        <Tooltip title="Wheel Type">
+                          <MdHelp
+                            style={{
+                              fontSize: "20px",
+                              color: "#000",
+                              verticalAlign: "middle",
+                              paddingBottom: "2px",
+                            }}
+                          />
+                        </Tooltip>
+                      </div>
+                      {/* <Button size="small" style={{ marginLeft: "auto" }}>
                         초기화
-                      </Button>
+                      </Button> */}
                     </HorizonDiv>
                   </Form.Item>
                   <Form.Item label="Distance X" name="WHEEL_DISTANCE_X">
@@ -472,7 +498,7 @@ export default function Odometry() {
                         onChange={(value: any) =>
                           handleInputNumberChange(["WHEEL_DISTANCE_X"], value)
                         }
-                        defaultValue={wheelInfo.WHEEL_DISTANCE_X}
+                        defaultValue={originWheelInfo.WHEEL_DISTANCE_X}
                       />
                       <Tooltip title="X Distance between wheels">
                         <MdHelp
@@ -484,7 +510,17 @@ export default function Odometry() {
                           }}
                         />
                       </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
+                      <Button
+                        size="small"
+                        style={{ marginLeft: "auto" }}
+                        onClick={() => {
+                          form_odom.resetFields(["WHEEL_DISTANCE_X"]);
+                          form_odom.setFieldsValue({
+                            WHEEL_DISTANCE_X: originWheelInfo.WHEEL_DISTANCE_X,
+                          });
+                          onFormChange();
+                        }}
+                      >
                         초기화
                       </Button>
                     </HorizonDiv>
@@ -496,7 +532,7 @@ export default function Odometry() {
                         onChange={(value: any) =>
                           handleInputNumberChange(["WHEEL_DISTANCE_Y"], value)
                         }
-                        defaultValue={wheelInfo.WHEEL_DISTANCE_Y}
+                        defaultValue={originWheelInfo.WHEEL_DISTANCE_Y}
                       />
                       <Tooltip title="Y Distance between wheels">
                         <MdHelp
@@ -508,7 +544,17 @@ export default function Odometry() {
                           }}
                         />
                       </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
+                      <Button
+                        size="small"
+                        style={{ marginLeft: "auto" }}
+                        onClick={() => {
+                          form_odom.resetFields(["WHEEL_DISTANCE_Y"]);
+                          form_odom.setFieldsValue({
+                            WHEEL_DISTANCE_Y: originWheelInfo.WHEEL_DISTANCE_Y,
+                          });
+                          onFormChange();
+                        }}
+                      >
                         초기화
                       </Button>
                     </HorizonDiv>
@@ -555,7 +601,7 @@ export default function Odometry() {
                         onChange={(value: any) =>
                           handleInputNumberChange(["TORQUE_CONSTANT"], value)
                         }
-                        defaultValue={wheelInfo.TORQUE_CONSTANT}
+                        defaultValue={originWheelInfo.TORQUE_CONSTANT}
                       />
                       <Tooltip title="토크 상수 설정. 0.15인 경우 150">
                         <MdHelp
@@ -567,7 +613,17 @@ export default function Odometry() {
                           }}
                         />
                       </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
+                      <Button
+                        size="small"
+                        style={{ marginLeft: "auto" }}
+                        onClick={() => {
+                          form_odom.resetFields(["TORQUE_CONSTANT"]);
+                          form_odom.setFieldsValue({
+                            TORQUE_CONSTANT: originWheelInfo.TORQUE_CONSTANT,
+                          });
+                          onFormChange();
+                        }}
+                      >
                         초기화
                       </Button>
                     </HorizonDiv>
@@ -580,7 +636,7 @@ export default function Odometry() {
                         onChange={(value: any) =>
                           handleInputNumberChange(["ENCODER_COUNT"], value)
                         }
-                        defaultValue={wheelInfo.ENCODER_COUNT}
+                        defaultValue={originWheelInfo.ENCODER_COUNT}
                       />
                       <Tooltip title="1회전 시 엔코더 펄스 수 설정">
                         <MdHelp
@@ -592,7 +648,17 @@ export default function Odometry() {
                           }}
                         />
                       </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
+                      <Button
+                        size="small"
+                        style={{ marginLeft: "auto" }}
+                        onClick={() => {
+                          form_odom.resetFields(["ENCODER_COUNT"]);
+                          form_odom.setFieldsValue({
+                            ENCODER_COUNT: originWheelInfo.ENCODER_COUNT,
+                          });
+                          onFormChange();
+                        }}
+                      >
                         초기화
                       </Button>
                     </HorizonDiv>
@@ -605,7 +671,7 @@ export default function Odometry() {
                         onChange={(value: any) =>
                           handleInputNumberChange(["RATED_CURRENT"], value)
                         }
-                        defaultValue={wheelInfo.RATED_CURRENT}
+                        defaultValue={originWheelInfo.RATED_CURRENT}
                       />
                       <Tooltip title="모터 정격 전류 설정">
                         <MdHelp
@@ -617,7 +683,17 @@ export default function Odometry() {
                           }}
                         />
                       </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
+                      <Button
+                        size="small"
+                        style={{ marginLeft: "auto" }}
+                        onClick={() => {
+                          form_odom.resetFields(["RATED_CURRENT"]);
+                          form_odom.setFieldsValue({
+                            RATED_CURRENT: originWheelInfo.RATED_CURRENT,
+                          });
+                          onFormChange();
+                        }}
+                      >
                         초기화
                       </Button>
                     </HorizonDiv>
@@ -630,7 +706,7 @@ export default function Odometry() {
                         onChange={(value: any) =>
                           handleInputNumberChange(["HALLSTEP"], value)
                         }
-                        defaultValue={wheelInfo.HALLSTEP}
+                        defaultValue={originWheelInfo.HALLSTEP}
                       />
                       <Tooltip title="홀센서 순서 설정">
                         <MdHelp
@@ -642,7 +718,17 @@ export default function Odometry() {
                           }}
                         />
                       </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
+                      <Button
+                        size="small"
+                        style={{ marginLeft: "auto" }}
+                        onClick={() => {
+                          form_odom.resetFields(["HALLSTEP"]);
+                          form_odom.setFieldsValue({
+                            HALLSTEP: originWheelInfo.HALLSTEP,
+                          });
+                          onFormChange();
+                        }}
+                      >
                         초기화
                       </Button>
                     </HorizonDiv>
@@ -654,7 +740,7 @@ export default function Odometry() {
                         onChange={(value: any) =>
                           handleInputNumberChange(["HALLSTEP_OFFSET"], value)
                         }
-                        defaultValue={wheelInfo.HALLSTEP_OFFSET}
+                        defaultValue={originWheelInfo.HALLSTEP_OFFSET}
                       />
                       <Tooltip title="홀센서 순서 오프셋 설정(360도 => 1023)">
                         <MdHelp
@@ -666,7 +752,17 @@ export default function Odometry() {
                           }}
                         />
                       </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
+                      <Button
+                        size="small"
+                        style={{ marginLeft: "auto" }}
+                        onClick={() => {
+                          form_odom.resetFields(["HALLSTEP_OFFSET"]);
+                          form_odom.setFieldsValue({
+                            HALLSTEP_OFFSET: originWheelInfo.HALLSTEP_OFFSET,
+                          });
+                          onFormChange();
+                        }}
+                      >
                         초기화
                       </Button>
                     </HorizonDiv>
@@ -679,7 +775,7 @@ export default function Odometry() {
                         onChange={(value: any) =>
                           handleInputNumberChange(["GEAR_RATIO"], value)
                         }
-                        defaultValue={wheelInfo.GEAR_RATIO}
+                        defaultValue={originWheelInfo.GEAR_RATIO}
                       />
                       <Tooltip title="Gear Ratio">
                         <MdHelp
@@ -691,7 +787,17 @@ export default function Odometry() {
                           }}
                         />
                       </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
+                      <Button
+                        size="small"
+                        style={{ marginLeft: "auto" }}
+                        onClick={() => {
+                          form_odom.resetFields(["GEAR_RATIO"]);
+                          form_odom.setFieldsValue({
+                            GEAR_RATIO: originWheelInfo.GEAR_RATIO,
+                          });
+                          onFormChange();
+                        }}
+                      >
                         초기화
                       </Button>
                     </HorizonDiv>
@@ -704,7 +810,7 @@ export default function Odometry() {
                         onChange={(value: any) =>
                           handleInputNumberChange(["POLE_PAIRS"], value)
                         }
-                        defaultValue={wheelInfo.POLE_PAIRS}
+                        defaultValue={originWheelInfo.POLE_PAIRS}
                       />
                       <Tooltip title="Pole Pairs">
                         <MdHelp
@@ -716,7 +822,17 @@ export default function Odometry() {
                           }}
                         />
                       </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
+                      <Button
+                        size="small"
+                        style={{ marginLeft: "auto" }}
+                        onClick={() => {
+                          form_odom.resetFields(["POLE_PAIRS"]);
+                          form_odom.setFieldsValue({
+                            POLE_PAIRS: originWheelInfo.POLE_PAIRS,
+                          });
+                          onFormChange();
+                        }}
+                      >
                         초기화
                       </Button>
                     </HorizonDiv>
@@ -729,7 +845,7 @@ export default function Odometry() {
                         onChange={(value: any) =>
                           handleInputNumberChange(["WHEEL_DIAMETER"], value)
                         }
-                        defaultValue={wheelInfo.WHEEL_DIAMETER}
+                        defaultValue={originWheelInfo.WHEEL_DIAMETER}
                       />
                       <Tooltip title="Wheel Diameter">
                         <MdHelp
@@ -741,7 +857,17 @@ export default function Odometry() {
                           }}
                         />
                       </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
+                      <Button
+                        size="small"
+                        style={{ marginLeft: "auto" }}
+                        onClick={() => {
+                          form_odom.resetFields(["WHEEL_DIAMETER"]);
+                          form_odom.setFieldsValue({
+                            WHEEL_DIAMETER: originWheelInfo.WHEEL_DIAMETER,
+                          });
+                          onFormChange();
+                        }}
+                      >
                         초기화
                       </Button>
                     </HorizonDiv>
@@ -754,7 +880,7 @@ export default function Odometry() {
                         onChange={(value: any) =>
                           handleInputNumberChange(["MAX_CURRENT_I2T"], value)
                         }
-                        defaultValue={wheelInfo.MAX_CURRENT_I2T}
+                        defaultValue={originWheelInfo.MAX_CURRENT_I2T}
                       />
                       <Tooltip title="I2T Limit 전류">
                         <MdHelp
@@ -766,7 +892,17 @@ export default function Odometry() {
                           }}
                         />
                       </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
+                      <Button
+                        size="small"
+                        style={{ marginLeft: "auto" }}
+                        onClick={() => {
+                          form_odom.resetFields(["MAX_CURRENT_I2T"]);
+                          form_odom.setFieldsValue({
+                            MAX_CURRENT_I2T: originWheelInfo.MAX_CURRENT_I2T,
+                          });
+                          onFormChange();
+                        }}
+                      >
                         초기화
                       </Button>
                     </HorizonDiv>
@@ -779,7 +915,7 @@ export default function Odometry() {
                         onChange={(value: any) =>
                           handleInputNumberChange(["MAX_CURRENT_TORQUE"], value)
                         }
-                        defaultValue={wheelInfo.MAX_CURRENT_TORQUE}
+                        defaultValue={originWheelInfo.MAX_CURRENT_TORQUE}
                       />
                       <Tooltip title="모터 최대 입력 전류 설정">
                         <MdHelp
@@ -791,7 +927,18 @@ export default function Odometry() {
                           }}
                         />
                       </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
+                      <Button
+                        size="small"
+                        style={{ marginLeft: "auto" }}
+                        onClick={() => {
+                          form_odom.resetFields(["MAX_CURRENT_TORQUE"]);
+                          form_odom.setFieldsValue({
+                            MAX_CURRENT_TORQUE:
+                              originWheelInfo.MAX_CURRENT_TORQUE,
+                          });
+                          onFormChange();
+                        }}
+                      >
                         초기화
                       </Button>
                     </HorizonDiv>
@@ -803,7 +950,7 @@ export default function Odometry() {
                         onChange={(value: any) =>
                           handleInputNumberChange(["MAX_VEL"], value)
                         }
-                        defaultValue={wheelInfo.MAX_VEL}
+                        defaultValue={originWheelInfo.MAX_VEL}
                       />
                       <Tooltip title="최대 속도">
                         <MdHelp
@@ -815,7 +962,17 @@ export default function Odometry() {
                           }}
                         />
                       </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
+                      <Button
+                        size="small"
+                        style={{ marginLeft: "auto" }}
+                        onClick={() => {
+                          form_odom.resetFields(["MAX_VEL"]);
+                          form_odom.setFieldsValue({
+                            MAX_VEL: originWheelInfo.MAX_VEL,
+                          });
+                          onFormChange();
+                        }}
+                      >
                         초기화
                       </Button>
                     </HorizonDiv>
@@ -828,7 +985,7 @@ export default function Odometry() {
                         onChange={(value: any) =>
                           handleInputNumberChange(["ACCELERATION"], value)
                         }
-                        defaultValue={wheelInfo.ACCELERATION}
+                        defaultValue={originWheelInfo.ACCELERATION}
                       />
                       <Tooltip title="가속도">
                         <MdHelp
@@ -840,7 +997,17 @@ export default function Odometry() {
                           }}
                         />
                       </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
+                      <Button
+                        size="small"
+                        style={{ marginLeft: "auto" }}
+                        onClick={() => {
+                          form_odom.resetFields(["ACCELERATION"]);
+                          form_odom.setFieldsValue({
+                            ACCELERATION: originWheelInfo.ACCELERATION,
+                          });
+                          onFormChange();
+                        }}
+                      >
                         초기화
                       </Button>
                     </HorizonDiv>
@@ -852,7 +1019,7 @@ export default function Odometry() {
                         onChange={(value: any) =>
                           handleInputNumberChange(["VEL_GAIN_KP"], value)
                         }
-                        defaultValue={wheelInfo.VEL_GAIN_KP}
+                        defaultValue={originWheelInfo.VEL_GAIN_KP}
                       />
                       <Tooltip title="P-Gain">
                         <MdHelp
@@ -864,7 +1031,17 @@ export default function Odometry() {
                           }}
                         />
                       </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
+                      <Button
+                        size="small"
+                        style={{ marginLeft: "auto" }}
+                        onClick={() => {
+                          form_odom.resetFields(["VEL_GAIN_KP"]);
+                          form_odom.setFieldsValue({
+                            VEL_GAIN_KP: originWheelInfo.VEL_GAIN_KP,
+                          });
+                          onFormChange();
+                        }}
+                      >
                         초기화
                       </Button>
                     </HorizonDiv>
@@ -876,7 +1053,7 @@ export default function Odometry() {
                         onChange={(value: any) =>
                           handleInputNumberChange(["VEL_GAIN_KI"], value)
                         }
-                        defaultValue={wheelInfo.VEL_GAIN_KI}
+                        defaultValue={originWheelInfo.VEL_GAIN_KI}
                       />
                       <Tooltip title="I-Gain">
                         <MdHelp
@@ -888,7 +1065,17 @@ export default function Odometry() {
                           }}
                         />
                       </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
+                      <Button
+                        size="small"
+                        style={{ marginLeft: "auto" }}
+                        onClick={() => {
+                          form_odom.resetFields(["VEL_GAIN_KI"]);
+                          form_odom.setFieldsValue({
+                            VEL_GAIN_KI: originWheelInfo.VEL_GAIN_KI,
+                          });
+                          onFormChange();
+                        }}
+                      >
                         초기화
                       </Button>
                     </HorizonDiv>
@@ -900,7 +1087,7 @@ export default function Odometry() {
                         onChange={(value: any) =>
                           handleInputNumberChange(["RATIO_PI2IP"], value)
                         }
-                        defaultValue={wheelInfo.RATIO_PI2IP}
+                        defaultValue={originWheelInfo.RATIO_PI2IP}
                       />
                       <Tooltip title="IP Ratio">
                         <MdHelp
@@ -912,7 +1099,17 @@ export default function Odometry() {
                           }}
                         />
                       </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
+                      <Button
+                        size="small"
+                        style={{ marginLeft: "auto" }}
+                        onClick={() => {
+                          form_odom.resetFields(["RATIO_PI2IP"]);
+                          form_odom.setFieldsValue({
+                            RATIO_PI2IP: originWheelInfo.RATIO_PI2IP,
+                          });
+                          onFormChange();
+                        }}
+                      >
                         초기화
                       </Button>
                     </HorizonDiv>
@@ -925,7 +1122,7 @@ export default function Odometry() {
                         onChange={(value: any) =>
                           handleInputNumberChange(["CUR_GAIN_D_KP"], value)
                         }
-                        defaultValue={wheelInfo.CUR_GAIN_D_KP}
+                        defaultValue={originWheelInfo.CUR_GAIN_D_KP}
                       />
                       <Tooltip title="P-Gain (D-axis)">
                         <MdHelp
@@ -937,7 +1134,17 @@ export default function Odometry() {
                           }}
                         />
                       </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
+                      <Button
+                        size="small"
+                        style={{ marginLeft: "auto" }}
+                        onClick={() => {
+                          form_odom.resetFields(["CUR_GAIN_D_KP"]);
+                          form_odom.setFieldsValue({
+                            CUR_GAIN_D_KP: originWheelInfo.CUR_GAIN_D_KP,
+                          });
+                          onFormChange();
+                        }}
+                      >
                         초기화
                       </Button>
                     </HorizonDiv>
@@ -950,7 +1157,7 @@ export default function Odometry() {
                         onChange={(value: any) =>
                           handleInputNumberChange(["CUR_GAIN_Q_KP"], value)
                         }
-                        defaultValue={wheelInfo.CUR_GAIN_Q_KP}
+                        defaultValue={originWheelInfo.CUR_GAIN_Q_KP}
                       />
                       <Tooltip title="P-Gain (Q-axis)">
                         <MdHelp
@@ -962,7 +1169,17 @@ export default function Odometry() {
                           }}
                         />
                       </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
+                      <Button
+                        size="small"
+                        style={{ marginLeft: "auto" }}
+                        onClick={() => {
+                          form_odom.resetFields(["CUR_GAIN_Q_KP"]);
+                          form_odom.setFieldsValue({
+                            CUR_GAIN_Q_KP: originWheelInfo.CUR_GAIN_Q_KP,
+                          });
+                          onFormChange();
+                        }}
+                      >
                         초기화
                       </Button>
                     </HorizonDiv>
@@ -975,7 +1192,7 @@ export default function Odometry() {
                         onChange={(value: any) =>
                           handleInputNumberChange(["CUR_GAIN_D_KI"], value)
                         }
-                        defaultValue={wheelInfo.CUR_GAIN_D_KI}
+                        defaultValue={originWheelInfo.CUR_GAIN_D_KI}
                       />
                       <Tooltip title="I-Gain (D-axis)">
                         <MdHelp
@@ -987,7 +1204,17 @@ export default function Odometry() {
                           }}
                         />
                       </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
+                      <Button
+                        size="small"
+                        style={{ marginLeft: "auto" }}
+                        onClick={() => {
+                          form_odom.resetFields(["CUR_GAIN_D_KI"]);
+                          form_odom.setFieldsValue({
+                            CUR_GAIN_D_KI: originWheelInfo.CUR_GAIN_D_KI,
+                          });
+                          onFormChange();
+                        }}
+                      >
                         초기화
                       </Button>
                     </HorizonDiv>
@@ -1000,7 +1227,7 @@ export default function Odometry() {
                         onChange={(value: any) =>
                           handleInputNumberChange(["CUR_GAIN_Q_KI"], value)
                         }
-                        defaultValue={wheelInfo.CUR_GAIN_Q_KI}
+                        defaultValue={originWheelInfo.CUR_GAIN_Q_KI}
                       />
                       <Tooltip title="I-Gain (Q-axis)">
                         <MdHelp
@@ -1012,7 +1239,17 @@ export default function Odometry() {
                           }}
                         />
                       </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
+                      <Button
+                        size="small"
+                        style={{ marginLeft: "auto" }}
+                        onClick={() => {
+                          form_odom.resetFields(["CUR_GAIN_Q_KI"]);
+                          form_odom.setFieldsValue({
+                            CUR_GAIN_Q_KI: originWheelInfo.CUR_GAIN_Q_KI,
+                          });
+                          onFormChange();
+                        }}
+                      >
                         초기화
                       </Button>
                     </HorizonDiv>
@@ -1025,7 +1262,7 @@ export default function Odometry() {
                         onChange={(value: any) =>
                           handleInputNumberChange(["CUR_GAIN_D_KA"], value)
                         }
-                        defaultValue={wheelInfo.CUR_GAIN_D_KA}
+                        defaultValue={originWheelInfo.CUR_GAIN_D_KA}
                       />
                       <Tooltip title="Anti wind-up (D-axis)">
                         <MdHelp
@@ -1037,7 +1274,17 @@ export default function Odometry() {
                           }}
                         />
                       </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
+                      <Button
+                        size="small"
+                        style={{ marginLeft: "auto" }}
+                        onClick={() => {
+                          form_odom.resetFields(["CUR_GAIN_D_KA"]);
+                          form_odom.setFieldsValue({
+                            CUR_GAIN_D_KA: originWheelInfo.CUR_GAIN_D_KA,
+                          });
+                          onFormChange();
+                        }}
+                      >
                         초기화
                       </Button>
                     </HorizonDiv>
@@ -1050,7 +1297,7 @@ export default function Odometry() {
                         onChange={(value: any) =>
                           handleInputNumberChange(["CUR_GAIN_Q_KA"], value)
                         }
-                        defaultValue={wheelInfo.CUR_GAIN_Q_KA}
+                        defaultValue={originWheelInfo.CUR_GAIN_Q_KA}
                       />
                       <Tooltip title="Anti wind-up (Q-axis)">
                         <MdHelp
@@ -1062,7 +1309,17 @@ export default function Odometry() {
                           }}
                         />
                       </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
+                      <Button
+                        size="small"
+                        style={{ marginLeft: "auto" }}
+                        onClick={() => {
+                          form_odom.resetFields(["CUR_GAIN_Q_KA"]);
+                          form_odom.setFieldsValue({
+                            CUR_GAIN_Q_KA: originWheelInfo.CUR_GAIN_Q_KA,
+                          });
+                          onFormChange();
+                        }}
+                      >
                         초기화
                       </Button>
                     </HorizonDiv>
@@ -1078,7 +1335,7 @@ export default function Odometry() {
                         onChange={(value: any) =>
                           handleInputNumberChange(["VEL_CTRL_LPF_COEF"], value)
                         }
-                        defaultValue={wheelInfo.VEL_CTRL_LPF_COEF}
+                        defaultValue={originWheelInfo.VEL_CTRL_LPF_COEF}
                       />
                       <Tooltip title="속도제어기 출력 LPF 계수">
                         <MdHelp
@@ -1090,7 +1347,18 @@ export default function Odometry() {
                           }}
                         />
                       </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
+                      <Button
+                        size="small"
+                        style={{ marginLeft: "auto" }}
+                        onClick={() => {
+                          form_odom.resetFields(["VEL_CTRL_LPF_COEF"]);
+                          form_odom.setFieldsValue({
+                            VEL_CTRL_LPF_COEF:
+                              originWheelInfo.VEL_CTRL_LPF_COEF,
+                          });
+                          onFormChange();
+                        }}
+                      >
                         초기화
                       </Button>
                     </HorizonDiv>
@@ -1103,7 +1371,7 @@ export default function Odometry() {
                         onChange={(value: any) =>
                           handleInputNumberChange(["BALLSCREW_LEAD"], value)
                         }
-                        defaultValue={wheelInfo.BALLSCREW_LEAD}
+                        defaultValue={originWheelInfo.BALLSCREW_LEAD}
                       />
                       <Tooltip title="Ballscrew Lead">
                         <MdHelp
@@ -1115,7 +1383,17 @@ export default function Odometry() {
                           }}
                         />
                       </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
+                      <Button
+                        size="small"
+                        style={{ marginLeft: "auto" }}
+                        onClick={() => {
+                          form_odom.resetFields(["BALLSCREW_LEAD"]);
+                          form_odom.setFieldsValue({
+                            BALLSCREW_LEAD: originWheelInfo.BALLSCREW_LEAD,
+                          });
+                          onFormChange();
+                        }}
+                      >
                         초기화
                       </Button>
                     </HorizonDiv>
@@ -1134,7 +1412,7 @@ export default function Odometry() {
                             value
                           )
                         }
-                        defaultValue={wheelInfo.JACKSCREW_GEAR_RATIO}
+                        defaultValue={originWheelInfo.JACKSCREW_GEAR_RATIO}
                       />
                       <Tooltip title="Jackscrew Gear Ratio">
                         <MdHelp
@@ -1146,7 +1424,18 @@ export default function Odometry() {
                           }}
                         />
                       </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
+                      <Button
+                        size="small"
+                        style={{ marginLeft: "auto" }}
+                        onClick={() => {
+                          form_odom.resetFields(["JACKSCREW_GEAR_RATIO"]);
+                          form_odom.setFieldsValue({
+                            JACKSCREW_GEAR_RATIO:
+                              originWheelInfo.JACKSCREW_GEAR_RATIO,
+                          });
+                          onFormChange();
+                        }}
+                      >
                         초기화
                       </Button>
                     </HorizonDiv>
@@ -1159,7 +1448,7 @@ export default function Odometry() {
                         onChange={(value: any) =>
                           handleInputNumberChange(["LIFT_STROKE"], value)
                         }
-                        defaultValue={wheelInfo.LIFT_STROKE}
+                        defaultValue={originWheelInfo.LIFT_STROKE}
                       />
                       <Tooltip title="Lift Stroke">
                         <MdHelp
@@ -1171,7 +1460,17 @@ export default function Odometry() {
                           }}
                         />
                       </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
+                      <Button
+                        size="small"
+                        style={{ marginLeft: "auto" }}
+                        onClick={() => {
+                          form_odom.resetFields(["LIFT_STROKE"]);
+                          form_odom.setFieldsValue({
+                            LIFT_STROKE: originWheelInfo.LIFT_STROKE,
+                          });
+                          onFormChange();
+                        }}
+                      >
                         초기화
                       </Button>
                     </HorizonDiv>
@@ -1184,7 +1483,7 @@ export default function Odometry() {
                         onChange={(value: any) =>
                           handleInputNumberChange(["LIFT_TARGET_VEL"], value)
                         }
-                        defaultValue={wheelInfo.LIFT_TARGET_VEL}
+                        defaultValue={originWheelInfo.LIFT_TARGET_VEL}
                       />
                       <Tooltip title="Lift 속도">
                         <MdHelp
@@ -1196,7 +1495,17 @@ export default function Odometry() {
                           }}
                         />
                       </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
+                      <Button
+                        size="small"
+                        style={{ marginLeft: "auto" }}
+                        onClick={() => {
+                          form_odom.resetFields(["LIFT_TARGET_VEL"]);
+                          form_odom.setFieldsValue({
+                            LIFT_TARGET_VEL: originWheelInfo.LIFT_TARGET_VEL,
+                          });
+                          onFormChange();
+                        }}
+                      >
                         초기화
                       </Button>
                     </HorizonDiv>
@@ -1209,7 +1518,7 @@ export default function Odometry() {
                         onChange={(value: any) =>
                           handleInputNumberChange(["REVERSE_DIRECTION"], value)
                         }
-                        defaultValue={wheelInfo.REVERSE_DIRECTION}
+                        defaultValue={originWheelInfo.REVERSE_DIRECTION}
                       />
                       <Tooltip title="0: 미반전, 1: 반전">
                         <MdHelp
@@ -1221,7 +1530,18 @@ export default function Odometry() {
                           }}
                         />
                       </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
+                      <Button
+                        size="small"
+                        style={{ marginLeft: "auto" }}
+                        onClick={() => {
+                          form_odom.resetFields(["REVERSE_DIRECTION"]);
+                          form_odom.setFieldsValue({
+                            REVERSE_DIRECTION:
+                              originWheelInfo.REVERSE_DIRECTION,
+                          });
+                          onFormChange();
+                        }}
+                      >
                         초기화
                       </Button>
                     </HorizonDiv>
@@ -1234,7 +1554,7 @@ export default function Odometry() {
                         onChange={(value: any) =>
                           handleInputNumberChange(["SWAP_LEFT_RIGHT"], value)
                         }
-                        defaultValue={wheelInfo.SWAP_LEFT_RIGHT}
+                        defaultValue={originWheelInfo.SWAP_LEFT_RIGHT}
                       />
                       <Tooltip title="0: 미반전, 1: 반전">
                         <MdHelp
@@ -1246,7 +1566,17 @@ export default function Odometry() {
                           }}
                         />
                       </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
+                      <Button
+                        size="small"
+                        style={{ marginLeft: "auto" }}
+                        onClick={() => {
+                          form_odom.resetFields(["SWAP_LEFT_RIGHT"]);
+                          form_odom.setFieldsValue({
+                            SWAP_LEFT_RIGHT: originWheelInfo.SWAP_LEFT_RIGHT,
+                          });
+                          onFormChange();
+                        }}
+                      >
                         초기화
                       </Button>
                     </HorizonDiv>
@@ -1259,7 +1589,7 @@ export default function Odometry() {
                         onChange={(value: any) =>
                           handleInputNumberChange(["MOTOR_VOLTAGE"], value)
                         }
-                        defaultValue={wheelInfo.MOTOR_VOLTAGE}
+                        defaultValue={originWheelInfo.MOTOR_VOLTAGE}
                       />
                       <Tooltip title="0: 24V, 1: 48V">
                         <MdHelp
@@ -1271,14 +1601,24 @@ export default function Odometry() {
                           }}
                         />
                       </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
+                      <Button
+                        size="small"
+                        style={{ marginLeft: "auto" }}
+                        onClick={() => {
+                          form_odom.resetFields(["MOTOR_VOLTAGE"]);
+                          form_odom.setFieldsValue({
+                            MOTOR_VOLTAGE: originWheelInfo.MOTOR_VOLTAGE,
+                          });
+                          onFormChange();
+                        }}
+                      >
                         초기화
                       </Button>
                     </HorizonDiv>
                   </Form.Item>
 
                   <Form.Item
-                    label="속도 제어기 출력 LPF 사용 여부"
+                    label="속도제어기출력 LPF사용여부"
                     name="VEL_CTRL_LPF"
                   >
                     <HorizonDiv>
@@ -1287,7 +1627,7 @@ export default function Odometry() {
                         onChange={(value: any) =>
                           handleInputNumberChange(["VEL_CTRL_LPF"], value)
                         }
-                        defaultValue={wheelInfo.VEL_CTRL_LPF}
+                        defaultValue={originWheelInfo.VEL_CTRL_LPF}
                       />
                       <Tooltip title="0: 미사용, 1: 사용">
                         <MdHelp
@@ -1299,14 +1639,24 @@ export default function Odometry() {
                           }}
                         />
                       </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
+                      <Button
+                        size="small"
+                        style={{ marginLeft: "auto" }}
+                        onClick={() => {
+                          form_odom.resetFields(["VEL_CTRL_LPF"]);
+                          form_odom.setFieldsValue({
+                            VEL_CTRL_LPF: originWheelInfo.VEL_CTRL_LPF,
+                          });
+                          onFormChange();
+                        }}
+                      >
                         초기화
                       </Button>
                     </HorizonDiv>
                   </Form.Item>
 
                   <Form.Item
-                    label="모터 정회전(UVW) 시 Encoder Count 증감 여부"
+                    label="모터정회전시 Encoder Count 증감여부"
                     name="ENC_HALL_DIR_REVERSE"
                   >
                     <HorizonDiv>
@@ -1318,7 +1668,7 @@ export default function Odometry() {
                             value
                           )
                         }
-                        defaultValue={wheelInfo.ENC_HALL_DIR_REVERSE}
+                        defaultValue={originWheelInfo.ENC_HALL_DIR_REVERSE}
                       />
                       <Tooltip title="0: 증가, 1: 감소">
                         <MdHelp
@@ -1330,7 +1680,18 @@ export default function Odometry() {
                           }}
                         />
                       </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
+                      <Button
+                        size="small"
+                        style={{ marginLeft: "auto" }}
+                        onClick={() => {
+                          form_odom.resetFields(["ENC_HALL_DIR_REVERSE"]);
+                          form_odom.setFieldsValue({
+                            ENC_HALL_DIR_REVERSE:
+                              originWheelInfo.ENC_HALL_DIR_REVERSE,
+                          });
+                          onFormChange();
+                        }}
+                      >
                         초기화
                       </Button>
                     </HorizonDiv>
@@ -1349,7 +1710,7 @@ export default function Odometry() {
                             value
                           )
                         }
-                        defaultValue={wheelInfo.DISABLE_PARAM_UPDATE}
+                        defaultValue={originWheelInfo.DISABLE_PARAM_UPDATE}
                       />
                       <Tooltip title="Parameter Update 미사용">
                         <MdHelp
@@ -1361,7 +1722,18 @@ export default function Odometry() {
                           }}
                         />
                       </Tooltip>
-                      <Button size="small" style={{ marginLeft: "auto" }}>
+                      <Button
+                        size="small"
+                        style={{ marginLeft: "auto" }}
+                        onClick={() => {
+                          form_odom.resetFields(["DISABLE_PARAM_UPDATE"]);
+                          form_odom.setFieldsValue({
+                            DISABLE_PARAM_UPDATE:
+                              originWheelInfo.DISABLE_PARAM_UPDATE,
+                          });
+                          onFormChange();
+                        }}
+                      >
                         초기화
                       </Button>
                     </HorizonDiv>
@@ -1405,9 +1777,9 @@ export default function Odometry() {
                         add({
                           name: initData.wheel.name,
                           radius: initData.wheel.radius,
-                          X: initData.wheel.x,
-                          Y: initData.wheel.y,
-                          Yaw: initData.wheel.yaw,
+                          X: initData.wheel.X,
+                          Y: initData.wheel.Y,
+                          Yaw: initData.wheel.Yaw,
                         });
                         const wheelItems =
                           form_odom.getFieldValue("wheelItems") || [];
@@ -1477,44 +1849,54 @@ export default function Odometry() {
                           <>
                             <Form.Item label="Name" name={[field.name, "name"]}>
                               <HorizonDiv>
-                                <Select
-                                  style={{ width: 300 }}
-                                  placeholder="Wheel Name"
-                                  options={ODOM_WHEEL_NAME_LIST.map((item) => ({
-                                    label: item,
-                                    value: item,
-                                  }))}
-                                  defaultValue={
-                                    wheelInfo.wheelItems[index].name ||
-                                    initData.wheel.name
-                                  }
-                                  onChange={(value) => {
-                                    form_odom.setFieldsValue({
-                                      wheelItems: {
-                                        [field.name]: {
-                                          name: value,
-                                        },
-                                      },
-                                    });
-                                    onFormChange();
+                                <div
+                                  style={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: "8px",
                                   }}
-                                />
-                                <Tooltip title="Wheel Name">
-                                  <MdHelp
-                                    style={{
-                                      fontSize: "20px",
-                                      color: "#000",
-                                      verticalAlign: "middle",
-                                      paddingBottom: "2px",
+                                >
+                                  <Select
+                                    style={{ width: 300 }}
+                                    placeholder="Wheel Name"
+                                    options={ODOM_WHEEL_NAME_LIST.map(
+                                      (item) => ({
+                                        label: item,
+                                        value: item,
+                                      })
+                                    )}
+                                    defaultValue={
+                                      wheelInfo.wheelItems[index].name ||
+                                      initData.wheel.name
+                                    }
+                                    onChange={(value) => {
+                                      form_odom.setFieldsValue({
+                                        wheelItems: {
+                                          [field.name]: {
+                                            name: value,
+                                          },
+                                        },
+                                      });
+                                      onFormChange();
                                     }}
                                   />
-                                </Tooltip>
-                                <Button
+                                  <Tooltip title="Wheel Name">
+                                    <MdHelp
+                                      style={{
+                                        fontSize: "20px",
+                                        color: "#000",
+                                        verticalAlign: "middle",
+                                        paddingBottom: "2px",
+                                      }}
+                                    />
+                                  </Tooltip>
+                                </div>
+                                {/* <Button
                                   size="small"
                                   style={{ marginLeft: "auto" }}
                                 >
                                   초기화
-                                </Button>
+                                </Button> */}
                               </HorizonDiv>
                             </Form.Item>
                             <Form.Item
@@ -1531,7 +1913,7 @@ export default function Odometry() {
                                     )
                                   }
                                   defaultValue={
-                                    wheelInfo.wheelItems[index].radius ||
+                                    originWheelInfo.wheelItems[index]?.radius ||
                                     initData.wheel.radius
                                   }
                                 />
@@ -1548,6 +1930,21 @@ export default function Odometry() {
                                 <Button
                                   size="small"
                                   style={{ marginLeft: "auto" }}
+                                  onClick={() => {
+                                    form_odom.resetFields([
+                                      ["wheelItems", field.name, "radius"],
+                                    ]);
+                                    form_odom.setFieldsValue({
+                                      wheelItems: {
+                                        [field.name]: {
+                                          radius:
+                                            originWheelInfo.wheelItems[index]
+                                              .radius || initData.wheel.radius,
+                                        },
+                                      },
+                                    });
+                                    onFormChange();
+                                  }}
                                 >
                                   초기화
                                 </Button>
@@ -1564,8 +1961,8 @@ export default function Odometry() {
                                     )
                                   }
                                   defaultValue={
-                                    wheelInfo.wheelItems[index].X ||
-                                    initData.wheel.x
+                                    originWheelInfo.wheelItems[index].X ||
+                                    initData.wheel.X
                                   }
                                 />
                                 <Tooltip title="X axis of Wheel position">
@@ -1581,6 +1978,21 @@ export default function Odometry() {
                                 <Button
                                   size="small"
                                   style={{ marginLeft: "auto" }}
+                                  onClick={() => {
+                                    form_odom.resetFields([
+                                      ["wheelItems", field.name, "X"],
+                                    ]);
+                                    form_odom.setFieldsValue({
+                                      wheelItems: {
+                                        [field.name]: {
+                                          X:
+                                            originWheelInfo.wheelItems[index]
+                                              .X || initData.wheel.X,
+                                        },
+                                      },
+                                    });
+                                    onFormChange();
+                                  }}
                                 >
                                   초기화
                                 </Button>
@@ -1597,8 +2009,8 @@ export default function Odometry() {
                                     )
                                   }
                                   defaultValue={
-                                    wheelInfo.wheelItems[index].Y ||
-                                    initData.wheel.y
+                                    originWheelInfo.wheelItems[index].Y ||
+                                    initData.wheel.Y
                                   }
                                 />
                                 <Tooltip title="Y axis of Wheel position">
@@ -1614,6 +2026,21 @@ export default function Odometry() {
                                 <Button
                                   size="small"
                                   style={{ marginLeft: "auto" }}
+                                  onClick={() => {
+                                    form_odom.resetFields([
+                                      ["wheelItems", field.name, "Y"],
+                                    ]);
+                                    form_odom.setFieldsValue({
+                                      wheelItems: {
+                                        [field.name]: {
+                                          Y:
+                                            originWheelInfo.wheelItems[index]
+                                              .Y || initData.wheel.Y,
+                                        },
+                                      },
+                                    });
+                                    onFormChange();
+                                  }}
                                 >
                                   초기화
                                 </Button>
@@ -1631,7 +2058,7 @@ export default function Odometry() {
                                   }
                                   defaultValue={
                                     wheelInfo.wheelItems[index].Yaw ||
-                                    initData.wheel.yaw
+                                    initData.wheel.Yaw
                                   }
                                 />
                                 <Tooltip title="Angle of Wheel position">
@@ -1647,6 +2074,21 @@ export default function Odometry() {
                                 <Button
                                   size="small"
                                   style={{ marginLeft: "auto" }}
+                                  onClick={() => {
+                                    form_odom.resetFields([
+                                      ["wheelItems", field.name, "Yaw"],
+                                    ]);
+                                    form_odom.setFieldsValue({
+                                      wheelItems: {
+                                        [field.name]: {
+                                          Yaw:
+                                            originWheelInfo.wheelItems[index]
+                                              .Yaw || initData.wheel.Yaw,
+                                        },
+                                      },
+                                    });
+                                    onFormChange();
+                                  }}
                                 >
                                   초기화
                                 </Button>
