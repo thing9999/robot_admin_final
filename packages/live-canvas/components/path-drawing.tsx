@@ -355,8 +355,9 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
 
   // 서버로 데이터 전송
   const sendDataToServer = async () => {
-    const lpoint = localStorage.getItem("route_map_point");
+    const lpoint = localStorage.getItem("route_map_points");
     const ledges = localStorage.getItem("route_map_edges");
+    console.log("lopopopopop");
     console.log(lpoint);
     console.log(ledges);
     const serverData = {
