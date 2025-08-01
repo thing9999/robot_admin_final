@@ -89,7 +89,7 @@ const PathRow = React.memo(
         // onClick={() => setSelectedPathData(row)}
       >
         <td>{idx + 1}</td>
-        <td>{row.idx}</td>
+        <td>{`${row.nid}`.padStart(4, "0")}</td>
         <td>
           {row.position.x ? Number(row.position.x.toFixed(4)) : "N/A"}
           <br />
@@ -103,7 +103,7 @@ const PathRow = React.memo(
             type="text"
             danger
             icon={<BarsOutlined />}
-            onClick={() => showModal()}
+            onClick={() => showModal(row.uuid)}
           />
           <Button
             type="text"
@@ -127,10 +127,14 @@ const PathForm = () => {
   const [edges, setEdges] = useAtom(EdgesAtom);
   const [pathListData, setPathListData] = useAtom(PathListAtom);
   const pointListRef = useRef(null);
+  const currentModalData = useRef(null);
+  const currentModalIdx = useRef(0);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const showModal = () => {
+  const showModal = (row: any, idx: number) => {
+    currentModalData.current = row;
+    currentModalIdx.current = idx;
     setIsModalOpen(true);
   };
 
@@ -159,6 +163,9 @@ const PathForm = () => {
     }
   }, [selectedPathData]);
 
+  const [attrNew, setAttrNew] = useState({ key: "", val: "" });
+  const [attrList, setAttrList] = useState();
+
   return (
     <>
       <Modal
@@ -170,29 +177,44 @@ const PathForm = () => {
       >
         <h5>New attribute</h5>
         <div style={{ display: "flex", flexDirection: "row" }}>
-          <Input placeholder="key" />
+          <Input
+            placeholder="key"
+            onChange={(e) => setAttrNew({ ...attrNew, key: e.target.value })}
+          />
           &nbsp;
-          <Input placeholder="value" />
+          <Input
+            placeholder="value"
+            onChange={(e) => setAttrNew({ ...attrNew, val: e.target.value })}
+          />
           &nbsp;
-          <Button> Submit</Button>
+          <Button
+            onClick={() => {
+              // setPathListData()
+              console.log(pathListData);
+              setPathListData({ ...pathListData });
+            }}
+          >
+            Submit
+          </Button>
         </div>
         &nbsp;
         <h5>Attribute list</h5>
-        {[1, 2, 3].map(() => {
-          return (
-            <>
-              <div style={{ display: "flex", flexDirection: "row" }}>
-                <Input placeholder="key" />
-                &nbsp;
-                <Input placeholder="value" />
-                &nbsp;
-                <Button> Edit</Button>
-                &nbsp;
-                <Button> Del</Button>
-              </div>
-            </>
-          );
-        })}
+        {currentModalData.current !== null &&
+          currentModalData.current.params.map((param: any) => {
+            return (
+              <>
+                <div style={{ display: "flex", flexDirection: "row" }}>
+                  <Input placeholder="key" value={param.key} />
+                  &nbsp;
+                  <Input placeholder="value" value={param.value} />
+                  &nbsp;
+                  <Button> Edit</Button>
+                  &nbsp;
+                  <Button> Del</Button>
+                </div>
+              </>
+            );
+          })}
       </Modal>
       <div
         style={{
@@ -271,7 +293,7 @@ const PathForm = () => {
                     key={`${idx}`}
                     pathListData={pathListData}
                     setSelectedPathData={setSelectedPathData}
-                    showModal={showModal}
+                    showModal={() => showModal(row, idx)}
                   />
                 );
               })}
@@ -308,6 +330,9 @@ const PathForm = () => {
 export default React.memo(PathForm);
 
 const EdgeList = ({ edges }) => {
+  useEffect(() => {
+    console.log(edges);
+  }, [edges]);
   return (
     <>
       <div
@@ -319,16 +344,17 @@ const EdgeList = ({ edges }) => {
       >
         <table className="glass-table scale-in-center">
           <tbody>
+            <tr>
+              <td>no</td>
+              <td>uid</td>
+              <td>position</td>
+            </tr>
             {edges.map((ed) => (
               <>
                 <tr>
-                  <td>no</td>
-                  <td>uid</td>
-                  <td>position</td>
-                  <td>{ed.uuid} </td>
-                  <td>{ed.source}</td>
-                  <td>{ed.target}</td>
-                  <td>{ed.name}</td>
+                  <td>
+                    {`P${ed.sid.toString().padStart(4, "0")}->P${ed.tid.toString().padStart(4, "0")}`}{" "}
+                  </td>
                 </tr>
               </>
             ))}

@@ -350,78 +350,21 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
 
   useEffect(() => {
     saveToLocalStorage();
-  }, [edges]);
+    sendDataToServer();
+  }, [edges, points]);
 
   // 서버로 데이터 전송
   const sendDataToServer = async () => {
-    // 엣지 중복 제거
-    // const edgeMap = new Map<string, { count: number; uuids: Set<string> }>();
-
-    // const uniqueEdges = edges.filter((edge) => {
-    //   const key1 = `${edge.source}-${edge.target}`;
-    //   const key2 = `${edge.target}-${edge.source}`;
-    //   const entry = edgeMap.get(key1) ||
-    //     edgeMap.get(key2) || { count: 0, uuids: new Set() };
-
-    //   const sameDirectionExists = uniqueEdges.some(
-    //     (e) => e.source === edge.source && e.target === edge.target
-    //   );
-    //   if (
-    //     entry.count < 2 &&
-    //     !entry.uuids.has(edge.uuid) &&
-    //     !sameDirectionExists
-    //   ) {
-    //     entry.count += 1;
-    //     entry.uuids.add(edge.uuid);
-    //     edgeMap.set(key1, entry);
-    //     return true;
-    //   }
-    //   console.warn(
-    //     `Duplicate edge removed before sending: ${edge.source} -> ${edge.target}, UUID: ${edge.uuid}, NID: E${edge.nid}`
-    //   );
-    //   return false;
-    // });
-
-    // 중복 제거된 엣지로 상태 업데이트
-    // setEdges(edges);
-    // console.log(
-    //   "Edges after deduplication:",
-    //   uniqueEdges.map((e) => ({ ...e, nid: `E${e.nid}` }))
-    // );
-
     const lpoint = localStorage.getItem("route_map_point");
     const ledges = localStorage.getItem("route_map_edges");
-
-    const serverData: ServerData = {
+    console.log(lpoint);
+    console.log(ledges);
+    const serverData = {
       data: {
         route_map: {
           graph: {
-            nodes: lpoint,
-            //   points.map((point) => ({
-            //   attributes: point.params.reduce(
-            //     (acc, param) => ({ ...acc, [param.key]: param.val }),
-            //     {}
-            //   ),
-            //   name: point.name || `Node_${point.idx}`,
-            //   nid: point.nid,
-            //   pose: {
-            //     x: point.position.x,
-            //     y: point.position.y,
-            //     yaw: parseFloat(point.angle),
-            //   },
-            //   type: "Node",
-            //   uuid: point.idx,
-            // })),
-            edges: ledges,
-            //   edges.map((edge) => ({
-            //   name: edge.name || `${edge.source}->${edge.target}`,
-            //   nid: edge.nid,
-            //   source: edge.source,
-            //   target: edge.target,
-            //   type: "edge",
-            //   uuid: edge.uuid,
-            //   weight: edge.weight || 1.0,
-            // })),
+            nodes: JSON.parse(lpoint),
+            edges: JSON.parse(ledges),
           },
         },
       },
@@ -431,10 +374,12 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
     console.log("Sending data to server:", JSON.stringify(serverData, null, 2));
     try {
       // 실제 서버 API 호출로 대체
-      await fetch(`http://localhost:3000/submap/save`, {
-        method: "get",
-        body: JSON.stringify(serverData),
-      });
+      await fetch(
+        `http://${import.meta.env.VITE_SERVER_MQ}/submap/save?map=${JSON.stringify(serverData.data)}`,
+        {
+          method: "GET",
+        }
+      );
     } catch (error) {
       console.error("Failed to send data to server:", error);
     }
@@ -681,7 +626,6 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
       startPointId: startPoint.idx,
       endPointId: endPoint.idx,
       uuid,
-      bidirectional,
       nid,
     };
     lineMesh.layers.set(0);
@@ -701,8 +645,9 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
         uuid,
         source: startPoint.idx,
         target: endPoint.idx,
-        bidirectional,
         name: `${startPoint.name || startPoint.idx}->${endPoint.name || endPoint.idx}`,
+        sid: startPoint.nid,
+        tid: endPoint.nid,
         weight: 1.0,
         nid,
       };
@@ -921,6 +866,7 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
       const deleteScene = scene.children.find(
         (dot) => dot.uuid === deletePoint.idx
       );
+
       if (deleteScene) {
         const pointArrow = deletePoint.mesh.userData.arrow;
         if (pointArrow) {
@@ -958,6 +904,7 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
             scene.remove(line);
             line.geometry.dispose();
             line.material.dispose();
+
             console.log("Line deleted due to point removal:", {
               uuid: line.userData.uuid,
               nid: `E${line.userData.nid}`,
@@ -992,7 +939,7 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
         );
       }
     }
-  }, [deletePoint, scene, setEdges, setSelectedPoint]);
+  }, [deletePoint, scene]);
 
   // 선 삭제
   useEffect(() => {
