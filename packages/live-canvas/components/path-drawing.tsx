@@ -278,9 +278,9 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
           uuid: edge.uuid,
           source: edge.source,
           target: edge.target,
-          bidirectional: edge.bidirectional || false,
-          name: edge.name || `${edge.source}->${edge.target}`,
-          weight: edge.weight || 1.0,
+          bidirectional: edge.bidirectional,
+          name: `${edge.source}->${edge.target}`,
+          // weight: edge.weight || 1.0,
           nid: edge.nid,
         }));
 

@@ -30,12 +30,28 @@ export class SubmapController {
     console.log(parseMap.route_map.graph.edges);
     try {
       this.valkeyService.pub(
-        "current_route_map",
+        "route_map_event",
         JSON.stringify({
           data: {
             parseMap,
           },
-          type: "current_route_map",
+          type: "route_map_event",
+        })
+      );
+      return "ok";
+    } catch (e) {
+      return e;
+    }
+  }
+
+  @Get("init")
+  async setInit() {
+    try {
+      this.valkeyService.pub(
+        "request_route_map",
+        JSON.stringify({
+          data: "",
+          type: "request_route_map",
         })
       );
       return "ok";

@@ -28,6 +28,7 @@ export class MsgGateway implements OnGatewayConnection, OnGatewayDisconnect {
       "robot_velocity",
       "initialpose",
       "map",
+      "response_route_map",
     ];
 
     // 채널 구독 및 메시지 핸들러 등록
