@@ -1,4 +1,3 @@
-// chart.tsx
 import React, { useEffect, useState } from "react";
 import {
   LineChart,
@@ -25,7 +24,7 @@ import {
 interface ChartProps {
   chartData: any;
   selectedLog: any;
-  onSelectSno: (sno: string) => void; // 콜백 함수 추가
+  onSelectSno: (sno: string) => void;
 }
 
 const Chart = ({ chartData, selectedLog, onSelectSno }: ChartProps) => {
@@ -33,8 +32,9 @@ const Chart = ({ chartData, selectedLog, onSelectSno }: ChartProps) => {
   const [data, setData] = useState([]);
   const [startIndex, setStartIndex] = useState(0);
   const [hoveredSide, setHoveredSide] = useState<{
-    [key: number]: { left: boolean; right: boolean };
-  }>({});
+    left: boolean;
+    right: boolean;
+  }>({ left: false, right: false });
   const [isDragging, setIsDragging] = useState(false);
   const [dragStartX, setDragStartX] = useState(0);
   const [lastMoveTime, setLastMoveTime] = useState(0);
@@ -43,7 +43,7 @@ const Chart = ({ chartData, selectedLog, onSelectSno }: ChartProps) => {
   const scrollStep = 25;
   const chartWidth = 1140;
   const chartMargin = { top: 4, right: 10, left: 0, bottom: 0 };
-  const legendWidth = 150; // 레전드의 예상 너비 (필요에 따라 조정)
+  const legendWidth = 150;
   const xAxisProps = {
     dataKey: "time",
     interval: 5,
@@ -145,49 +145,34 @@ const Chart = ({ chartData, selectedLog, onSelectSno }: ChartProps) => {
     };
   }, []);
 
-  const handleMouseEnter = (
-    chartIndex: number,
-    e: React.MouseEvent<HTMLDivElement>
-  ) => {
+  const handleMouseEnter = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const mouseX = e.clientX - rect.left;
     const chartWidth = rect.width;
     const isLeftSide = mouseX < chartWidth * 0.2;
     const isRightSide = mouseX > chartWidth * 0.8;
 
-    setHoveredSide((prev) => ({
-      ...prev,
-      [chartIndex]: {
-        left: isLeftSide,
-        right: isRightSide,
-      },
-    }));
+    setHoveredSide({
+      left: isLeftSide,
+      right: isRightSide,
+    });
   };
 
-  const handleMouseMoveChart = (
-    chartIndex: number,
-    e: React.MouseEvent<HTMLDivElement>
-  ) => {
+  const handleMouseMoveChart = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const mouseX = e.clientX - rect.left;
     const chartWidth = rect.width;
     const isLeftSide = mouseX < chartWidth * 0.2;
     const isRightSide = mouseX > chartWidth * 0.8;
 
-    setHoveredSide((prev) => ({
-      ...prev,
-      [chartIndex]: {
-        left: isLeftSide,
-        right: isRightSide,
-      },
-    }));
+    setHoveredSide({
+      left: isLeftSide,
+      right: isRightSide,
+    });
   };
 
-  const handleMouseLeave = (chartIndex: number) => {
-    setHoveredSide((prev) => ({
-      ...prev,
-      [chartIndex]: { left: false, right: false },
-    }));
+  const handleMouseLeave = () => {
+    setHoveredSide({ left: false, right: false });
   };
 
   const handleLeftClick = () => {
@@ -240,7 +225,14 @@ const Chart = ({ chartData, selectedLog, onSelectSno }: ChartProps) => {
   ];
 
   return (
-    <div className="chart-container">
+    <div
+      className="chart-container"
+      style={{ position: "relative" }}
+      onMouseEnter={handleMouseEnter}
+      onMouseUp={handleMouseUp}
+      onMouseMove={handleMouseMoveChart}
+      onMouseLeave={handleMouseLeave}
+    >
       {charts.map((chart, index) => (
         <div
           className="chart-section"
@@ -250,13 +242,8 @@ const Chart = ({ chartData, selectedLog, onSelectSno }: ChartProps) => {
             cursor: isDragging ? "grabbing" : "grab",
           }}
           onMouseDown={handleMouseDown}
-          onMouseMove={(e) => {
-            handleMouseMove(e);
-            handleMouseMoveChart(index, e);
-          }}
-          onMouseUp={handleMouseUp}
-          onMouseEnter={(e) => handleMouseEnter(index, e)}
-          onMouseLeave={() => handleMouseLeave(index)}
+          onMouseMove={handleMouseMove}
+          // onMouseUp={handleMouseUp}
         >
           <LineChart
             key={`chart-${startIndex}`}
@@ -301,44 +288,40 @@ const Chart = ({ chartData, selectedLog, onSelectSno }: ChartProps) => {
               />
             ))}
           </LineChart>
-          {hoveredSide[index]?.left && (
-            <div
-              className="chart-icon chart-icon-left"
-              style={{
-                position: "absolute",
-                left: 10,
-                top: "50%",
-                transform: "translateY(-50%)",
-                cursor: "pointer",
-                zIndex: 10,
-              }}
-              onClick={handleLeftClick}
-            >
-              <CaretLeftOutlined
-                style={{ fontSize: "20px", color: "#607D8B" }}
-              />
-            </div>
-          )}
-          {hoveredSide[index]?.right && (
-            <div
-              className="chart-icon chart-icon-right"
-              style={{
-                position: "absolute",
-                left: chartWidth - legendWidth - chartMargin.right - 40, // 레전드 너비와 여백을 고려
-                top: "50%",
-                transform: "translateY(-50%)",
-                cursor: "pointer",
-                zIndex: 10,
-              }}
-              onClick={handleRightClick}
-            >
-              <CaretRightOutlined
-                style={{ fontSize: "20px", color: "#607D8B" }}
-              />
-            </div>
-          )}
         </div>
       ))}
+      {hoveredSide.left && (
+        <div
+          className="chart-icon chart-icon-left"
+          style={{
+            position: "absolute",
+            left: 4,
+            top: "50%",
+            transform: "translateY(-50%)",
+            cursor: "pointer",
+            zIndex: 10,
+          }}
+          onClick={handleLeftClick}
+        >
+          <CaretLeftOutlined style={{ fontSize: "40px", color: "#607D8B" }} />
+        </div>
+      )}
+      {hoveredSide.right && (
+        <div
+          className="chart-icon chart-icon-right"
+          style={{
+            position: "absolute",
+            left: chartWidth - legendWidth - chartMargin.right - 55,
+            top: "50%",
+            transform: "translateY(-50%)",
+            cursor: "pointer",
+            zIndex: 10,
+          }}
+          onClick={handleRightClick}
+        >
+          <CaretRightOutlined style={{ fontSize: "40px", color: "#607D8B" }} />
+        </div>
+      )}
     </div>
   );
 };
