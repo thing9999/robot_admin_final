@@ -9,17 +9,12 @@ import {
   Legend,
 } from "recharts";
 import "./chart.css";
-import { extractTime, timeStamp } from "../../utils/common";
+import { timeStamp } from "../../utils/common";
+
 import {
-  ArrowLeftOutlined,
-  ArrowRightOutlined,
-  LeftSquareOutlined,
-  RightSquareOutlined,
-  CaretRightOutlined,
-  CaretLeftOutlined,
-  DoubleRightOutlined,
-  DoubleLeftOutlined,
-} from "@ant-design/icons";
+  MdKeyboardDoubleArrowRight,
+  MdKeyboardDoubleArrowLeft,
+} from "react-icons/md";
 
 interface ChartProps {
   chartData: any;
@@ -303,7 +298,9 @@ const Chart = ({ chartData, selectedLog, onSelectSno }: ChartProps) => {
           }}
           onClick={handleLeftClick}
         >
-          <CaretLeftOutlined style={{ fontSize: "40px", color: "#607D8B" }} />
+          <MdKeyboardDoubleArrowLeft
+            style={{ fontSize: "35px", color: "#607D8B" }}
+          />
         </div>
       )}
       {hoveredSide.right && (
@@ -311,7 +308,7 @@ const Chart = ({ chartData, selectedLog, onSelectSno }: ChartProps) => {
           className="chart-icon chart-icon-right"
           style={{
             position: "absolute",
-            left: chartWidth - legendWidth - chartMargin.right - 55,
+            left: chartWidth - legendWidth - chartMargin.right - 50,
             top: "50%",
             transform: "translateY(-50%)",
             cursor: "pointer",
@@ -319,7 +316,9 @@ const Chart = ({ chartData, selectedLog, onSelectSno }: ChartProps) => {
           }}
           onClick={handleRightClick}
         >
-          <CaretRightOutlined style={{ fontSize: "40px", color: "#607D8B" }} />
+          <MdKeyboardDoubleArrowRight
+            style={{ fontSize: "35px", color: "#607D8B" }}
+          />
         </div>
       )}
     </div>
