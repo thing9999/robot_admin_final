@@ -22,8 +22,6 @@ import {
   CloseOutlined,
   CheckOutlined,
   CloudDownloadOutlined,
-  PlusCircleTwoTone,
-  PlusCircleFilled,
   PlusCircleOutlined,
   DeleteFilled,
 } from "@ant-design/icons";
@@ -99,7 +97,6 @@ export default function Localization() {
 
   // 폼 제출 시 데이터 처리
   const onFinish = (items: any) => {
-    console.log("onFinish.items ::::: ", items);
     saveConfig(items);
   };
 

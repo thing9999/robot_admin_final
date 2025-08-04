@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useLayoutEffect } from "react";
+import { useState, useEffect, useLayoutEffect } from "react";
 import { useDispatch } from "react-redux";
 import {
   Space,
@@ -23,10 +23,8 @@ import {
 } from "@ant-design/icons";
 import { savedOdomStatus } from "../../reducer/odomReducer";
 import { savedModuleStatus } from "../../reducer/moduleReducer";
-import robotData from "./data/robotData_Origin.json";
 import { MdHelp } from "react-icons/md";
 import styled from "styled-components";
-import { to2Fix } from "../../utils/common";
 import {
   ODOM_WHEEL_TYPE_LIST,
   ODOM_WHEEL_NAME_LIST,
@@ -61,9 +59,6 @@ export default function Odometry() {
 
   // origin wheelInfo
   const [originWheelInfo, setOriginWheelInfo] = useState<any>({});
-
-  // wheelList
-  // const [wheelList, setWheelList] = useState<any[]>([]);
 
   // 로딩 상태
   const [isLoading, setIsLoading] = useState(true);

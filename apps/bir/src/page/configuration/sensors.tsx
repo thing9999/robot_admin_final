@@ -9,7 +9,6 @@ import {
   Button,
   Input,
   InputNumber,
-  Divider,
   Select,
   Tag,
   Popconfirm,
@@ -19,18 +18,13 @@ import {
   PlusCircleTwoTone,
   CloseOutlined,
   MinusCircleOutlined,
-  PlusOutlined,
   DownOutlined,
   UpOutlined,
   CheckOutlined,
   CloudDownloadOutlined,
 } from "@ant-design/icons";
-// import type { InputRef } from "antd";
 import { MdHelp } from "react-icons/md";
 import styled from "styled-components";
-// import robotData from "./data/robotData.json";
-import robotData from "./data/robotData_Origin.json";
-// import { Sensors as SensorData, Lidar, Camera } from "./model/robotData";
 import { to2Fix } from "../../utils/common";
 import { savedRobotStatus } from "../../reducer/configReducer";
 import { savedModuleStatus } from "../../reducer/moduleReducer";
