@@ -226,7 +226,7 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
               idx: point.idx,
               angle: point.angle,
               color: point.color || "",
-              name: point.name || `Node_${point.idx}`,
+              name: `${point.idx}`,
               children: [arrow.uuid as string],
               params: point.params || [{ key: "", val: "" }],
               mesh,
@@ -238,43 +238,43 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
         setPoints(newPoints);
 
         // 엣지 복원 (중복 선 방지)
-        const edgeMap = new Map<
-          string,
-          { count: number; uuids: Set<string> }
-        >();
-        const validEdges: Edge[] = [];
-        localEdges.forEach((edge) => {
-          if (!edge.uuid || !edge.source || !edge.target || !edge.nid) {
-            console.warn("Invalid edge data, skipping:", edge);
-            return;
-          }
-          const key1 = `${edge.source}-${edge.target}`;
-          const key2 = `${edge.target}-${edge.source}`;
-          const entry = edgeMap.get(key1) ||
-            edgeMap.get(key2) || { count: 0, uuids: new Set() };
-          const sameDirectionExists = validEdges.some(
-            (e) => e.source === edge.source && e.target === edge.target
-          );
-          if (
-            entry.count < 2 &&
-            !entry.uuids.has(edge.uuid) &&
-            !sameDirectionExists
-          ) {
-            validEdges.push(edge);
-            entry.count += 1;
-            entry.uuids.add(edge.uuid);
-            edgeMap.set(key1, entry);
-            console.log(
-              `Edge added in fetchData: ${edge.source} -> ${edge.target}, UUID: ${edge.uuid}, NID: E${edge.nid}`
-            );
-          } else {
-            console.warn(
-              `Duplicate edge ignored in fetchData: ${edge.source} -> ${edge.target}, UUID: ${edge.uuid}, NID: E${edge.nid}`
-            );
-          }
-        });
+        // const edgeMap = new Map<
+        //   string,
+        //   { count: number; uuids: Set<string> }
+        // >();
+        // const validEdges: Edge[] = [];
+        // localEdges.forEach((edge) => {
+        //   if (!edge.uuid || !edge.source || !edge.target || !edge.nid) {
+        //     console.warn("Invalid edge data, skipping:", edge);
+        //     return;
+        //   }
+        //   const key1 = `${edge.source}-${edge.target}`;
+        //   const key2 = `${edge.target}-${edge.source}`;
+        //   const entry = edgeMap.get(key1) ||
+        //     edgeMap.get(key2) || { count: 0, uuids: new Set() };
+        //   const sameDirectionExists = validEdges.some(
+        //     (e) => e.source === edge.source && e.target === edge.target
+        //   );
+        //   if (
+        //     entry.count < 2 &&
+        //     !entry.uuids.has(edge.uuid) &&
+        //     !sameDirectionExists
+        //   ) {
+        //     validEdges.push(edge);
+        //     entry.count += 1;
+        //     entry.uuids.add(edge.uuid);
+        //     edgeMap.set(key1, entry);
+        //     console.log(
+        //       `Edge added in fetchData: ${edge.source} -> ${edge.target}, UUID: ${edge.uuid}, NID: E${edge.nid}`
+        //     );
+        //   } else {
+        //     console.warn(
+        //       `Duplicate edge ignored in fetchData: ${edge.source} -> ${edge.target}, UUID: ${edge.uuid}, NID: E${edge.nid}`
+        //     );
+        //   }
+        // });
 
-        const newEdges = validEdges.map((edge) => ({
+        const newEdges = localEdges.map((edge) => ({
           uuid: edge.uuid,
           source: edge.source,
           target: edge.target,
@@ -283,12 +283,6 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
           weight: edge.weight || 1.0,
           nid: edge.nid,
         }));
-
-        // setEdges(newEdges);
-        // console.log(
-        //   "Edges set in fetchData:",
-        //   newEdges.map((e) => ({ ...e, nid: `E${e.nid}` }))
-        // );
 
         // NID 카운터 초기화
         pointNidCounter.current = Math.max(
@@ -300,7 +294,7 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
           -1
         );
 
-        validEdges.forEach((edge) => {
+        newEdges.forEach((edge) => {
           const sourcePoint = newPoints.find((p) => p.idx === edge.source);
           const targetPoint = newPoints.find((p) => p.idx === edge.target);
           if (sourcePoint && targetPoint) {
@@ -326,6 +320,8 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
             });
           }
         });
+
+        setEdges(newEdges);
 
         console.log("Data initialized from localStorage:", {
           points: newPoints.map((p) => ({
