@@ -66,6 +66,7 @@ const SmallButton = styled.button`
   border-radius: 0px;
   cursor: pointer;
   transition: background-color 0.3s;
+  width: 40px;
 `;
 
 interface AutoTestmodalProps {
@@ -123,6 +124,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
   const VIEW_TYPE = {
     OKNG: "okng", // 0: ng, 1: ok
     OKNG1: "ngok", // 0: ok, 1: ng
+    ONOFF: "onoff", // 0: off, 1: on
     CHECK: "check", // 일정 시간 팝업 띄우고 0: ng, 1: ok
     CHECK1: "check1", // 일정 시간 팝업 띄우고 0: ok, 1: ng
     CHECK2: "check2", // 128: ok, 그 외: ng
@@ -326,12 +328,13 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
     {
       no: 13,
       title: "전자석 체결",
-      key: "magnetic_enable_cmd",
+      // key: "magnetic_enable_cmd",
+      key: "magnetic_status",
       desc: "전자석 체결",
       sucessMsg: "",
       failMsg: "",
       active: true,
-      viewType: VIEW_TYPE.OKNG,
+      viewType: VIEW_TYPE.ONOFF,
     },
     {
       no: 14,
@@ -455,8 +458,6 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
           resolveRef.current = resolve;
         });
         checkRes = res;
-        // isOk = true
-        console.log("res :::::::::::::::::: ", res);
         setIsSmallModalOpen(false);
         setCurrentStep(null); // 모달 닫힐 때 초기화
       }
@@ -471,7 +472,6 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
           resolveRef.current = resolve;
         });
         checkRes = res;
-        // isOk = true
         setIsSmallModalOpen(false);
         setCurrentStep(null); // 모달 닫힐 때 초기화
       }
@@ -486,14 +486,13 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
           resolveRef.current = resolve;
         });
         checkRes = res;
-        // isOk = true
-        console.log("res :::::::::::::::::: ", res);
         setIsSmallModalOpen(false);
         setCurrentStep(null); // 모달 닫힐 때 초기화
       }
 
       if (
         (step.viewType === VIEW_TYPE.OKNG ||
+          step.viewType === VIEW_TYPE.ONOFF ||
           step.viewType === VIEW_TYPE.CHECK) &&
         result.data.value === "1"
       ) {
@@ -525,6 +524,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
       if (
         step.viewType === VIEW_TYPE.OKNG ||
         step.viewType === VIEW_TYPE.OKNG1 ||
+        step.viewType === VIEW_TYPE.ONOFF ||
         step.viewType === VIEW_TYPE.VALUE ||
         step.viewType === VIEW_TYPE.CHECK ||
         step.viewType === VIEW_TYPE.CHECK1 ||
@@ -555,12 +555,12 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
             }
           >
             <SmallButton style={{ backgroundColor: ngButtonColor }}>
-              NG
+              {step.viewType === VIEW_TYPE.ONOFF ? "OFF" : "NG"}
             </SmallButton>
           </Tooltip>
         ) : (
           <SmallButton style={{ backgroundColor: ngButtonColor }}>
-            NG
+            {step.viewType === VIEW_TYPE.ONOFF ? "OFF" : "NG"}
           </SmallButton>
         );
 
@@ -569,7 +569,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
           <SmallButton
             style={{ backgroundColor: okButtonColor, marginRight: "10px" }}
           >
-            OK
+            {step.viewType === VIEW_TYPE.ONOFF ? "ON" : "OK"}
           </SmallButton>
           {ngButton}
         </>
@@ -640,6 +640,7 @@ const AutoTestModal: React.FC<AutoTestmodalProps> = ({
           <div>
             {(step.viewType === VIEW_TYPE.OKNG ||
               step.viewType === VIEW_TYPE.OKNG1 ||
+              step.viewType === VIEW_TYPE.ONOFF ||
               step.viewType === VIEW_TYPE.CHECK ||
               step.viewType === VIEW_TYPE.CHECK1 ||
               step.viewType === VIEW_TYPE.CHECK2 ||
