@@ -25,15 +25,17 @@ export class SubmapController {
   @Get("save")
   async setSave(@Query("map") lmap: string) {
     const parseMap = JSON.parse(lmap);
-    console.log(parseMap);
+    console.log(parseMap.graph);
+    console.log(parseMap.route_map.graph.nodes);
+    console.log(parseMap.route_map.graph.edges);
     try {
       this.valkeyService.pub(
-        "route_map_event",
+        "current_route_map",
         JSON.stringify({
           data: {
             parseMap,
           },
-          type: "route_map_event",
+          type: "current_route_map",
         })
       );
       return "ok";

@@ -75,6 +75,7 @@ const PathRow = React.memo(
     showModal,
   }) => {
     const [deletePointAtom, setDeletePointAtom] = useAtom(DeletePointAtom);
+
     const handleDeletePoint = (idx: string) => {
       const updatedList = pathListData.filter((point) => point.idx !== idx);
       setPathListData(updatedList);
