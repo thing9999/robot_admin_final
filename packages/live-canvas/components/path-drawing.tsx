@@ -1264,7 +1264,7 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
                 idx: uuid,
                 angle,
                 color: "",
-                name: `Node_${uuid}`,
+                name: `${uuid}`,
                 children: [arrow.uuid as string],
                 params: [{ key: "", val: "" }],
                 mesh,
