@@ -243,6 +243,12 @@ export default function Micom({ micomFilePath }: MicomProps) {
           "저장된 필터 상태가 없습니다. 빈 상태로 초기화 되었습니다"
         );
       }
+      // List 초기화
+      setFilteredSearchData([]);
+      setSelectedItem(null);
+      if (searchListRef.current) {
+        searchListRef.current.scrollTop = 0;
+      }
     } catch (error) {
       console.error("Error loading filter state from localStorage:", error);
       setFilterItems([]);
@@ -388,6 +394,7 @@ export default function Micom({ micomFilePath }: MicomProps) {
   }, [messageApi]);
 
   const setFilteredData = (selectedLog?: string) => {
+    console.log("selectedLog :::: ", selectedLog);
     let slicedData: any = [];
 
     if (selectedLog) {

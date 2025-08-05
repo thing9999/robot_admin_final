@@ -336,9 +336,11 @@ export default function Diagnosis() {
                       style={{
                         width: "450px",
                         maxHeight: "440px",
-                        overflow: "auto",
+                        overflowY: "auto", // 스크롤바 강제 표시
+                        scrollbarWidth: "thin",
+                        scrollbarColor: "#888 #f1f1f1",
                         backgroundColor: "#E4E9EC",
-                        border: "solid 1px #000",
+                        // border: "solid 1px #000",
                         padding: "8px 0px",
                       }}
                     />
@@ -388,9 +390,11 @@ export default function Diagnosis() {
                       style={{
                         width: "450px",
                         maxHeight: "440px",
-                        overflow: "auto",
+                        overflowY: "auto", // 스크롤바 강제 표시
+                        scrollbarWidth: "thin",
+                        scrollbarColor: "#888 #f1f1f1",
                         backgroundColor: "#E4E9EC",
-                        border: "solid 1px #000",
+                        // border: "solid 1px #000",
                         padding: "8px 0px",
                       }}
                     />
