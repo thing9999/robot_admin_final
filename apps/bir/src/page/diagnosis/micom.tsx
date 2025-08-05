@@ -1,5 +1,15 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Space, List, Spin, Button, Input, Checkbox, Flex, Tag } from "antd";
+import {
+  Space,
+  List,
+  Spin,
+  Button,
+  Input,
+  Checkbox,
+  Flex,
+  Tag,
+  message,
+} from "antd";
 import {
   LineChart,
   Line,
@@ -55,10 +65,10 @@ const FilterItem: React.FC<FilterItemProps> = ({
         checked={checked}
         onChange={(e) => onCheckChange?.(e.target.checked)}
       />
-      &nbsp;
       <Input
-        style={{ width: "200px" }}
+        style={{ width: "200px", marginLeft: "6px" }}
         value={inputValue}
+        readOnly
         onChange={(e) => onInputChange?.(e.target.value)}
       />
       <DeleteOutlined
@@ -75,11 +85,14 @@ const FilterItem: React.FC<FilterItemProps> = ({
 };
 
 export default function Micom({ micomFilePath }: MicomProps) {
+  const [messageApi, contextHolder] = message.useMessage();
   const [listData, setListData] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [selectedItem, setSelectedItem] = useState<string | null>(null);
   const [filteredListData, setFilteredListData] = useState<any[]>([]);
+  const [filteredSearchData, setFilteredSearchData] = useState<string[]>([]); // 검색 결과 데이터 상태 추가
   const scrollableDivRef = useRef<HTMLDivElement>(null);
+  const searchListRef = useRef<HTMLDivElement>(null);
   const listItemRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
   const [showFilterPage, setShowFilterPage] = useState(false);
 
@@ -96,20 +109,14 @@ export default function Micom({ micomFilePath }: MicomProps) {
   const [lastMoveTime, setLastMoveTime] = useState(0);
 
   // 필터 항목 상태 관리
-  const [filterItems, setFilterItems] = useState([
-    { id: 1, checked: false, value: "" },
-    { id: 2, checked: false, value: "" },
-    { id: 3, checked: false, value: "" },
-    { id: 4, checked: false, value: "" },
-    { id: 5, checked: false, value: "" },
-    { id: 6, checked: false, value: "" },
-    { id: 7, checked: false, value: "" },
-    { id: 8, checked: false, value: "" },
-    { id: 9, checked: false, value: "" },
-    { id: 10, checked: false, value: "" },
-    { id: 11, checked: false, value: "" },
-    { id: 12, checked: false, value: "" },
-  ]);
+  interface FilterItemType {
+    id: number;
+    checked: boolean;
+    filter: string; // FilterItem 컴포넌트의 inputValue와 이름 일치
+  }
+  const [filterItems, setFilterItems] = useState<FilterItemType[]>([]);
+
+  const [filterInput, setFilterInput] = useState(""); // Input 값을 위한 상태 추가
 
   const xAxisCount = 50;
   const scrollStep = 25;
@@ -183,46 +190,146 @@ export default function Micom({ micomFilePath }: MicomProps) {
 
   // 필터 항목 핸들러
   const handleCheckChange = (id: number, checked: boolean) => {
-    setFilterItems((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, checked } : item))
+    setFilterItems((prev: any) =>
+      prev.map((item: any) => (item.id === id ? { ...item, checked } : item))
     );
   };
 
   const handleInputChange = (id: number, value: string) => {
-    setFilterItems((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, value } : item))
+    setFilterItems((prev: any) =>
+      prev.map((item: any) => (item.id === id ? { ...item, value } : item))
     );
   };
 
   const handleDeleteClick = (id: number) => {
-    setFilterItems((prev) => prev.filter((item) => item.id !== id));
+    setFilterItems((prev: any) => prev.filter((item: any) => item.id !== id));
   };
 
   const handleSelectAll = () => {
-    setFilterItems((prev) => prev.map((item) => ({ ...item, checked: true })));
+    setFilterItems((prev: any) =>
+      prev.map((item: any) => ({ ...item, checked: true }))
+    );
   };
 
   const handleDeselectAll = () => {
-    setFilterItems((prev) => prev.map((item) => ({ ...item, checked: false })));
+    setFilterItems((prev: any) =>
+      prev.map((item: any) => ({ ...item, checked: false }))
+    );
   };
 
   const handleReset = () => {
-    setFilterItems([
-      { id: 1, checked: false, value: "" },
-      { id: 2, checked: false, value: "" },
-      { id: 3, checked: false, value: "" },
-      { id: 4, checked: false, value: "" },
-    ]);
+    try {
+      const savedFilters = localStorage.getItem("filterItems");
+      if (savedFilters) {
+        const parsed = JSON.parse(savedFilters);
+        // 데이터 형식이 올바른지 검증
+        if (
+          Array.isArray(parsed) &&
+          parsed.every(
+            (item) =>
+              typeof item.id === "number" &&
+              typeof item.checked === "boolean" &&
+              typeof item.filter === "string"
+          )
+        ) {
+          setFilterItems(parsed);
+          messageApi.success("저장된 필터 상태로 초기화 되었습니다");
+        } else {
+          throw new Error("Invalid filterItems format");
+        }
+      } else {
+        setFilterItems([]);
+        messageApi.info(
+          "저장된 필터 상태가 없습니다. 빈 상태로 초기화 되었습니다"
+        );
+      }
+    } catch (error) {
+      console.error("Error loading filter state from localStorage:", error);
+      setFilterItems([]);
+      messageApi.error(
+        "필터 상태 초기화에 실패했습니다. 빈 상태로 초기화 되었습니다"
+      );
+    }
   };
 
   const handleSaveState = () => {
-    console.log("Filter state saved:", filterItems);
+    try {
+      localStorage.setItem("filterItems", JSON.stringify(filterItems));
+      messageApi.success("현재 필터 상태를 저장하였습니다");
+      console.log("Filter state saved:", filterItems);
+    } catch (error) {
+      console.error("Error saving filter state to localStorage:", error);
+      messageApi.error("필터 상태 저장에 실패했습니다");
+    }
   };
 
-  const handleSearch = () => {
-    console.log("Search with filters:", filterItems);
-    setShowFilterPage(false);
+  // 등록 버튼 클릭 핸들러
+  const handleRegist = () => {
+    if (!filterInput.trim()) {
+      messageApi.warning("필터값을 먼저 등록해 주세요");
+      return;
+    }
+
+    setFilterItems((prev) => [
+      ...prev,
+      {
+        id: prev.length ? prev[prev.length - 1].id + 1 : 1, // 새로운 ID 생성
+        checked: false,
+        filter: filterInput,
+      },
+    ]);
+    setFilterInput(""); // Input 초기화
   };
+
+  // Input 값 변경 핸들러
+  const handleFilterInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setFilterInput(e.target.value);
+  };
+
+  // Tag 닫기 핸들러
+  const handleTagClose = (id: number) => {
+    setFilterItems((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, checked: false } : item))
+    );
+  };
+
+  // 검색 핸들러
+  const handleSearch = () => {
+    const checkedFilters = filterItems
+      .filter((item) => item.checked)
+      .map((item) => item.filter);
+
+    if (checkedFilters.length === 0) {
+      messageApi.warning("검색하려면 하나 이상의 필터를 선택하세요");
+      setFilteredSearchData([]);
+      setSelectedItem(null); // 선택 상태 초기화
+      if (searchListRef.current) {
+        searchListRef.current.scrollTop = 0; // 스크롤 초기화
+      }
+      return;
+    }
+
+    const filteredData = listData.filter((item) =>
+      checkedFilters.some((filter) =>
+        item.toLowerCase().includes(filter.toLowerCase())
+      )
+    );
+
+    setFilteredSearchData(filteredData);
+    setSelectedItem(null); // 선택 상태 초기화
+    if (searchListRef.current) {
+      searchListRef.current.scrollTop = 0; // 스크롤 초기화
+    }
+
+    if (filteredData.length > 0) {
+      messageApi.success(`검색 완료: ${filteredData.length}개의 결과`);
+    } else {
+      messageApi.info("검색 결과가 없습니다");
+    }
+  };
+
+  // 검색 버튼 활성화 여부를 결정하는 조건
+  const isSearchDisabled = !filterItems.some((item) => item.checked);
 
   useEffect(() => {
     if (micomFilePath) {
@@ -267,6 +374,18 @@ export default function Micom({ micomFilePath }: MicomProps) {
       }
     }
   }, [showFilterPage, selectedItem]);
+
+  useEffect(() => {
+    const savedFilters = localStorage.getItem("filterItems");
+    if (savedFilters) {
+      try {
+        setFilterItems(JSON.parse(savedFilters));
+      } catch (error) {
+        console.error("Error loading filter state from localStorage:", error);
+        messageApi.error("저장된 필터 상태를 불러오는데 실패했습니다");
+      }
+    }
+  }, [messageApi]);
 
   const setFilteredData = (selectedLog?: string) => {
     let slicedData: any = [];
@@ -428,6 +547,7 @@ export default function Micom({ micomFilePath }: MicomProps) {
 
   return (
     <>
+      {contextHolder}
       {!showFilterPage && (
         <div style={{ width: "100%", padding: "0 8px" }}>
           <Space direction="vertical" size="middle" style={{ width: "100%" }}>
@@ -438,12 +558,14 @@ export default function Micom({ micomFilePath }: MicomProps) {
                 style={{
                   height: "172px",
                   width: "874px",
-                  overflow: "auto",
                   padding: "2px 8px",
                   marginLeft: "58px",
                   border: "1px solid #000000",
                   position: "relative",
                   boxSizing: "border-box",
+                  overflowY: "auto", // 스크롤바 강제 표시
+                  scrollbarWidth: "thin",
+                  scrollbarColor: "#888 #f1f1f1",
                 }}
               >
                 {loading && (
@@ -472,7 +594,7 @@ export default function Micom({ micomFilePath }: MicomProps) {
                     const sno = timeStamp(item);
                     return (
                       <List.Item
-                        ref={(el) => (listItemRefs.current[sno] = el)}
+                        ref={(el: any) => (listItemRefs.current[sno] = el)}
                         style={{
                           ...listStyle,
                           backgroundColor:
@@ -687,12 +809,16 @@ export default function Micom({ micomFilePath }: MicomProps) {
             </div>
             <div style={{ paddingRight: "10px" }}>
               <span>필터</span> &nbsp;&nbsp;
-              <Input style={{ width: "200px" }} /> &nbsp;
+              <Input
+                style={{ width: "200px" }}
+                value={filterInput}
+                onChange={handleFilterInputChange}
+              />{" "}
               <Button
                 color="primary"
                 variant="solid"
                 style={{ width: "60px", height: "30px" }}
-                onClick={handleSearch}
+                onClick={handleRegist}
               >
                 등록
               </Button>
@@ -729,7 +855,7 @@ export default function Micom({ micomFilePath }: MicomProps) {
                   <FilterItem
                     key={item.id}
                     checked={item.checked}
-                    inputValue={item.value}
+                    inputValue={item.filter}
                     onCheckChange={(checked) =>
                       handleCheckChange(item.id, checked)
                     }
@@ -771,36 +897,18 @@ export default function Micom({ micomFilePath }: MicomProps) {
               }}
             >
               <Flex gap="4px 0" wrap>
-                <Tag bordered={true} closable>
-                  emergency
-                </Tag>
-                <Tag bordered={true} closable>
-                  dead
-                </Tag>
-                <Tag bordered={true} closable>
-                  emergency
-                </Tag>
-                <Tag bordered={true} closable>
-                  dead
-                </Tag>
-                <Tag bordered={true} closable>
-                  emergency
-                </Tag>
-                <Tag bordered={true} closable>
-                  dead
-                </Tag>
-                <Tag bordered={true} closable>
-                  emergency
-                </Tag>
-                <Tag bordered={true} closable>
-                  dead
-                </Tag>
-                <Tag bordered={true} closable>
-                  emergency
-                </Tag>
-                <Tag bordered={true} closable>
-                  dead
-                </Tag>
+                {filterItems
+                  .filter((item) => item.checked)
+                  .map((item) => (
+                    <Tag
+                      key={item.id}
+                      bordered={true}
+                      closable
+                      onClose={() => handleTagClose(item.id)}
+                    >
+                      {item.filter}
+                    </Tag>
+                  ))}
               </Flex>
             </div>
             <div style={{ paddingRight: "10px" }}>
@@ -808,6 +916,8 @@ export default function Micom({ micomFilePath }: MicomProps) {
                 color="primary"
                 variant="solid"
                 style={{ width: "60px", height: "30px" }}
+                disabled={isSearchDisabled}
+                onClick={handleSearch}
               >
                 검색
               </Button>
@@ -815,7 +925,7 @@ export default function Micom({ micomFilePath }: MicomProps) {
           </Space>
           <Space>
             <div
-              id="scrollableDiv"
+              id="scrollableDiv2"
               style={{
                 width: "1060px",
                 height: 300,
@@ -824,7 +934,31 @@ export default function Micom({ micomFilePath }: MicomProps) {
                 marginBottom: "10px",
               }}
             >
-              <List bordered style={{ height: 300 }} />
+              <List
+                bordered
+                ref={searchListRef}
+                style={{
+                  height: 300,
+                  padding: "10px",
+                  overflowY: "auto", // 스크롤바 강제 표시
+                  scrollbarWidth: "thin",
+                  scrollbarColor: "#888 #f1f1f1",
+                }}
+                dataSource={filteredSearchData} // 필터링된 검색 결과 데이터
+                renderItem={(item) => (
+                  <List.Item
+                    style={{
+                      ...listStyle,
+                      backgroundColor:
+                        selectedItem === item ? "#1890ff" : "transparent",
+                      color: selectedItem === item ? "#fff" : "#000",
+                    }}
+                    onClick={() => handleRowClick(item)}
+                  >
+                    {item}
+                  </List.Item>
+                )}
+              />
             </div>
           </Space>
         </div>
