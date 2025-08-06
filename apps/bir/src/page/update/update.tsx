@@ -665,7 +665,9 @@ export default function Update() {
                   display: "flex",
                   alignItems: "flex-start",
                   justifyContent: "flex-start",
-                  overflow: "auto",
+                  overflowY: "auto", // 스크롤바 강제 표시
+                  scrollbarWidth: "thin",
+                  scrollbarColor: "#888 #f1f1f1",
                   paddingLeft: "16px",
                   flexShrink: 0, // 축소 방지
                   minWidth: "550px", // 최소 너비 유지
@@ -773,7 +775,9 @@ export default function Update() {
                   padding: "20px",
                   width: "750px",
                   height: "720px",
-                  overflow: "auto",
+                  overflowY: "auto", // 스크롤바 강제 표시
+                  scrollbarWidth: "thin",
+                  scrollbarColor: "#888 #f1f1f1",
                   flexShrink: 0, // 축소 방지
                   minWidth: "750px", // 최소 너비 유지
                 }}

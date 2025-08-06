@@ -952,19 +952,65 @@ export default function Micom({ micomFilePath }: MicomProps) {
                   scrollbarColor: "#888 #f1f1f1",
                 }}
                 dataSource={filteredSearchData} // 필터링된 검색 결과 데이터
-                renderItem={(item) => (
-                  <List.Item
-                    style={{
-                      ...listStyle,
-                      backgroundColor:
-                        selectedItem === item ? "#1890ff" : "transparent",
-                      color: selectedItem === item ? "#fff" : "#000",
-                    }}
-                    onClick={() => handleRowClick(item)}
-                  >
-                    {item}
-                  </List.Item>
-                )}
+                renderItem={(item) => {
+                  // 입력 데이터를 정제하여 스타일 속성 제거
+                  const cleanText = (text: string) => {
+                    // 스타일 문자열 제거 (예: background-color: yellow; color: black; font-weight: bold;">)
+                    return text.replace(/background-color:[^;]+;[^>]+>/g, "");
+                  };
+
+                  // 체크된 필터 목록 가져오기
+                  const checkedFilters = filterItems
+                    .filter((filter) => filter.checked)
+                    .map((filter) => filter.filter);
+
+                  // 필터 문자열을 하이라이트하기 위한 함수
+                  const highlightText = (text: string) => {
+                    if (!checkedFilters.length) return text;
+
+                    // HTML 특수문자를 이스케이프
+                    const escapeHTML = (str: string) =>
+                      str
+                        .replace(/&/g, "&amp;")
+                        .replace(/</g, "&lt;")
+                        .replace(/>/g, "&gt;")
+                        .replace(/"/g, "&quot;")
+                        .replace(/'/g, "&#039;");
+
+                    // 입력 텍스트 정제
+                    let cleanedText = escapeHTML(cleanText(text));
+
+                    // 필터 문자열을 하이라이트
+                    checkedFilters.forEach((filter) => {
+                      const regex = new RegExp(`(${escapeHTML(filter)})`, "gi");
+                      cleanedText = cleanedText.replace(
+                        regex,
+                        `<span class="highlight">$1</span>`
+                      );
+                    });
+
+                    return (
+                      <span dangerouslySetInnerHTML={{ __html: cleanedText }} />
+                    );
+                  };
+
+                  // 정제된 텍스트로 선택 여부 판단
+                  const cleanedItem = cleanText(item);
+
+                  return (
+                    <List.Item
+                      style={{
+                        ...listStyle,
+                        backgroundColor:
+                          selectedItem === item ? "#1890ff" : "transparent",
+                        color: selectedItem === item ? "#fff" : "#000",
+                      }}
+                      onClick={() => handleRowClick(item)}
+                    >
+                      {highlightText(item)}
+                    </List.Item>
+                  );
+                }}
               />
             </div>
           </Space>

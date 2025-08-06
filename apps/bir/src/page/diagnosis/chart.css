@@ -58,6 +58,13 @@
   animation: fadeIn 0.3s ease-in forwards;
 }
 
+/* chart.css */
+.highlight {
+  background-color: yellow;
+  color: black;
+  font-weight: bold;
+}
+
 @keyframes fadeIn {
   from {
     opacity: 0;
