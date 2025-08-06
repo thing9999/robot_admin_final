@@ -262,8 +262,6 @@ export const useWebSocket = (
               )
             );
           }
-          // setGlobalMap(new Float32Array([...decoded.data.points]));
-          // setGlobalMap(new Float32Array([]));
         } catch (error) {
           console.error(error);
         }

@@ -427,7 +427,7 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
     const raycaster = new THREE.Raycaster();
     raycaster.setFromCamera(mouse, camera);
     raycaster.layers.enableAll();
-    raycaster.params.Mesh.threshold = 2.0;
+    raycaster.params.Mesh.threshold = 4.0;
     const intersects = raycaster.intersectObjects(pathPointsRef.current, false);
     if (intersects.length > 0) {
       const mesh = intersects[0].object as THREE.Mesh;
@@ -620,18 +620,18 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
       .subVectors(centerEndPos, centerStartPos)
       .normalize();
 
-    const pointDistance = Math.sqrt(
-      Math.pow(centerEndPos.x - centerStartPos.x, 2) +
-        Math.pow(centerEndPos.y - centerEndPos.y, 2)
-    );
-    const minDistance = offsetDistance * 2;
-    if (pointDistance < minDistance) {
-      console.warn("Points too close to draw a line:", {
-        pointDistance,
-        minDistance,
-      });
-      return;
-    }
+    // const pointDistance = Math.sqrt(
+    //   Math.pow(centerEndPos.x - centerStartPos.x, 2) +
+    //     Math.pow(centerEndPos.y - centerEndPos.y, 2)
+    // );
+    // const minDistance = offsetDistance * 2;
+    // if (pointDistance < minDistance) {
+    //   console.warn("Points too close to draw a line:", {
+    //     pointDistance,
+    //     minDistance,
+    //   });
+    //   return;
+    // }
 
     const startPos = new THREE.Vector2(
       centerStartPos.x + offsetDistance * direction.x,
@@ -697,7 +697,7 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
       inScene: scene.children.includes(lineMesh),
       startPos,
       endPos,
-      pointDistance,
+
       lineLength,
       bidirectional,
       edgeCount: existingEdges.length + 1,
@@ -796,18 +796,18 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
               .subVectors(centerEndPos, centerStartPos)
               .normalize();
 
-            const pointDistance = Math.sqrt(
-              Math.pow(centerEndPos.x - centerStartPos.x, 2) +
-                Math.pow(centerEndPos.y - centerEndPos.y, 2)
-            );
-            const minDistance = offsetDistance * 2;
-            if (pointDistance < minDistance) {
-              console.warn("Points too close to update line:", {
-                pointDistance,
-                minDistance,
-              });
-              return;
-            }
+            // const pointDistance = Math.sqrt(
+            //   Math.pow(centerEndPos.x - centerStartPos.x, 2) +
+            //     Math.pow(centerEndPos.y - centerEndPos.y, 2)
+            // );
+            // const minDistance = offsetDistance * 2;
+            // if (pointDistance < minDistance) {
+            //   console.warn("Points too close to update line:", {
+            //     pointDistance,
+            //     minDistance,
+            //   });
+            //   return;
+            // }
 
             const startPos = new THREE.Vector2(
               centerStartPos.x + offsetDistance * direction.x,
