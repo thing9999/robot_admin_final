@@ -92,14 +92,13 @@ const PathRow = React.memo(
         <td>{idx + 1}</td>
         <td>{`${row.nid}`.padStart(4, "0")}</td>
         <td>
-          {row.position.x ? Number(row.position.x.toFixed(4)) : "N/A"}
-          <br />
-          {row.position.y ? Number(row.position.y.toFixed(4)) : "N/A"}
+          {row.position.x ? Number(row.position.x.toFixed(4)) : "N/A"} &nbsp;/
+          &nbsp;{row.position.y ? Number(row.position.y.toFixed(4)) : "N/A"}
         </td>
-        <td>
+        {/* <td>
           <InputAngle setPathListData={setPathListData} row={row} />°
-        </td>
-        <td>
+        </td> */}
+        <td width="30%">
           <Button
             type="text"
             danger
@@ -273,6 +272,7 @@ const PathForm = () => {
           top: "100px",
           right: "20px",
           maxWidth: "500px",
+          minWidth: "400px",
           margin: "0 auto",
           padding: "0px 14px 14px 14px",
           background: "rgba(255, 255, 255, 0.434)",
@@ -282,7 +282,7 @@ const PathForm = () => {
         }}
       >
         <h3 style={{ color: "#ffffff" }}>Path information</h3>
-        <div style={{ minHeight: "50px" }}>
+        {/* <div style={{ minHeight: "50px" }}>
           {selectedPathData && (
             <>
               <table className="glass-table scale-in-center">
@@ -311,7 +311,7 @@ const PathForm = () => {
               </table>
             </>
           )}
-        </div>
+        </div> */}
         <br />
 
         <div
@@ -327,8 +327,8 @@ const PathForm = () => {
                 <th>no</th>
                 <th>uid</th>
                 <th>position</th>
-                <th>angle</th>
-                <th>action</th>
+                {/* <th>angle</th> */}
+                <th align="center">action</th>
               </tr>
             </thead>
             <tbody>

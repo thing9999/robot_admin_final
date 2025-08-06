@@ -75,6 +75,7 @@ export const useWebSocket = (
   const [systemStatus, setSystemStatus] = useState({});
   const [globalMap, setGlobalMap] = useState<Float32Array>(new Float32Array(0));
   const [responseRouteMap, setResponseRouteMap] = useState({});
+  const [notificationMessage, setNotificationMessage] = useState({});
 
   const wsRef = useRef<WebSocket | null>(null);
   const accumulatedPointsRef = useRef<number[]>([]);
@@ -252,6 +253,10 @@ export const useWebSocket = (
             setSystemStatus(decoded.data);
           }
 
+          if (decoded.type === "notification") {
+            setNotification(decoded.data);
+          }
+
           if (decoded.type === "map" && decoded.data.points?.length) {
             console.log("get map!");
 
@@ -308,5 +313,6 @@ export const useWebSocket = (
     systemStatus,
     globalMap,
     responseRouteMap,
+    notificationMessage,
   };
 };

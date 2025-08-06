@@ -14,38 +14,6 @@ export const RouteMode = memo(() => {
   const [pathData, setPathData] = useAtom(PathListAtom);
   const [pathToggle, setPathToggle] = useAtom(PathMenuToggle);
   const [mode, setMode] = useAtom(DrawingModeAtom);
-  const sendDataToServer = async () => {
-    const lpoint = localStorage.getItem("route_map_points");
-    const ledges = localStorage.getItem("route_map_edges");
-
-    const serverData = {
-      data: {
-        route_map: {
-          graph: {
-            nodes: JSON.parse(lpoint),
-            edges: JSON.parse(ledges),
-          },
-        },
-      },
-      type: "current_route_map",
-    };
-    console.log(serverData);
-    console.log("Sending data to server:", JSON.stringify(serverData, null, 2));
-    try {
-      // 실제 서버 API 호출로 대체
-      await fetch(
-        `http://${import.meta.env.VITE_SERVER_MQ}/submap/save?map=${JSON.stringify(serverData.data)}`,
-        {
-          method: "GET",
-        }
-      );
-    } catch (error) {
-      console.error("Failed to send data to server:", error);
-    }
-
-    // 서버 전송 후 localStorage 저장
-    // saveToLocalStorage();
-  };
 
   return (
     <>
@@ -84,7 +52,7 @@ export const RouteMode = memo(() => {
         >
           select
         </Button>
-        <Button
+        {/* <Button
           onClick={() => {
             // setMode("select");
           }}
@@ -97,15 +65,8 @@ export const RouteMode = memo(() => {
           }}
         >
           stop
-        </Button>
-        <Button
-          onClick={() => {
-            // setMode("select");
-            sendDataToServer();
-          }}
-        >
-          save
-        </Button>
+        </Button> */}
+        <Button onClick={() => {}}>save</Button>
 
         <Button
           onClick={() => {
@@ -114,6 +75,16 @@ export const RouteMode = memo(() => {
         >
           load
         </Button>
+
+        <br />
+        <br />
+        <br />
+        <br />
+        <br />
+        <br />
+        <br />
+        <br />
+
         <div
           style={{
             display: "flex",

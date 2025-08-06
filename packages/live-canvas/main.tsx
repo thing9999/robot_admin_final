@@ -36,6 +36,7 @@ function Main({ mode }: any) {
     robotVelocity,
     globalMap,
     responseRouteMap,
+    notificaitonMessage,
   } = useWebSocket(`ws://${import.meta.env.VITE_SOCKET_ADDR}/ws`, MAX_POINTS);
 
   const { isPiPActive, togglePiP } = usePictureInPicture(canvasRef); // 훅 사용
@@ -47,19 +48,18 @@ function Main({ mode }: any) {
 
   const openNotification = () => {
     // message.info("sdf");
-    notification.info({
-      message: "sdfsdfsdf",
-      description: "설명",
-      placement: "topRight",
-    });
   };
 
-  // useEffect(() => {
-  //   openNotification();
-  //   setTimeout(() => {
-  //     console.log("open");
-  //   }, 1000);
-  // }, []);
+  useEffect(() => {
+    console.log(notificaitonMessage);
+    if (notificaitonMessage) {
+      notification[notificaitonMessage.type]({
+        message: notificaitonMessage.message,
+        description: "설명",
+        placement: "topRight",
+      });
+    }
+  }, [notificaitonMessage]);
 
   const enabledLayers = [
     0,

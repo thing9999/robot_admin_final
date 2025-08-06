@@ -871,7 +871,6 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
                 arrowPos,
                 arrowToPointDistance,
                 pointRadius,
-                pointDistance,
                 lineLength,
               });
             }
