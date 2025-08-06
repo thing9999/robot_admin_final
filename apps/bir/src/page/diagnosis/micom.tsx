@@ -145,6 +145,16 @@ export default function Micom({ micomFilePath }: MicomProps) {
 
   const handleRowClick = (item: string) => {
     setSelectedItem(item);
+    setShowFilterPage(false); // 필터 창 닫기
+    const sno = timeStamp(item);
+    const itemRef = listItemRefs.current[sno];
+    if (itemRef && scrollableDivRef.current) {
+      const itemTop = itemRef.offsetTop;
+      scrollableDivRef.current.scrollTo({
+        top: itemTop - scrollableDivRef.current.offsetHeight / 2,
+        behavior: "smooth",
+      });
+    }
   };
 
   const handleChartSelect = (sno: string) => {
