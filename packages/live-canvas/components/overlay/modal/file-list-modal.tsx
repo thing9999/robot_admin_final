@@ -18,10 +18,7 @@ const FileListModal = ({ mode }) => {
 
   const requestOpenFile = () => {
     const requestFile = async () => {
-      console.log(fileMode);
-
       if (mode === "pick") {
-        console.log("pick");
         await fetch(
           `http://${import.meta.env.VITE_SERVER_MQ}/pick?fname=${selectedFile}`
         );

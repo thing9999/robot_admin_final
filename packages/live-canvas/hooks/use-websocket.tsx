@@ -74,6 +74,7 @@ export const useWebSocket = (
   const [robotVelocity, setRobotVelocity] = useState({});
   const [systemStatus, setSystemStatus] = useState({});
   const [globalMap, setGlobalMap] = useState<Float32Array>(new Float32Array(0));
+  const [responseRouteMap, setResponseRouteMap] = useState({});
 
   const wsRef = useRef<WebSocket | null>(null);
   const accumulatedPointsRef = useRef<number[]>([]);
@@ -226,6 +227,11 @@ export const useWebSocket = (
             }, DEBOUNCE_MS);
           }
 
+          if (decoded.type === "response_route_map") {
+            console.log(decoded.data);
+            setResponseRouteMap(decode.data);
+          }
+
           if (decoded.type === "sensors_status") {
             setSensorState(decoded.data);
           }
@@ -303,5 +309,6 @@ export const useWebSocket = (
     engineStatus,
     systemStatus,
     globalMap,
+    responseRouteMap,
   };
 };

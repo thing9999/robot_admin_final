@@ -46,6 +46,7 @@ export class SubmapController {
 
   @Get("init")
   async setInit() {
+    console.log("init");
     try {
       this.valkeyService.pub(
         "request_route_map",

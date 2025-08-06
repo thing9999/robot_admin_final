@@ -35,6 +35,7 @@ function Main({ mode }: any) {
     systemStatus,
     robotVelocity,
     globalMap,
+    responseRouteMap,
   } = useWebSocket(`ws://${import.meta.env.VITE_SOCKET_ADDR}/ws`, MAX_POINTS);
 
   const { isPiPActive, togglePiP } = usePictureInPicture(canvasRef); // 훅 사용
@@ -101,7 +102,7 @@ function Main({ mode }: any) {
 
   return (
     <div style={{ width: "100%", height: "100vh", position: "relative" }}>
-      <button
+      {/* <button
         style={{
           position: "absolute",
           bottom: 100,
@@ -115,7 +116,7 @@ function Main({ mode }: any) {
         }}
       >
         노티 테스트버튼
-      </button>
+      </button> */}
       <div
         style={{
           display: pointVisible.mousePosition ? "block" : "none",

@@ -109,6 +109,47 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
   const pointNidCounter = useRef<number>(-1);
   const edgeNidCounter = useRef<number>(-1);
 
+  const deleteLineByUuid = (uuid: string) => {
+    linesRef.current = linesRef.current.filter((line) => {
+      if (line.userData.uuid === uuid) {
+        const lineArrow = line.userData.arrow;
+        if (lineArrow) {
+          scene.remove(lineArrow);
+          arrowsRef.current = arrowsRef.current.filter(
+            (arrow) => arrow !== lineArrow
+          );
+        }
+        scene.remove(line);
+        line.geometry.dispose();
+        line.material.dispose();
+
+        console.log("Line deleted:", {
+          uuid: line.userData.uuid,
+          nid: `E${line.userData.nid}`,
+          source: line.userData.startPointId,
+          target: line.userData.endPointId,
+        });
+
+        // edges 상태 업데이트
+        setEdges((prev) => prev.filter((edge) => edge.uuid !== uuid));
+
+        // 선택된 선 초기화
+        setSelectedLine(null);
+
+        return false;
+      }
+      return true;
+    });
+  };
+
+  useEffect(() => {
+    fetch(`http://${import.meta.env.VITE_SERVER_MQ}/submap/init`);
+  }, []);
+
+  useEffect(() => {
+    deleteLineByUuid(selectedLine);
+  }, [selectedLine]);
+
   // localStorage에 데이터 저장
   const saveToLocalStorage = () => {
     try {
@@ -129,10 +170,9 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
         name: edge.name,
         nid: edge.nid,
       }));
-      console.log("edts");
-      console.log(edgesToSave);
-      localStorage.setItem("route_map_points", JSON.stringify(pointsToSave));
-      localStorage.setItem("route_map_edges", JSON.stringify(edgesToSave));
+
+      // localStorage.setItem("route_map_points", JSON.stringify(pointsToSave));
+      // localStorage.setItem("route_map_edges", JSON.stringify(edgesToSave));
       console.log("Data saved to localStorage:", {
         points: pointsToSave.map((p) => ({ ...p, nid: `P${p.nid}` })),
         edges: edgesToSave.map((e) => ({ ...e, nid: `E${e.nid}` })),
@@ -150,8 +190,8 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
         let localPoints: any[] = [];
         let localEdges: Edge[] = [];
         try {
-          const savedPoints = localStorage.getItem("route_map_points");
-          const savedEdges = localStorage.getItem("route_map_edges");
+          // const savedPoints = localStorage.getItem("route_map_points");
+          // const savedEdges = localStorage.getItem("route_map_edges");
           if (savedPoints) {
             localPoints = JSON.parse(savedPoints);
             if (!Array.isArray(localPoints)) {
@@ -167,7 +207,6 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
               console.warn(
                 "Invalid edges data in localStorage, resetting to empty array"
               );
-              localEdges = [];
             }
           }
           console.log("Data loaded from localStorage:", {
@@ -176,8 +215,6 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
           });
         } catch (error) {
           console.error("Failed to parse localStorage data:", error);
-          localPoints = [];
-          localEdges = [];
         }
 
         // 기존 점과 선 제거
@@ -228,7 +265,7 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
               color: point.color || "",
               name: `${point.idx}`,
               children: [arrow.uuid as string],
-              params: point.params || [{ key: "", val: "" }],
+              params: point.params,
               mesh,
               nid: point.nid || 0,
             };
@@ -368,7 +405,7 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
       type: "current_route_map",
     };
 
-    console.log("Sending data to server:", JSON.stringify(serverData, null, 2));
+    // console.log("Sending data to server:", JSON.stringify(serverData, null, 2));
     try {
       // 실제 서버 API 호출로 대체
       await fetch(
@@ -938,77 +975,6 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
     }
   }, [deletePoint, scene]);
 
-  // 선 삭제
-  useEffect(() => {
-    if (selectedLine && mode === "select") {
-      const handleKeyDown = (event: KeyboardEvent) => {
-        if (event.key === "Delete") {
-          console.log(
-            "Attempting to delete line:",
-            selectedLine.userData.uuid,
-            `NID: E${selectedLine.userData.nid}`
-          );
-          const lineArrow = selectedLine.userData.arrow;
-          if (lineArrow) {
-            scene.remove(lineArrow);
-            arrowsRef.current = arrowsRef.current.filter(
-              (arrow) => arrow !== lineArrow
-            );
-          }
-          scene.remove(selectedLine);
-          linesRef.current = linesRef.current.filter(
-            (line) => line.userData.uuid !== selectedLine.userData.uuid
-          );
-          setEdges((prev) =>
-            prev.filter((edge) => edge.uuid !== selectedLine.userData.uuid)
-          );
-          console.log("Line deleted:", {
-            uuid: selectedLine.userData.uuid,
-            nid: `E${selectedLine.userData.nid}`,
-            source: selectedLine.userData.startPointId,
-            target: selectedLine.userData.endPointId,
-          });
-          linesRef.current.forEach((line) => {
-            const material = line.material as LineMaterial;
-            if (material.dashed) {
-              material.dashed = false;
-              material.needsUpdate = true;
-            }
-          });
-          setSelectedLine(null);
-          if (selectionRef.current.ring) {
-            scene.remove(selectionRef.current.ring);
-            selectionRef.current.ring.geometry.dispose();
-            selectionRef.current.ring.material.dispose();
-            selectionRef.current.ring = null;
-            console.log("Selection ring removed after line deletion");
-          }
-          saveToLocalStorage();
-          sendDataToServer();
-        }
-      };
-
-      document.addEventListener("keydown", handleKeyDown);
-      return () => {
-        document.removeEventListener("keydown", handleKeyDown);
-        if (selectedLine) {
-          const material = selectedLine.material as LineMaterial;
-          if (material.dashed) {
-            material.dashed = false;
-            material.needsUpdate = true;
-          }
-        }
-      };
-    } else if (selectedLine) {
-      const material = selectedLine.material as LineMaterial;
-      if (material.dashed) {
-        material.dashed = false;
-        material.needsUpdate = true;
-      }
-      setSelectedLine(null);
-    }
-  }, [selectedLine, mode, scene, setEdges, setSelectedLine]);
-
   // 점 생성
   const drawLineFromPoint = (
     startPoint: THREE.Vector2,
@@ -1262,7 +1228,7 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
                 color: "",
                 name: `${uuid}`,
                 children: [arrow.uuid as string],
-                params: [{ key: "", val: "" }],
+                params: [],
                 mesh,
                 nid,
               };
