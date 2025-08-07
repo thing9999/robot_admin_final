@@ -674,23 +674,21 @@ export default function Update() {
                 }}
               >
                 <Space direction="vertical">
-                  {folderInfo.title && (
-                    <div
-                      style={{
-                        marginTop: "20px",
-                        marginLeft: "2px",
-                        marginBottom: "10px",
-                        fontSize: "15px",
-                        fontWeight: "bold",
-                        width: "510px",
-                      }}
-                    >
-                      <FolderOpenOutlined />
-                      <span style={{ paddingLeft: "6px" }}>
-                        {folderInfo.title}
-                      </span>
-                    </div>
-                  )}
+                  <div
+                    style={{
+                      marginTop: "20px",
+                      marginLeft: "2px",
+                      marginBottom: "10px",
+                      fontSize: "15px",
+                      fontWeight: "bold",
+                      width: "510px",
+                    }}
+                  >
+                    <FolderOpenOutlined />
+                    <span style={{ paddingLeft: "6px" }}>
+                      {folderInfo.title || "폴더를 선택해 주세요"}
+                    </span>
+                  </div>
                   <List
                     style={{ width: "100%", paddingLeft: "10px" }}
                     dataSource={fileList}
