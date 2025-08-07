@@ -16,6 +16,7 @@ import { CameraPoseAtom, TrackingModeAtom } from "./state/camera-action";
 import InitPose from "./components/init-pose";
 import { MouseCoordAtom, MousePosAtom, scanDataSWAtom } from "./state/display";
 import { notification, message, App } from "antd";
+import { NaviMode } from "./components/overlay/navi-mode";
 
 const Context = React.createContext({ name: "Default" });
 
@@ -146,7 +147,7 @@ function Main({ mode }: any) {
         )}
 
         {mode === "navi" && (
-          <RouteMode
+          <NaviMode
             sensorState={sensorState}
             engineStatus={engineStatus}
             systemStatus={systemStatus}

@@ -33,27 +33,6 @@ export const NaviMode = memo(() => {
       >
         <Button
           onClick={() => {
-            setMode("point");
-          }}
-        >
-          point
-        </Button>
-        <Button
-          onClick={() => {
-            setMode("line");
-          }}
-        >
-          line
-        </Button>
-        <Button
-          onClick={() => {
-            setMode("select");
-          }}
-        >
-          select
-        </Button>
-        {/* <Button
-          onClick={() => {
             // setMode("select");
           }}
         >
@@ -65,36 +44,9 @@ export const NaviMode = memo(() => {
           }}
         >
           stop
-        </Button> */}
-        <Button onClick={() => {}}>save</Button>
-
-        <Button
-          onClick={() => {
-            // setMode("select");
-          }}
-        >
-          load
         </Button>
 
         <br />
-        <br />
-        <br />
-        <br />
-        <br />
-        <br />
-        <br />
-        <br />
-
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            background: "#ffffff",
-          }}
-        >
-          {mode}
-        </div>
       </div>
       {pathData.length !== 0 && <PathForm data={pathData} />}
     </>
