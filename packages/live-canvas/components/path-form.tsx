@@ -279,6 +279,7 @@ const PathForm = () => {
           borderRadius: "5px",
           backdropFilter: "blur(1px)",
           WebkitBackdropFilter: "blur(1px)",
+          minHeight: "600px",
         }}
       >
         <h3 style={{ color: "#ffffff" }}>Path information</h3>
@@ -392,10 +393,10 @@ const EdgeList = ({ edge, edges, setEdges }) => {
       >
         <table className="glass-table scale-in-center">
           <tbody>
-            <tr>
+            {/* <tr>
               <td>path info</td>
               <td>delete</td>
-            </tr>
+            </tr> */}
             {edge.map((ed) => (
               <>
                 <tr>

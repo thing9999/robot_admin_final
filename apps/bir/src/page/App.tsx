@@ -41,11 +41,11 @@ const leftItems = [
     label: <Link to="/routes">ROUTES</Link>,
     icon: <BranchesOutlined />,
   },
-  // {
-  //   key: "5",
-  //   label: <Link to="/navi">NAVIGATION</Link>,
-  //   icon: <SendOutlined />,
-  // },
+  {
+    key: "5",
+    label: <Link to="/navi">NAVIGATION</Link>,
+    icon: <SendOutlined />,
+  },
   {
     key: "6",
     label: <Link to="/diagnosis">DIAGNOSIS</Link>,
@@ -113,9 +113,9 @@ const App: React.FC = (): React.ReactNode => {
       location.pathname.includes("maps")
         ? 0
         : collapsed
-        ? 80
-        : 200,
-    transition: "margin-left 0.2s", // 부드러운 전환 효과 추가
+          ? 80
+          : 200,
+    // transition: "margin-left 0.2s", // 부드러운 전환 효과 추가
   };
 
   const [mode, setMode] = useState("");
@@ -130,6 +130,9 @@ const App: React.FC = (): React.ReactNode => {
     if (location.pathname.includes("routes")) {
       setMode("routes");
     }
+    if (location.pathname.includes("navi")) {
+      setMode("navi");
+    }
   }, [location]);
 
   return (
@@ -139,40 +142,6 @@ const App: React.FC = (): React.ReactNode => {
           <TitleDiv>Onestop EasyNavi</TitleDiv>
         </Header>
         <Layout>
-          {/* <div
-            style={{
-              width: "160px",
-              position: "fixed",
-              left: "20px",
-              top: "100px",
-              zIndex: 100,
-              borderRadius: "10px",
-              backgroundColor: "#6B7280",
-              color: "#ffffff",
-              padding: "20px",
-              boxShadow:
-                "6px 6px 12px rgba(0, 0, 0, 0.3) -4px -4px 8px rgba(255, 255, 255, 0.2)",
-            }}
-          >
-            {leftItems.map((li, idx) => {
-              return (
-                <>
-                  <div
-                    key={`x_${idx}`}
-                    style={{
-                      float: "left",
-                      display: "flex",
-                      padding: "10px 0 10px 0",
-                    }}
-                  >
-                    {li.icon}&nbsp;
-                    <span style={{ color: "#000000" }}>{li.label}</span>
-                  </div>
-                </>
-              );
-            })}
-          </div> */}
-
           <Sider
             breakpoint="lg"
             style={sliderStyle}
@@ -203,6 +172,7 @@ const App: React.FC = (): React.ReactNode => {
                 display:
                   location.pathname.includes("dashboard") ||
                   location.pathname.includes("routes") ||
+                  location.pathname.includes("navi") ||
                   location.pathname.includes("maps")
                     ? "block"
                     : "none",

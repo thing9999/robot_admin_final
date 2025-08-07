@@ -8,6 +8,7 @@ import { MapsMain } from "../page/maps";
 import { Dashboard } from "../page/dashboard";
 import { Playground } from "../page/playground";
 import { Routesx } from "../page/routesx";
+import { Navi } from "../page/navi";
 
 export const routes = createBrowserRouter([
   {
@@ -49,11 +50,11 @@ export const routes = createBrowserRouter([
         element: <App />,
         children: [{ path: "", element: <Routesx /> }],
       },
-      // {
-      //   path: "navi",
-      //   element: <App />,
-      //   children: [{ path: "", element: <Navi /> }],
-      // },
+      {
+        path: "navi",
+        element: <App />,
+        children: [{ path: "", element: <Navi /> }],
+      },
 
       //routes
     ],

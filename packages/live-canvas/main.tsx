@@ -46,10 +46,6 @@ function Main({ mode }: any) {
 
   const { notification, message } = App.useApp();
 
-  const openNotification = () => {
-    // message.info("sdf");
-  };
-
   useEffect(() => {
     console.log(notificaitonMessage);
     if (notificaitonMessage) {
@@ -102,21 +98,6 @@ function Main({ mode }: any) {
 
   return (
     <div style={{ width: "100%", height: "100vh", position: "relative" }}>
-      {/* <button
-        style={{
-          position: "absolute",
-          bottom: 100,
-          right: 100,
-          width: "100px",
-          height: "100px",
-          zIndex: "99999999",
-        }}
-        onClick={() => {
-          openNotification();
-        }}
-      >
-        노티 테스트버튼
-      </button> */}
       <div
         style={{
           display: pointVisible.mousePosition ? "block" : "none",
@@ -155,6 +136,16 @@ function Main({ mode }: any) {
           />
         )}
         {mode === "routes" && (
+          <RouteMode
+            sensorState={sensorState}
+            engineStatus={engineStatus}
+            systemStatus={systemStatus}
+            robotPosition={robotPosition}
+            robotVelocity={robotVelocity}
+          />
+        )}
+
+        {mode === "navi" && (
           <RouteMode
             sensorState={sensorState}
             engineStatus={engineStatus}
@@ -223,25 +214,6 @@ function Main({ mode }: any) {
           yaw={robotPosition.yaw}
         />
       </Canvas>
-
-      {/* {mousePosition !== null && (
-        <div
-          style={{
-            border: "3px solid #fffff",
-            position: "fixed",
-            zIndex: 9999,
-            left: `${mousePosition.x - 21}px`,
-            top: `${mousePosition.y + 20}px`,
-          }}
-        >
-          <button style={{ borderRadius: "50px" }} id="_i">
-            I
-          </button>
-          <button style={{ borderRadius: "50px" }} id="_ii">
-            II
-          </button>
-        </div>
-      )} */}
     </div>
   );
 }

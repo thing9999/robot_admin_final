@@ -229,8 +229,11 @@ export const useWebSocket = (
           }
 
           if (decoded.type === "response_route_map") {
+            console.log(
+              "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+            );
             console.log(decoded.data);
-            setResponseRouteMap(decode.data);
+            setResponseRouteMap(decoded.data);
           }
 
           if (decoded.type === "sensors_status") {
@@ -254,7 +257,7 @@ export const useWebSocket = (
           }
 
           if (decoded.type === "notification") {
-            setNotification(decoded.data);
+            setNotificationMessage(decoded.data);
           }
 
           if (decoded.type === "map" && decoded.data.points?.length) {

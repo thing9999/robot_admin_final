@@ -67,19 +67,6 @@ interface ServerData {
   type: string;
 }
 
-// Ipp 인터페이스
-interface Ipp {
-  position: THREE.Vector2;
-  idx: string;
-  angle: string;
-  color: string;
-  name: string;
-  children: string[];
-  params: Array<{ key: string; val: any }>;
-  mesh: THREE.Mesh;
-  nid: number;
-}
-
 const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
   const [mode, setMode] = useAtom(DrawingModeAtom);
   const { scene, camera, gl } = useThree();
@@ -171,8 +158,6 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
         nid: edge.nid,
       }));
 
-      // localStorage.setItem("route_map_points", JSON.stringify(pointsToSave));
-      // localStorage.setItem("route_map_edges", JSON.stringify(edgesToSave));
       console.log("Data saved to localStorage:", {
         points: pointsToSave.map((p) => ({ ...p, nid: `P${p.nid}` })),
         edges: edgesToSave.map((e) => ({ ...e, nid: `E${e.nid}` })),
@@ -187,35 +172,33 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
     const fetchData = async () => {
       try {
         // localStorage에서 데이터 불러오기
-        let localPoints: any[] = [];
-        let localEdges: Edge[] = [];
-        try {
-          // const savedPoints = localStorage.getItem("route_map_points");
-          // const savedEdges = localStorage.getItem("route_map_edges");
-          if (savedPoints) {
-            localPoints = JSON.parse(savedPoints);
-            if (!Array.isArray(localPoints)) {
-              console.warn(
-                "Invalid points data in localStorage, resetting to empty array"
-              );
-              localPoints = [];
-            }
-          }
-          if (savedEdges) {
-            localEdges = JSON.parse(savedEdges);
-            if (!Array.isArray(localEdges)) {
-              console.warn(
-                "Invalid edges data in localStorage, resetting to empty array"
-              );
-            }
-          }
-          console.log("Data loaded from localStorage:", {
-            localPoints: localPoints.map((p) => ({ ...p, nid: `P${p.nid}` })),
-            localEdges: localEdges.map((e) => ({ ...e, nid: `E${e.nid}` })),
-          });
-        } catch (error) {
-          console.error("Failed to parse localStorage data:", error);
-        }
+        // let localPoints: any[] = [];
+        // let localEdges: Edge[] = [];
+        // try {
+        //   if (savedPoints) {
+        //     localPoints = JSON.parse(savedPoints);
+        //     if (!Array.isArray(localPoints)) {
+        //       console.warn(
+        //         "Invalid points data in localStorage, resetting to empty array"
+        //       );
+        //       localPoints = [];
+        //     }
+        //   }
+        //   if (savedEdges) {
+        //     localEdges = JSON.parse(savedEdges);
+        //     if (!Array.isArray(localEdges)) {
+        //       console.warn(
+        //         "Invalid edges data in localStorage, resetting to empty array"
+        //       );
+        //     }
+        //   }
+        //   console.log("Data loaded from localStorage:", {
+        //     localPoints: localPoints.map((p) => ({ ...p, nid: `P${p.nid}` })),
+        //     localEdges: localEdges.map((e) => ({ ...e, nid: `E${e.nid}` })),
+        //   });
+        // } catch (error) {
+        //   console.error("Failed to parse localStorage data:", error);
+        // }
 
         // 기존 점과 선 제거
         pathPointsRef.current.forEach((mesh) => {
@@ -317,7 +300,6 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
           target: edge.target,
           bidirectional: edge.bidirectional,
           name: `${edge.source}->${edge.target}`,
-          // weight: edge.weight || 1.0,
           nid: edge.nid,
         }));
 
@@ -382,7 +364,6 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
   }, [scene]);
 
   useEffect(() => {
-    saveToLocalStorage();
     sendDataToServer();
   }, [edges, points]);
 
@@ -390,9 +371,7 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
   const sendDataToServer = async () => {
     const lpoint = localStorage.getItem("route_map_points");
     const ledges = localStorage.getItem("route_map_edges");
-    console.log("lopopopopop");
-    console.log(lpoint);
-    console.log(ledges);
+
     const serverData = {
       data: {
         route_map: {

@@ -6,6 +6,7 @@ export type Ipp = {
   angle: number;
   color: string;
   name: string;
+  nid: number;
   children: string[];
   params: [{ key: string; val: string }];
   mesh: {};
