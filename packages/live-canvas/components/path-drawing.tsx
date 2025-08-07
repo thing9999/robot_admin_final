@@ -1,4 +1,4 @@
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useState } from "react";
 import * as THREE from "three";
 import { useThree, useFrame, extend } from "@react-three/fiber";
 import { atom, useAtom } from "jotai";
@@ -67,7 +67,13 @@ interface ServerData {
   type: string;
 }
 
-const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
+const PathDrawing = ({
+  isToggle,
+  responseRouteMap,
+}: {
+  isToggle: boolean;
+  responseRouteMap: any;
+}) => {
   const [mode, setMode] = useAtom(DrawingModeAtom);
   const { scene, camera, gl } = useThree();
   const pathPointsRef = useRef<THREE.Mesh[]>([]);
@@ -171,34 +177,10 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        // localStorage에서 데이터 불러오기
-        // let localPoints: any[] = [];
-        // let localEdges: Edge[] = [];
-        // try {
-        //   if (savedPoints) {
-        //     localPoints = JSON.parse(savedPoints);
-        //     if (!Array.isArray(localPoints)) {
-        //       console.warn(
-        //         "Invalid points data in localStorage, resetting to empty array"
-        //       );
-        //       localPoints = [];
-        //     }
-        //   }
-        //   if (savedEdges) {
-        //     localEdges = JSON.parse(savedEdges);
-        //     if (!Array.isArray(localEdges)) {
-        //       console.warn(
-        //         "Invalid edges data in localStorage, resetting to empty array"
-        //       );
-        //     }
-        //   }
-        //   console.log("Data loaded from localStorage:", {
-        //     localPoints: localPoints.map((p) => ({ ...p, nid: `P${p.nid}` })),
-        //     localEdges: localEdges.map((e) => ({ ...e, nid: `E${e.nid}` })),
-        //   });
-        // } catch (error) {
-        //   console.error("Failed to parse localStorage data:", error);
-        // }
+        console.log("responseRoutemp");
+        console.log(responseRouteMap);
+        const localPoints = responseRouteMap.parseMap.route_map.graph.nodes;
+        const localEdges = responseRouteMap.parseMap.route_map.graph.edges;
 
         // 기존 점과 선 제거
         pathPointsRef.current.forEach((mesh) => {
@@ -255,45 +237,6 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
           })
           .filter((p): p is Ipp => p !== null);
 
-        setPoints(newPoints);
-
-        // 엣지 복원 (중복 선 방지)
-        // const edgeMap = new Map<
-        //   string,
-        //   { count: number; uuids: Set<string> }
-        // >();
-        // const validEdges: Edge[] = [];
-        // localEdges.forEach((edge) => {
-        //   if (!edge.uuid || !edge.source || !edge.target || !edge.nid) {
-        //     console.warn("Invalid edge data, skipping:", edge);
-        //     return;
-        //   }
-        //   const key1 = `${edge.source}-${edge.target}`;
-        //   const key2 = `${edge.target}-${edge.source}`;
-        //   const entry = edgeMap.get(key1) ||
-        //     edgeMap.get(key2) || { count: 0, uuids: new Set() };
-        //   const sameDirectionExists = validEdges.some(
-        //     (e) => e.source === edge.source && e.target === edge.target
-        //   );
-        //   if (
-        //     entry.count < 2 &&
-        //     !entry.uuids.has(edge.uuid) &&
-        //     !sameDirectionExists
-        //   ) {
-        //     validEdges.push(edge);
-        //     entry.count += 1;
-        //     entry.uuids.add(edge.uuid);
-        //     edgeMap.set(key1, entry);
-        //     console.log(
-        //       `Edge added in fetchData: ${edge.source} -> ${edge.target}, UUID: ${edge.uuid}, NID: E${edge.nid}`
-        //     );
-        //   } else {
-        //     console.warn(
-        //       `Duplicate edge ignored in fetchData: ${edge.source} -> ${edge.target}, UUID: ${edge.uuid}, NID: E${edge.nid}`
-        //     );
-        //   }
-        // });
-
         const newEdges = localEdges.map((edge) => ({
           uuid: edge.uuid,
           source: edge.source,
@@ -340,19 +283,20 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
           }
         });
 
+        setPoints(newPoints);
         setEdges(newEdges);
 
-        console.log("Data initialized from localStorage:", {
-          points: newPoints.map((p) => ({
-            uuid: p.idx,
-            name: p.name,
-            nid: `P${p.nid}`,
-            position: p.position,
-          })),
-          edges: newEdges.map((e) => ({ ...e, nid: `E${e.nid}` })),
-          pathPointsRef: pathPointsRef.current.map((p) => p.uuid),
-          linesRef: linesRef.current.map((l) => l.userData.uuid),
-        });
+        // console.log("Data initialized from localStorage:", {
+        //   points: newPoints.map((p) => ({
+        //     uuid: p.idx,
+        //     name: p.name,
+        //     nid: `P${p.nid}`,
+        //     position: p.position,
+        //   })),
+        //   edges: newEdges.map((e) => ({ ...e, nid: `${e.nid}` })),
+        //   pathPointsRef: pathPointsRef.current.map((p) => p.uuid),
+        //   linesRef: linesRef.current.map((l) => l.userData.uuid),
+        // });
 
         // 데이터 초기화 후 서버로 전송 및 localStorage 저장
       } catch (error) {
@@ -361,23 +305,29 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
     };
 
     fetchData();
-  }, [scene]);
+  }, [responseRouteMap]);
+  const [initFlag, setInitFlag] = useState(false);
 
   useEffect(() => {
-    sendDataToServer();
+    console.log("sendDataToServer");
+    if (points.length === 0 && edges.length === 0) {
+    } else {
+      sendDataToServer(edges, points);
+    }
   }, [edges, points]);
 
   // 서버로 데이터 전송
-  const sendDataToServer = async () => {
-    const lpoint = localStorage.getItem("route_map_points");
-    const ledges = localStorage.getItem("route_map_edges");
-
+  const sendDataToServer = async (edges, points) => {
+    console.log("============");
+    console.log(points);
+    console.log("============");
+    console.log(edges);
     const serverData = {
       data: {
         route_map: {
           graph: {
-            nodes: JSON.parse(lpoint),
-            edges: JSON.parse(ledges),
+            nodes: points,
+            edges: edges,
           },
         },
       },
@@ -386,13 +336,16 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
 
     // console.log("Sending data to server:", JSON.stringify(serverData, null, 2));
     try {
+      console.log("srd");
+      console.log(JSON.stringify(serverData.data));
       // 실제 서버 API 호출로 대체
-      await fetch(
-        `http://${import.meta.env.VITE_SERVER_MQ}/submap/save?map=${JSON.stringify(serverData.data)}`,
-        {
-          method: "GET",
-        }
-      );
+      await fetch(`http://${import.meta.env.VITE_SERVER_MQ}/submap/save`, {
+        method: "POST", // 또는 'PUT'
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(serverData.data),
+      });
     } catch (error) {
       console.error("Failed to send data to server:", error);
     }

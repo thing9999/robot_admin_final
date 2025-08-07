@@ -1,4 +1,12 @@
-import { Controller, Get, Inject, Param, Query } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Get,
+  Inject,
+  Param,
+  Post,
+  Query,
+} from "@nestjs/common";
 import Valkey from "iovalkey";
 import { ValkeyService } from "src/valkey/valkey.service";
 
@@ -22,12 +30,11 @@ export class SubmapController {
     }
   }
 
-  @Get("save")
-  async setSave(@Query("map") lmap: string) {
-    const parseMap = JSON.parse(lmap);
-    console.log(parseMap.graph);
-    console.log(parseMap.route_map.graph.nodes);
-    console.log(parseMap.route_map.graph.edges);
+  @Post("save")
+  async setSave(@Body() lmap: string) {
+    const parseMap = lmap;
+    console.log("save");
+    console.log(parseMap);
     try {
       this.valkeyService.pub(
         "route_map_event",

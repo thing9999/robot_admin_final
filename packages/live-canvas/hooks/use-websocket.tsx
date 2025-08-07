@@ -229,9 +229,6 @@ export const useWebSocket = (
           }
 
           if (decoded.type === "response_route_map") {
-            console.log(
-              "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-            );
             console.log(decoded.data);
             setResponseRouteMap(decoded.data);
           }

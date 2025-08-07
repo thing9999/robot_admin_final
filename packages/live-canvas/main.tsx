@@ -97,6 +97,10 @@ function Main({ mode }: any) {
   const [mousePosition, setMousePosition] = useAtom(MousePosAtom);
   const [mouseCoords, setMaCo] = useAtom(MouseCoordAtom);
 
+  useEffect(() => {
+    responseRouteMap;
+  }, []);
+
   return (
     <div style={{ width: "100%", height: "100vh", position: "relative" }}>
       <div
@@ -143,6 +147,7 @@ function Main({ mode }: any) {
             systemStatus={systemStatus}
             robotPosition={robotPosition}
             robotVelocity={robotVelocity}
+            // responseRouteMap={responseRouteMap}
           />
         )}
 
@@ -208,7 +213,11 @@ function Main({ mode }: any) {
           />
         )}
 
-        <PathDrawing key="path-drawing" isToggle={true} />
+        <PathDrawing
+          key="path-drawing"
+          isToggle={true}
+          responseRouteMap={responseRouteMap}
+        />
 
         <RobotMarker
           position={{ x: robotPosition.x, y: robotPosition.y }}

@@ -23,7 +23,7 @@ export const NaviMode = memo(() => {
           display: "flex",
           flexDirection: "column",
           justifyContent: "start",
-          left: "215px",
+          left: "50px",
           top: "100px",
           gap: "10px",
           minWidth: "265px" /* Card 너비(225px) + 패딩(20px*2) */,
