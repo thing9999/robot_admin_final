@@ -179,10 +179,15 @@ export default function Micom({ micomFilePath }: MicomProps) {
         const time = extractTime(item);
         const sno = timeStamp(item);
         const dataStartIndex: number = item.indexOf("b +") + "b +".length;
-        const velData = item.slice(dataStartIndex).trim().split(" ").slice(6);
+        const velData = item.slice(dataStartIndex).trim().split(" ").slice(4);
         const velObject: { [key: string]: number } = {};
         velData.forEach((value, index) => {
-          velObject[`vel_${index}`] = parseInt(value.replace(/^\+/, ""), 10);
+          let parsedValue = parseInt(value.replace(/^\+/, ""), 10);
+          if (index === 0 || index === 5) {
+            // vel_04에 해당하는 인덱스
+            parsedValue *= 10;
+          }
+          velObject[`vel_${index}`] = parsedValue;
         });
         return { time, sno, ...velObject };
       });
@@ -529,36 +534,42 @@ export default function Micom({ micomFilePath }: MicomProps) {
   const charts = [
     {
       lines: [
-        { dataKey: "vel_0", stroke: "#000000", name: "LeftNav_Target_Vel" },
-        { dataKey: "vel_1", stroke: "#C94129", name: "LeftMCU_Target_Vel" },
-        { dataKey: "vel_2", stroke: "#51A7F9", name: "LeftMCU_Feedback_Vel" },
+        { dataKey: "vel_2", stroke: "#000000", name: "LeftNav_Target_Vel" },
+        { dataKey: "vel_3", stroke: "#C94129", name: "LeftMCU_Target_Vel" },
+        { dataKey: "vel_4", stroke: "#51A7F9", name: "LeftMCU_Feedback_Vel" },
       ],
     },
     {
       lines: [
-        { dataKey: "vel_4", stroke: "#000000", name: "RightNav_Target_Vel" },
-        { dataKey: "vel_5", stroke: "#C94129", name: "RightMCU_Target_Vel" },
-        { dataKey: "vel_6", stroke: "#51A7F9", name: "RightMCU_Feedback_Vel" },
+        { dataKey: "vel_6", stroke: "#000000", name: "RightNav_Target_Vel" },
+        { dataKey: "vel_7", stroke: "#C94129", name: "RightMCU_Target_Vel" },
+        { dataKey: "vel_8", stroke: "#51A7F9", name: "RightMCU_Feedback_Vel" },
       ],
     },
     {
       lines: [
         {
-          dataKey: "vel_2",
+          dataKey: "vel_0",
           stroke: "#0C64C3",
           name: "LeftCurrent",
+          type: "step",
+        },
+        {
+          dataKey: "vel_5",
+          stroke: "#82C040",
+          name: "RightCurrent",
           type: "step",
         },
       ],
     },
     {
       lines: [
-        { dataKey: "vel_7", stroke: "#C3971D", name: "Angle" },
-        { dataKey: "vel_9", stroke: "#DE6A19", name: "BoashAngle" },
+        { dataKey: "vel_9", stroke: "#C3971D", name: "Angle" },
+        { dataKey: "vel_11", stroke: "#DE6A19", name: "BoashAngle" },
       ],
     },
     {
-      lines: [{ dataKey: "vel_8", stroke: "#763E9B", name: "BatterymA" }],
+      lines: [{ dataKey: "vel_10", stroke: "#763E9B", name: "BatterymA" }],
     },
   ];
 
