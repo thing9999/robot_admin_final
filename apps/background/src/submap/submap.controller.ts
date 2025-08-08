@@ -50,6 +50,58 @@ export class SubmapController {
     }
   }
 
+  @Get("open")
+  async open() {
+    console.log("open");
+
+    try {
+      this.valkeyService.pub(
+        "open_route_map",
+        JSON.stringify({
+          data: "",
+          type: "open_route_map",
+        })
+      );
+      return "ok";
+    } catch (e) {
+      return e;
+    }
+  }
+
+  @Get("mtsave")
+  async mtsave() {
+    console.log("mtsave");
+    try {
+      this.valkeyService.pub(
+        "save_route_map",
+        JSON.stringify({
+          data: "",
+          type: "save_route_map",
+        })
+      );
+      return "ok";
+    } catch (e) {
+      return e;
+    }
+  }
+
+  @Get("new")
+  async mtnew() {
+    console.log("new");
+    try {
+      this.valkeyService.pub(
+        "new_route_map",
+        JSON.stringify({
+          data: "",
+          type: "new_route_map",
+        })
+      );
+      return "ok";
+    } catch (e) {
+      return e;
+    }
+  }
+
   @Get("init")
   async setInit() {
     console.log("init");

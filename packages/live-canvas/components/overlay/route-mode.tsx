@@ -52,6 +52,7 @@ export const RouteMode = memo(() => {
         >
           select
         </Button>
+        <br />
         {/* <Button
           onClick={() => {
             // setMode("select");
@@ -66,23 +67,28 @@ export const RouteMode = memo(() => {
         >
           stop
         </Button> */}
-        <Button onClick={() => {}}>save</Button>
-
         <Button
           onClick={() => {
-            // setMode("select");
+            // fetch(`http://${import.meta.env.VITE_SERVER_MQ}/submap/save`);
+          }}
+        >
+          save
+        </Button>
+        <Button
+          onClick={() => {
+            fetch(`http://${import.meta.env.VITE_SERVER_MQ}/submap/open`);
           }}
         >
           load
         </Button>
+        <Button
+          onClick={() => {
+            fetch(`http://${import.meta.env.VITE_SERVER_MQ}/submap/new`);
+          }}
+        >
+          new
+        </Button>
 
-        <br />
-        <br />
-        <br />
-        <br />
-        <br />
-        <br />
-        <br />
         <br />
 
         <div

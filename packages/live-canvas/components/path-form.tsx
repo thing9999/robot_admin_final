@@ -283,36 +283,7 @@ const PathForm = () => {
         }}
       >
         <h3 style={{ color: "#ffffff" }}>Path information</h3>
-        {/* <div style={{ minHeight: "50px" }}>
-          {selectedPathData && (
-            <>
-              <table className="glass-table scale-in-center">
-                <thead>
-                  <tr>
-                    <td></td>
-                    <td>
-                      {selectedPathData.position.x
-                        ? Number(selectedPathData.position.x.toFixed(3))
-                        : "N/A"}
-                    </td>
-                    <td>
-                      {selectedPathData.position.y
-                        ? Number(selectedPathData.position.y.toFixed(3))
-                        : "N/A"}
-                    </td>
-                    <td>{selectedPathData.angle ?? "N/A"}°</td>
-                  </tr>
-                  <tr>
-                    <td></td>
-                    <td>key</td>
-                    <td>val</td>
-                    <td></td>
-                  </tr>
-                </thead>
-              </table>
-            </>
-          )}
-        </div> */}
+
         <br />
 
         <div
