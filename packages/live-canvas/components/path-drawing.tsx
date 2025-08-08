@@ -318,10 +318,6 @@ const PathDrawing = ({
 
   // 서버로 데이터 전송
   const sendDataToServer = async (edges, points) => {
-    console.log("============");
-    console.log(points);
-    console.log("============");
-    console.log(edges);
     const serverData = {
       data: {
         route_map: {
@@ -351,7 +347,7 @@ const PathDrawing = ({
     }
 
     // 서버 전송 후 localStorage 저장
-    saveToLocalStorage();
+    // saveToLocalStorage();
   };
 
   // 점 선택 함수
@@ -808,7 +804,7 @@ const PathDrawing = ({
             }
           });
 
-          saveToLocalStorage();
+          // saveToLocalStorage();
         }
       });
     };
@@ -894,7 +890,7 @@ const PathDrawing = ({
           deletePoint.idx,
           `NID: P${deletePoint.nid}`
         );
-        saveToLocalStorage();
+
         sendDataToServer();
       } else {
         console.warn(
@@ -1275,7 +1271,7 @@ const PathDrawing = ({
       if (isDragging.current && event.button === 0) {
         gl.domElement.style.cursor = "default";
         console.log("Dragging ended");
-        saveToLocalStorage();
+
         sendDataToServer();
       }
       isDragging.current = false;
@@ -1324,8 +1320,6 @@ const PathDrawing = ({
             selectionRef.current.ring = null;
             console.log("Selection ring removed after line deletion");
           }
-
-          saveToLocalStorage();
 
           return;
         }
@@ -1401,7 +1395,7 @@ const PathDrawing = ({
               selectedPoint.idx,
               `NID: P${selectedPoint.nid}`
             );
-            saveToLocalStorage();
+            // saveToLocalStorage();
             sendDataToServer();
           } else {
             console.warn(

@@ -33,8 +33,7 @@ export class SubmapController {
   @Post("save")
   async setSave(@Body() lmap: string) {
     const parseMap = lmap;
-    console.log("save");
-    console.log(parseMap);
+
     try {
       this.valkeyService.pub(
         "route_map_event",

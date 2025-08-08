@@ -401,8 +401,8 @@ const EdgeList = ({ edge, edges, setEdges }) => {
               <>
                 <tr>
                   <td>
-                    {/* {ed.sid}/{ed.tid} */}
-                    {`P${ed.sid.toString().padStart(4, "0")}->P${ed.tid.toString().padStart(4, "0")}`}{" "}
+                    {ed.sid && `P${ed.sid.toString().padStart(4, "0")}`}▹
+                    {ed.tid && `P${ed.tid.toString().padStart(4, "0")}`}
                   </td>
                   <td>
                     <Button
