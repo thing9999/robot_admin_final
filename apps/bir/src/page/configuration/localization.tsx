@@ -229,7 +229,7 @@ export default function Localization() {
       await writeEnv(import.meta.env.VITE_DEVICE_ENV_PATH, ENV_NAME, {
         SLAM_TYPE: data.SLAM.TYPE || "",
         MAP_DIR: mapDir || "",
-        MAP_NANE: mapName || "",
+        MAP_NAME: mapName || "",
       });
 
       // yaml 파일 등록
