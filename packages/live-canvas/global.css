@@ -56,10 +56,6 @@
   font-size: 13px;
 }
 
-.glass-table tr:hover {
-  background: rgba(255, 255, 255, 0.05);
-}
-
 div::-webkit-scrollbar {
   display: none;
 }

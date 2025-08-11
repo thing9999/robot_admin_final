@@ -91,30 +91,36 @@ const PathRow = React.memo(
       >
         <td>{idx + 1}</td>
         <td>{`${row.nid}`.padStart(4, "0")}</td>
-        <td>
-          {row.position.x ? Number(row.position.x.toFixed(4)) : "N/A"} &nbsp;/
-          &nbsp;{row.position.y ? Number(row.position.y.toFixed(4)) : "N/A"}
+        <td style={{ width: "40%" }}>
+          <div style={{ display: "flex", justifyContent: "row" }}>
+            <div style={{ width: "50%" }}>
+              {row.position.x ? Number(row.position.x.toFixed(4)) : "N/A"}
+            </div>
+            <div></div>
+            <div style={{ width: "50%" }}>
+              {row.position.y ? Number(row.position.y.toFixed(4)) : "N/A"}
+            </div>
+          </div>
         </td>
-        {/* <td>
-          <InputAngle setPathListData={setPathListData} row={row} />°
-        </td> */}
-        <td width="30%">
-          <Button
-            type="text"
-            danger
-            icon={<BarsOutlined />}
-            onClick={() => showModal(row, idx)}
-          />
-          <Button
-            type="text"
-            danger
-            icon={<DeleteOutlined />}
-            style={{ color: "#ff4d4f" }}
-            onClick={(e) => {
-              e.stopPropagation();
-              handleDeletePoint(row.idx);
-            }}
-          />
+        <td>
+          <div style={{ padding: 0, margin: 0 }}>
+            <Button
+              type="text"
+              danger
+              icon={<BarsOutlined />}
+              onClick={() => showModal(row, idx)}
+            />
+            <Button
+              type="text"
+              danger
+              icon={<DeleteOutlined />}
+              style={{ color: "#ff4d4f" }}
+              onClick={(e) => {
+                e.stopPropagation();
+                handleDeletePoint(row.idx);
+              }}
+            />
+          </div>
         </td>
       </tr>
     );
@@ -229,22 +235,7 @@ const PathForm = () => {
                       value={param.val}
                       onChange={() => {}}
                     />
-                    &nbsp;
-                    {/* <Button
-                      onClick={() => {
-                        const modifyDummy = [...pathListData];
-                        modifyDummy[currentModalIdx.current].params.splice(
-                          pidx,
-                          1,
-                          { key: "", val: "" }
-                        );
-                        setPathListData(deleteDummy);
-                      }}
-                    >
-                      
-                      Edit
-                    </Button> */}
-                    &nbsp;
+                    &nbsp; &nbsp;
                     <Button
                       onClick={() => {
                         const deleteDummy = [...pathListData];
@@ -271,8 +262,6 @@ const PathForm = () => {
           position: "fixed",
           top: "100px",
           right: "20px",
-          maxWidth: "500px",
-          minWidth: "400px",
           margin: "0 auto",
           padding: "0px 14px 14px 14px",
           background: "rgba(255, 255, 255, 0.434)",
@@ -296,11 +285,10 @@ const PathForm = () => {
           <table className="glass-table scale-in-center">
             <thead>
               <tr>
-                <th>no</th>
-                <th>uid</th>
-                <th>position</th>
-                {/* <th>angle</th> */}
-                <th align="center">action</th>
+                <td>no</td>
+                <td>uid</td>
+                <td>position</td>
+                <td align={"center"}>action</td>
               </tr>
             </thead>
             <tbody>
