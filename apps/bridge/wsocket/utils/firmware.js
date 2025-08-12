@@ -81,14 +81,20 @@ const runCommand = (
 };
 
 // 펌웨어 업데이트 처리 함수
-const handleFirmwareUpdate = async (ws, fullPath, alias = "", sudoPassword) => {
+const handleFirmwareUpdate = async (
+  ws,
+  fullPath,
+  sh,
+  alias = "",
+  sudoPassword
+) => {
   try {
     let firmwarePath = fullPath.replace(/\\/g, "/");
     const parsedPath = path.parse(firmwarePath);
     const pathDir = parsedPath.dir;
     const fileName = parsedPath.base;
 
-    const scriptPath = path.join(pathDir, "update_firmware.sh");
+    const scriptPath = path.join(pathDir, sh);
 
     if (!fs.existsSync(scriptPath)) {
       ws.send(
@@ -100,32 +106,25 @@ const handleFirmwareUpdate = async (ws, fullPath, alias = "", sudoPassword) => {
       return;
     }
 
-    // 1. chmod 777 update_firmware.sh
+    // 1. chmod 777 [sh]
     ws.send(
       JSON.stringify({
         type: "output",
-        data: `Executing: sudo chmod 777 update_firmware.sh`,
+        data: `Executing: sudo chmod 777 ${sh}`,
       })
     );
-    await runCommand(
-      ws,
-      "chmod",
-      ["777", "update_firmware.sh"],
-      pathDir,
-      true,
-      sudoPassword
-    );
+    await runCommand(ws, "chmod", ["777", sh], pathDir, true, sudoPassword);
 
-    // 2. ./update_firmware.sh service_off
+    // 2. [sh] service_off
     ws.send(
       JSON.stringify({
         type: "output",
-        data: `Executing: ./update_firmware.sh service_off`,
+        data: `Executing: ./${sh} service_off`,
       })
     );
     const serviceOffOutput = await runCommand(
       ws,
-      "./update_firmware.sh",
+      `./${sh}`,
       ["service_off"],
       pathDir,
       true,
@@ -136,17 +135,17 @@ const handleFirmwareUpdate = async (ws, fullPath, alias = "", sudoPassword) => {
       await new Promise((resolve) => setTimeout(resolve, 3000));
     }
 
-    // 3. ./update_firmware.sh [alias] fileName
+    // 3. [sh] [alias] fileName
     const updateArgs = alias ? [alias, fileName] : [fileName];
     ws.send(
       JSON.stringify({
         type: "output",
-        data: `Executing: ./update_firmware.sh ${updateArgs.join(" ")}`,
+        data: `Executing: ./${sh} ${updateArgs.join(" ")}`,
       })
     );
     const serviceExecuteOutput = await runCommand(
       ws,
-      "./update_firmware.sh",
+      `./${sh}`,
       updateArgs,
       pathDir,
       true,
@@ -157,16 +156,16 @@ const handleFirmwareUpdate = async (ws, fullPath, alias = "", sudoPassword) => {
       await new Promise((resolve) => setTimeout(resolve, 3000));
     }
 
-    // 4. ./update_firmware.sh service_on
+    // 4. [sh] service_on
     ws.send(
       JSON.stringify({
         type: "output",
-        data: `Executing: ./update_firmware.sh service_on`,
+        data: `Executing: ./${sh} service_on`,
       })
     );
     const serviceOnOutput = await runCommand(
       ws,
-      "./update_firmware.sh",
+      `./${sh}`,
       ["service_on"],
       pathDir,
       true,

@@ -33,6 +33,7 @@ wss.on("connection", (ws) => {
         await handleFirmwareUpdate(
           ws,
           data.fullPath,
+          data.sh,
           data.alias,
           SUDO_PASSWORD
         );

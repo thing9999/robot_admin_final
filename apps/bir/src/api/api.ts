@@ -119,10 +119,14 @@ export const readFile = async (filePath: string) => {
   }
 };
 
-export const readFolder = async (folderPath: string, extension: string) => {
+export const readFolder = async (
+  folderPath: string,
+  sh: string,
+  extension: string
+) => {
   try {
     const response = await axiosInstance.get("/readFolder", {
-      params: { folderPath, extension },
+      params: { folderPath, sh, extension },
     });
     return response.data;
   } catch (error) {

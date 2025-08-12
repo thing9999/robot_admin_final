@@ -96,6 +96,7 @@ export default function Update() {
   const resumableRefs = useRef<{ [key: string]: any }>({});
   const [folderInfo, setFolderInfo] = useState<any>({
     folderPath: "",
+    sh: "",
     extension: "",
     title: "",
   });
@@ -167,14 +168,18 @@ export default function Update() {
     };
   }, []);
 
-  const handleFirmwareUpdate = (fullPath: string, alias: string) => {
+  const handleFirmwareUpdate = (
+    fullPath: string,
+    sh: string,
+    alias: string
+  ) => {
     if (ws && ws?.readyState === WebSocket.OPEN) {
       // 실행 전 output 상태 초기화
       setOutput([]);
       setError(null); // 에러 상태도 초기화 (선택 사항)
       setLoading(true);
       ws.send(
-        JSON.stringify({ action: "startFirmwareUpdate", fullPath, alias })
+        JSON.stringify({ action: "startFirmwareUpdate", fullPath, sh, alias })
       );
     } else {
       setError("WebSocket is not connected");
@@ -195,21 +200,19 @@ export default function Update() {
     setUploadProgress({});
 
     // 취소 메시지 표시
-    messageApi.info("업로드가 취소되었습니다.");
+    messageApi.info("업로드가 취소 되었습니다.");
   };
 
   const getFolderFileList = async (
     folderPath: any,
+    sh: string,
     extension: string,
     alias: string
   ) => {
-    // console.log("folderPath:", folderPath);
-    // console.log("extension:", extension);
     try {
       setLoading(true);
-      const response = await readFolder(folderPath, extension);
+      const response = await readFolder(folderPath, sh, extension);
       if (response.success) {
-        // console.log("response.fileList:", response.fileList);
         const updatedFileList = response.fileList.map((file: any) => ({
           ...file,
           alias, // alias 추가
@@ -242,6 +245,7 @@ export default function Update() {
         }
         await getFolderFileList(
           folderInfo.folderPath,
+          folderInfo.sh,
           folderInfo.extension,
           folderInfo.alias
         );
@@ -306,7 +310,7 @@ export default function Update() {
         return newProgress;
       });
       setIsUploading(false);
-      getFolderFileList(item.path, item.extension, item.alias);
+      getFolderFileList(item.path, item.sh, item.extension, item.alias);
     });
 
     resumable.on("fileError", (file: any, error: string) => {
@@ -368,10 +372,11 @@ export default function Update() {
   const checkFileExists = async (
     fileName: string,
     folderPath: string,
+    sh: string,
     extension: string,
     alias: string
   ) => {
-    await getFolderFileList(folderPath, extension, alias);
+    await getFolderFileList(folderPath, sh, extension, alias);
     return fileList.some((file) => file.name === fileName);
   };
 
@@ -500,60 +505,70 @@ export default function Update() {
                   {
                     name: "Micom Manager",
                     path: import.meta.env.VITE_UPDATE_MICOM_MANAGER_PATH,
+                    sh: "update_micom_container.sh",
                     alias: "",
                     extension: EXTENSION_BIN,
                   },
                   {
                     name: "Device Engine",
                     path: import.meta.env.VITE_UPDATE_DEVICE_ENGINE_PATH,
+                    sh: "update_device_container.sh",
                     alias: "",
                     extension: EXTENSION_BIN,
                   },
                   {
                     name: "Navigation Engine",
                     path: import.meta.env.VITE_UPDATE_NAVIGATION_ENGINE_PATH,
+                    sh: "update_navi_container.sh",
                     alias: "",
                     extension: EXTENSION_BIN,
                   },
                   {
                     name: "Middleware",
                     path: import.meta.env.VITE_UPDATE_MIDDLEWARE_PATH,
+                    sh: "update_firmware.sh",
                     alias: "",
                     extension: EXTENSION_BIN,
                   },
                   {
                     name: "GUI App",
                     path: import.meta.env.VITE_UPDATE_GUI_APP_PATH,
+                    sh: "update_guiapp_container.sh",
                     alias: "",
                     extension: EXTENSION_BIN,
                   },
                   {
                     name: "Non-safety MCU",
                     path: import.meta.env.VITE_UPDATE_NON_SAFETY_MCU_PATH,
+                    sh: "update_firmware.sh",
                     alias: "mcu",
                     extension: EXTENSION_BIN,
                   },
                   {
                     name: "Safety MCU",
                     path: import.meta.env.VITE_UPDATE_SAFETY_MCU_PATH,
+                    sh: "update_firmware.sh",
                     alias: "safety",
                     extension: EXTENSION_BIN,
                   },
                   {
                     name: "Wheel Motor",
                     path: import.meta.env.VITE_UPDATE_WHEEL_MOTOR_PATH,
+                    sh: "update_firmware.sh",
                     alias: "motor1",
                     extension: EXTENSION_BIN,
                   },
                   {
                     name: "C/V Motor",
                     path: import.meta.env.VITE_UPDATE_CV_MOTOR_PATH,
+                    sh: "update_firmware.sh",
                     alias: "",
                     extension: EXTENSION_BIN,
                   },
                   {
                     name: "I/O Board",
                     path: import.meta.env.VITE_UPDATE_IO_BOARD_PATH,
+                    sh: "update_firmware.sh",
                     alias: "sensor_hub1",
                     extension: EXTENSION_BIN,
                   },
@@ -598,6 +613,7 @@ export default function Update() {
                           const fileExists = await checkFileExists(
                             file.name,
                             item.path,
+                            item.sh,
                             item.extension,
                             item.alias
                           );
@@ -616,11 +632,13 @@ export default function Update() {
                           onClick={() => {
                             getFolderFileList(
                               item.path,
+                              item.sh,
                               item.extension,
                               item.alias
                             );
                             setFolderInfo({
                               folderPath: item.path,
+                              sh: item.sh,
                               extension: item.extension,
                               title: item.name,
                             });
@@ -637,11 +655,13 @@ export default function Update() {
                         onClick={() => {
                           getFolderFileList(
                             item.path,
+                            item.sh,
                             item.extension,
                             item.alias
                           );
                           setFolderInfo({
                             folderPath: item.path,
+                            sh: item.sh,
                             extension: item.extension,
                             title: item.name,
                           });
@@ -738,6 +758,7 @@ export default function Update() {
                             onConfirm={() =>
                               handleFirmwareUpdate(
                                 item.fullPath,
+                                item.sh,
                                 item.alias || ""
                               )
                             }

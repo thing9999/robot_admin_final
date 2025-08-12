@@ -112,11 +112,11 @@ export default function Micom({ micomFilePath }: MicomProps) {
   interface FilterItemType {
     id: number;
     checked: boolean;
-    filter: string; // FilterItem 컴포넌트의 inputValue와 이름 일치
+    filter: string;
   }
   const [filterItems, setFilterItems] = useState<FilterItemType[]>([]);
 
-  const [filterInput, setFilterInput] = useState(""); // Input 값을 위한 상태 추가
+  const [filterInput, setFilterInput] = useState("");
 
   const xAxisCount = 50;
   const scrollStep = 25;
@@ -145,7 +145,7 @@ export default function Micom({ micomFilePath }: MicomProps) {
 
   const handleRowClick = (item: string) => {
     setSelectedItem(item);
-    setShowFilterPage(false); // 필터 창 닫기
+    setShowFilterPage(false);
     const sno = timeStamp(item);
     const itemRef = listItemRefs.current[sno];
     if (itemRef && scrollableDivRef.current) {
@@ -184,7 +184,6 @@ export default function Micom({ micomFilePath }: MicomProps) {
         velData.forEach((value, index) => {
           let parsedValue = parseInt(value.replace(/^\+/, ""), 10);
           if (index === 0 || index === 5) {
-            // vel_04에 해당하는 인덱스
             parsedValue *= 10;
           }
           velObject[`vel_${index}`] = parsedValue;
@@ -277,7 +276,6 @@ export default function Micom({ micomFilePath }: MicomProps) {
     try {
       localStorage.setItem("filterItems", JSON.stringify(filterItems));
       messageApi.success("현재 필터 상태를 저장하였습니다");
-      console.log("Filter state saved:", filterItems);
     } catch (error) {
       console.error("Error saving filter state to localStorage:", error);
       messageApi.error("필터 상태 저장에 실패했습니다");
@@ -294,12 +292,12 @@ export default function Micom({ micomFilePath }: MicomProps) {
     setFilterItems((prev) => [
       ...prev,
       {
-        id: prev.length ? prev[prev.length - 1].id + 1 : 1, // 새로운 ID 생성
+        id: prev.length ? prev[prev.length - 1].id + 1 : 1,
         checked: false,
         filter: filterInput,
       },
     ]);
-    setFilterInput(""); // Input 초기화
+    setFilterInput("");
   };
 
   // Input 값 변경 핸들러
@@ -323,9 +321,9 @@ export default function Micom({ micomFilePath }: MicomProps) {
     if (checkedFilters.length === 0) {
       messageApi.warning("검색하려면 하나 이상의 필터를 선택하세요");
       setFilteredSearchData([]);
-      setSelectedItem(null); // 선택 상태 초기화
+      setSelectedItem(null);
       if (searchListRef.current) {
-        searchListRef.current.scrollTop = 0; // 스크롤 초기화
+        searchListRef.current.scrollTop = 0;
       }
       return;
     }
@@ -337,9 +335,9 @@ export default function Micom({ micomFilePath }: MicomProps) {
     );
 
     setFilteredSearchData(filteredData);
-    setSelectedItem(null); // 선택 상태 초기화
+    setSelectedItem(null);
     if (searchListRef.current) {
-      searchListRef.current.scrollTop = 0; // 스크롤 초기화
+      searchListRef.current.scrollTop = 0;
     }
 
     if (filteredData.length > 0) {
@@ -409,7 +407,6 @@ export default function Micom({ micomFilePath }: MicomProps) {
   }, [messageApi]);
 
   const setFilteredData = (selectedLog?: string) => {
-    console.log("selectedLog :::: ", selectedLog);
     let slicedData: any = [];
 
     if (selectedLog) {
@@ -591,7 +588,7 @@ export default function Micom({ micomFilePath }: MicomProps) {
                   border: "1px solid #000000",
                   position: "relative",
                   boxSizing: "border-box",
-                  overflowY: "auto", // 스크롤바 강제 표시
+                  overflowY: "auto",
                   scrollbarWidth: "thin",
                   scrollbarColor: "#888 #f1f1f1",
                 }}
@@ -875,7 +872,7 @@ export default function Micom({ micomFilePath }: MicomProps) {
                 gap: "10px",
                 alignItems: "center",
                 justifyContent: "flex-start",
-                minHeight: "60px", // 최소 높이 추가로 문구가 중앙에 위치하도록
+                minHeight: "60px",
               }}
             >
               {filterItems.length > 0 ? (
