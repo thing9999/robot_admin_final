@@ -94,8 +94,6 @@ const handleFirmwareUpdate = async (
     const pathDir = parsedPath.dir;
     const fileName = parsedPath.base;
 
-    console.log("ws ::::: ", ws);
-
     const scriptPath = path.join(pathDir, sh);
 
     if (!fs.existsSync(scriptPath)) {
