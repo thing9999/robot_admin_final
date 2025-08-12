@@ -29,6 +29,7 @@ wss.on("connection", (ws) => {
     console.log("클라이언트 메시지:", message.toString());
     try {
       const data = JSON.parse(message);
+      console.log("data :::: ", data);
       if (data.action === "startFirmwareUpdate" && data.fullPath) {
         await handleFirmwareUpdate(
           ws,
