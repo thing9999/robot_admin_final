@@ -94,12 +94,23 @@ export default function Update() {
   }>({});
   const [isUploading, setIsUploading] = useState(false);
   const resumableRefs = useRef<{ [key: string]: any }>({});
-  const [folderInfo, setFolderInfo] = useState<any>({
+
+  interface FolderInfo {
+    folderPath: string;
+    sh: string;
+    extension: string;
+    title: string;
+    alias: string;
+  }
+
+  const [folderInfo, setFolderInfo] = useState<FolderInfo>({
     folderPath: "",
     sh: "",
     extension: "",
     title: "",
+    alias: "",
   });
+
   const [isOverwriteModalVisible, setIsOverwriteModalVisible] = useState(false);
   const [pendingFile, setPendingFile] = useState<any>(null);
   const [pendingItem, setPendingItem] = useState<any>(null);
@@ -168,18 +179,19 @@ export default function Update() {
     };
   }, []);
 
-  const handleFirmwareUpdate = (
-    fullPath: string,
-    sh: string,
-    alias: string
-  ) => {
+  const handleFirmwareUpdate = (fullPath: string, alias: string) => {
     if (ws && ws?.readyState === WebSocket.OPEN) {
       // 실행 전 output 상태 초기화
       setOutput([]);
       setError(null); // 에러 상태도 초기화 (선택 사항)
       setLoading(true);
       ws.send(
-        JSON.stringify({ action: "startFirmwareUpdate", fullPath, sh, alias })
+        JSON.stringify({
+          action: "startFirmwareUpdate",
+          fullPath,
+          sh: folderInfo.sh,
+          alias,
+        })
       );
     } else {
       setError("WebSocket is not connected");
@@ -641,6 +653,7 @@ export default function Update() {
                               sh: item.sh,
                               extension: item.extension,
                               title: item.name,
+                              alias: item.alias,
                             });
                           }}
                           disabled={isUploading}
@@ -664,6 +677,7 @@ export default function Update() {
                             sh: item.sh,
                             extension: item.extension,
                             title: item.name,
+                            alias: item.alias,
                           });
                         }}
                         disabled={isUploading}
@@ -752,13 +766,12 @@ export default function Update() {
                             </Button>
                           </Popconfirm>,
                           <Popconfirm
-                            title="실행 하시겠습니까?"
+                            title={`실행(${item.sh}) 하시겠습니까?`}
                             okText="Yes"
                             cancelText="No"
                             onConfirm={() =>
                               handleFirmwareUpdate(
                                 item.fullPath,
-                                item.sh,
                                 item.alias || ""
                               )
                             }
