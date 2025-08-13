@@ -35,6 +35,7 @@ export class SubmapController {
     const parseMap = lmap;
 
     try {
+      this.valkeyService;
       this.valkeyService.pub(
         "route_map_event",
         JSON.stringify({

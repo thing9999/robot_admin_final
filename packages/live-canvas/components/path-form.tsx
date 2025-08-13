@@ -84,11 +84,7 @@ const PathRow = React.memo(
     };
 
     return (
-      <tr
-        key={row.idx}
-        id={`tb_${row.idx}`}
-        // onClick={() => setSelectedPathData(row)}
-      >
+      <tr key={row.idx} id={`tb_${row.idx}`}>
         <td>{idx + 1}</td>
         <td>{`${row.nid}`.padStart(4, "0")}</td>
         <td style={{ width: "40%" }}>
@@ -108,7 +104,9 @@ const PathRow = React.memo(
               type="text"
               danger
               icon={<BarsOutlined />}
-              onClick={() => showModal(row, idx)}
+              onClick={() => {
+                showModal(row, idx);
+              }}
             />
             <Button
               type="text"
@@ -141,18 +139,18 @@ const PathForm = () => {
   const showModal = (row, idx) => {
     currentModalRow.current = row;
     currentModalIdx.current = idx;
+    setAttrListTemp([...pathListData[currentModalIdx.current].params]);
     setIsModalOpen(true);
   };
 
-  const handleOk = () => {
-    setIsModalOpen(false);
+  const handleSubmit = () => {
+    const mergedPathList = pathListData[currentModalIdx.current];
+    setPathListData();
   };
 
   const handleCancel = () => {
     setIsModalOpen(false);
   };
-
-  // const memoPathListData = useMemo(() => pathListData, [pathListData]);
 
   useEffect(() => {
     if (pointListRef.current && selectedPathData?.idx) {
@@ -172,6 +170,43 @@ const PathForm = () => {
   const [attrNew, setAttrNew] = useState({ key: "", val: "" });
   const [attrList, setAttrList] = useState();
   const insertKeyValHandle = useRef();
+  const [attrListTemp, setAttrListTemp] = useState([]);
+
+  const AttributeListRow = ({
+    pkey,
+    pval,
+    ridx,
+    attrListTemp,
+    setAttrListTemp,
+  }) => {
+    return (
+      <>
+        <Input
+          defaultValue={attrListTemp[ridx].key}
+          onChange={(e) => {
+            // const modifyDummy = [...pathListData];
+            // modifyDummy[currentModalIdx.current].params.splice(ridx, 1, {
+            //   key: e.target.value,
+            //   val: modifyDummy[currentModalIdx.current].params[ridx].val,
+            // });
+            console.log(attrListTemp);
+            console.log(
+              attrListTemp.splice(ridx, 1, { key: e.target.value, val: "" })
+            );
+
+            setAttrListTemp(attrListTemp);
+          }}
+        />
+
+        <Input
+          defaultValue={attrListTemp[ridx].val}
+          onChange={(e) => {
+            ridx;
+          }}
+        />
+      </>
+    );
+  };
 
   return (
     <>
@@ -181,7 +216,10 @@ const PathForm = () => {
         open={isModalOpen}
         // onOk={handleOk}
         onCancel={handleCancel}
-        footer={[<Button onClick={() => handleCancel()}>close</Button>]}
+        footer={[
+          <Button onClick={() => handleSubmit()}>submit</Button>,
+          <Button onClick={() => handleCancel()}>close</Button>,
+        ]}
       >
         <h5>New attribute</h5>
         <div style={{ display: "flex", flexDirection: "row" }}>
@@ -224,16 +262,12 @@ const PathForm = () => {
               return (
                 <>
                   <div style={{ display: "flex", flexDirection: "row" }}>
-                    <Input
-                      placeholder="key"
-                      value={param.key}
-                      onChange={() => {}}
-                    />
-                    &nbsp;
-                    <Input
-                      placeholder="value"
-                      value={param.val}
-                      onChange={() => {}}
+                    <AttributeListRow
+                      pkey={param.key}
+                      pval={param.val}
+                      ridx={pidx}
+                      attrListTemp={attrListTemp}
+                      setAttrListTemp={setAttrListTemp}
                     />
                     &nbsp; &nbsp;
                     <Button
@@ -302,6 +336,7 @@ const PathForm = () => {
                     pathListData={pathListData}
                     setSelectedPathData={setSelectedPathData}
                     showModal={showModal}
+                    currentModalIdx={currentModalIdx}
                   />
                 );
               })}

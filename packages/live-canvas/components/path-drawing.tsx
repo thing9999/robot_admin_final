@@ -27,7 +27,7 @@ export const EdgesAtom = atom<
     uuid: string;
     source: string;
     target: string;
-    bidirectional: boolean;
+
     name: string;
     weight: number;
     nid: number;
@@ -45,7 +45,6 @@ interface Node {
 }
 
 interface Edge {
-  bidirectional: boolean;
   name: string;
   nid: number;
   source: string;
@@ -101,6 +100,7 @@ const PathDrawing = ({
   const startPointRef = useRef<Ipp | null>(null);
   const pointNidCounter = useRef<number>(-1);
   const edgeNidCounter = useRef<number>(-1);
+  const didMount = useRef(false);
 
   const deleteLineByUuid = (uuid: string) => {
     linesRef.current = linesRef.current.filter((line) => {
@@ -118,7 +118,7 @@ const PathDrawing = ({
 
         console.log("Line deleted:", {
           uuid: line.userData.uuid,
-          nid: `E${line.userData.nid}`,
+          nid: `${line.userData.nid}`,
           source: line.userData.startPointId,
           target: line.userData.endPointId,
         });
@@ -165,8 +165,8 @@ const PathDrawing = ({
       }));
 
       console.log("Data saved to localStorage:", {
-        points: pointsToSave.map((p) => ({ ...p, nid: `P${p.nid}` })),
-        edges: edgesToSave.map((e) => ({ ...e, nid: `E${e.nid}` })),
+        points: pointsToSave.map((p) => ({ ...p, nid: `${p.nid}` })),
+        edges: edgesToSave.map((e) => ({ ...e, nid: `${e.nid}` })),
       });
     } catch (error) {
       console.error("Failed to save to localStorage:", error);
@@ -241,9 +241,10 @@ const PathDrawing = ({
           uuid: edge.uuid,
           source: edge.source,
           target: edge.target,
-          bidirectional: edge.bidirectional,
           name: `${edge.source}->${edge.target}`,
           nid: edge.nid,
+          tid: edge.tid,
+          sid: edge.sid,
         }));
 
         // NID 카운터 초기화
@@ -267,7 +268,7 @@ const PathDrawing = ({
                 console.log(
                   "Edge line created:",
                   edge.uuid,
-                  `NID: E${edge.nid}`
+                  `NID: ${edge.nid}`
                 );
               },
               edge.bidirectional,
@@ -278,14 +279,14 @@ const PathDrawing = ({
             console.warn("Edge points not found:", {
               source: edge.source,
               target: edge.target,
-              nid: `E${edge.nid}`,
+              nid: `${edge.nid}`,
             });
           }
         });
 
         setPoints(newPoints);
         setEdges(newEdges);
-
+        console.log("ddd");
         // console.log("Data initialized from localStorage:", {
         //   points: newPoints.map((p) => ({
         //     uuid: p.idx,
@@ -306,11 +307,12 @@ const PathDrawing = ({
 
     fetchData();
   }, [responseRouteMap]);
+
   const [initFlag, setInitFlag] = useState(false);
 
   useEffect(() => {
     console.log("sendDataToServer");
-    if (points.length === 0 && edges.length === 0) {
+    if (points.length === 0 && edges.length === 0 && didMount.current) {
     } else {
       sendDataToServer(edges, points);
     }
@@ -330,18 +332,35 @@ const PathDrawing = ({
       type: "current_route_map",
     };
 
-    // console.log("Sending data to server:", JSON.stringify(serverData, null, 2));
     try {
-      console.log("srd");
-      console.log(JSON.stringify(serverData.data));
+      console.log("Before fetch");
+      console.log(serverData.data.route_map.graph);
+      if (didMount.current) {
+        if (
+          serverData.data.route_map.graph.nodes &&
+          serverData.data.route_map.graph.edges
+        ) {
+          if (
+            !(
+              serverData.data.route_map.graph.nodes.length === 0 &&
+              serverData.data.route_map.graph.edges.length === 0
+            )
+          ) {
+            await fetch(
+              `http://${import.meta.env.VITE_SERVER_MQ}/submap/save`,
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify(serverData.data),
+              }
+            );
+          }
+        }
+      }
+      // if (serverData.data.route_map.graph.keys())
       // 실제 서버 API 호출로 대체
-      await fetch(`http://${import.meta.env.VITE_SERVER_MQ}/submap/save`, {
-        method: "POST", // 또는 'PUT'
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(serverData.data),
-      });
     } catch (error) {
       console.error("Failed to send data to server:", error);
     }
@@ -390,7 +409,7 @@ const PathDrawing = ({
       console.log("Line intersected:", line.userData.uuid, {
         startPointId: line.userData.startPointId,
         endPointId: line.userData.endPointId,
-        nid: edge ? `E${edge.nid}` : null,
+        nid: edge ? `${edge.nid}` : null,
       });
 
       // 기존 점선 스타일 복원
@@ -499,7 +518,7 @@ const PathDrawing = ({
           source: e.source,
           target: e.target,
           uuid: e.uuid,
-          nid: `E${e.nid}`,
+          nid: `${e.nid}`,
         })),
       });
       return;
@@ -513,7 +532,7 @@ const PathDrawing = ({
         source: startPoint.idx,
         target: endPoint.idx,
         uuid: sameDirectionEdge.uuid,
-        nid: `E${sameDirectionEdge.nid}`,
+        nid: `${sameDirectionEdge.nid}`,
       });
       return;
     }
@@ -523,7 +542,7 @@ const PathDrawing = ({
     edgeNidCounter.current = Math.max(edgeNidCounter.current, nid);
 
     if (edges.some((edge) => edge.uuid === uuid)) {
-      console.warn("Edge UUID already exists:", { uuid, nid: `E${nid}` });
+      console.warn("Edge UUID already exists:", { uuid, nid: `${nid}` });
       return;
     }
 
@@ -613,23 +632,28 @@ const PathDrawing = ({
         weight: 1.0,
         nid,
       };
-      console.log("Adding edge:", { ...newEdge, nid: `E${newEdge.nid}` });
+      console.log("Adding edge:", {
+        ...newEdge,
+        nid: `${newEdge.nid}`,
+        sid: `${newEdge.sid}`,
+        tid: `${newEdge.tid}`,
+      });
       return [...filteredPrev, newEdge];
     });
 
-    console.log("Line created:", {
-      uuid: lineMesh.userData.uuid,
-      nid: `E${nid}`,
-      startPointId: startPoint.idx,
-      endPointId: endPoint.idx,
-      inScene: scene.children.includes(lineMesh),
-      startPos,
-      endPos,
+    // console.log("Line created:", {
+    //   uuid: lineMesh.userData.uuid,
+    //   nid: `E${nid}`,
+    //   startPointId: startPoint.idx,
+    //   endPointId: endPoint.idx,
+    //   inScene: scene.children.includes(lineMesh),
+    //   startPos,
+    //   endPos,
 
-      lineLength,
-      bidirectional,
-      edgeCount: existingEdges.length + 1,
-    });
+    //   lineLength,
+    //   bidirectional,
+    //   edgeCount: existingEdges.length + 1,
+    // });
 
     if (!bidirectional) {
       const arrowDirection = new THREE.Vector3()
@@ -794,7 +818,7 @@ const PathDrawing = ({
               line.userData.arrow = newArrow;
               console.log("Line arrow updated:", {
                 lineUuid: line.userData.uuid,
-                lineNid: `E${line.userData.nid}`,
+                lineNid: `${line.userData.nid}`,
                 arrowUuid: newArrow.uuid,
                 arrowPos,
                 arrowToPointDistance,
@@ -868,7 +892,7 @@ const PathDrawing = ({
 
             console.log("Line deleted due to point removal:", {
               uuid: line.userData.uuid,
-              nid: `E${line.userData.nid}`,
+              nid: `${line.userData.nid}`,
               source: line.userData.startPointId,
               target: line.userData.endPointId,
             });
@@ -1073,7 +1097,7 @@ const PathDrawing = ({
           selectedDrawRing(midPoint);
           console.log("Line selected:", {
             uuid: selectedLine.userData.uuid,
-            nid: `E${selectedLine.userData.nid}`,
+            nid: `${selectedLine.userData.nid}`,
             source: selectedLine.userData.startPointId,
             target: selectedLine.userData.endPointId,
           });
@@ -1094,7 +1118,7 @@ const PathDrawing = ({
             });
             console.log("Point selected in select mode:", {
               uuid: selectedPointInfo.idx,
-              nid: `P${point.nid}`,
+              nid: `${point.nid}`,
             });
           } else {
             console.warn(
@@ -1163,7 +1187,7 @@ const PathDrawing = ({
               setPoints((prev) => [...prev, newPoint]);
               console.log("New point added:", {
                 uuid,
-                nid: `P${nid}`,
+                nid: `${nid}`,
                 position: linePoints[0],
               });
             });
@@ -1207,7 +1231,7 @@ const PathDrawing = ({
                   (line) => {
                     console.log("Line completed:", {
                       uuid: line.userData.uuid,
-                      nid: `E${line.userData.nid}`,
+                      nid: `${line.userData.nid}`,
                       source: line.userData.startPointId,
                       target: line.userData.endPointId,
                     });
@@ -1229,7 +1253,7 @@ const PathDrawing = ({
                   {
                     points: points.map((p) => ({
                       uuid: p.idx,
-                      nid: `P${p.nid}`,
+                      nid: `${p.nid}`,
                     })),
                     pathPointsRef: pathPointsRef.current.map((p) => p.uuid),
                   }
@@ -1283,7 +1307,7 @@ const PathDrawing = ({
           console.log(
             "Attempting to delete line:",
             selectedLine.userData.uuid,
-            `NID: E${selectedLine.userData.nid}`
+            `NID: ${selectedLine.userData.nid}`
           );
           const lineArrow = selectedLine.userData.arrow;
           if (lineArrow) {
@@ -1301,7 +1325,7 @@ const PathDrawing = ({
           );
           console.log("Line deleted:", {
             uuid: selectedLine.userData.uuid,
-            nid: `E${selectedLine.userData.nid}`,
+            nid: `${selectedLine.userData.nid}`,
             source: selectedLine.userData.startPointId,
             target: selectedLine.userData.endPointId,
           });
@@ -1372,7 +1396,7 @@ const PathDrawing = ({
                 line.material.dispose();
                 console.log("Line deleted due to point removal:", {
                   uuid: line.userData.uuid,
-                  nid: `E${line.userData.nid}`,
+                  nid: `${line.userData.nid}`,
                   source: line.userData.startPointId,
                   target: line.userData.endPointId,
                 });
@@ -1549,6 +1573,10 @@ const PathDrawing = ({
     scene.add(ring);
     selectionRef.current.ring = ring;
   };
+
+  useEffect(() => {
+    didMount.current = true;
+  }, []);
 
   useFrame((state, delta) => {
     if (selectionRef.current.ring) {
