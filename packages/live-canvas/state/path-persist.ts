@@ -46,7 +46,9 @@ export const PathMenuToggle = atom({ open: false });
 export const lineAtom = atom(true);
 
 // 모드 atom 추가
-export const DrawingModeAtom = atom<"point" | "line" | "select">("select");
+export const DrawingModeAtom = atom<"point" | "line" | "select" | "lock">(
+  "select"
+);
 
 export const PathDataAtom = atom({
   graph: {

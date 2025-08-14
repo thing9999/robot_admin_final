@@ -33,7 +33,14 @@ export class SubmapController {
   @Post("save")
   async setSave(@Body() lmap: string) {
     const parseMap = lmap;
-
+    console.log(
+      JSON.stringify({
+        data: {
+          parseMap,
+        },
+        type: "route_map_event",
+      })
+    );
     try {
       this.valkeyService;
       this.valkeyService.pub(
@@ -105,7 +112,6 @@ export class SubmapController {
 
   @Get("init")
   async setInit() {
-    console.log("init");
     try {
       this.valkeyService.pub(
         "request_route_map",
@@ -115,6 +121,57 @@ export class SubmapController {
         })
       );
       return "ok";
+    } catch (e) {
+      return e;
+    }
+  }
+
+  @Get("navi")
+  async navigationAction(@Query("action") action: string) {
+    console.log(action);
+
+    try {
+      if (action) {
+        this.valkeyService.pub(
+          action,
+          JSON.stringify({
+            data: "",
+            type: action,
+          })
+        );
+      } else {
+        throw "action is not existed";
+      }
+    } catch (e) {
+      return e;
+    }
+  }
+
+  @Get("navi_move")
+  async moveFromNode() {
+    try {
+      this.valkeyService.pub(
+        "start_navigation",
+        JSON.stringify({
+          data: "",
+          type: "start_navigation",
+        })
+      );
+    } catch (e) {
+      return e;
+    }
+  }
+
+  @Get("navi_move_position")
+  async moveFromPosition(@Query("info") info: string) {
+    try {
+      this.valkeyService.pub(
+        "start_navigation",
+        JSON.stringify({
+          data: "",
+          type: "start_navigation",
+        })
+      );
     } catch (e) {
       return e;
     }

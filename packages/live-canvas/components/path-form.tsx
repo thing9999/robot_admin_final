@@ -17,10 +17,6 @@ import {
 } from "../state/path-persist";
 import { EdgesAtom, SelectedLineAtom } from "./path-drawing";
 
-const radianToDegree = (radian: number) => {
-  return radian * (180 / Math.PI);
-};
-
 // InputAngle 컴포넌트
 const InputAngle = memo(({ row, setPathListData }) => {
   // 로컬 상태로 입력 값 관리
@@ -290,8 +286,11 @@ const PathForm = () => {
       </Modal>
       <div
         style={{
-          display:
-            !selectedPathData && pathListData.length === 0 ? "none" : "block",
+          display: location.href.includes("route")
+            ? !selectedPathData && pathListData.length === 0
+              ? "none"
+              : "block"
+            : "none",
           zIndex: "1",
           position: "fixed",
           top: "100px",

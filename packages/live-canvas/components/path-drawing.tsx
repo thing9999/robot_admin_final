@@ -27,7 +27,6 @@ export const EdgesAtom = atom<
     uuid: string;
     source: string;
     target: string;
-
     name: string;
     weight: number;
     nid: number;
@@ -100,6 +99,7 @@ const PathDrawing = ({
   const startPointRef = useRef<Ipp | null>(null);
   const pointNidCounter = useRef<number>(-1);
   const edgeNidCounter = useRef<number>(-1);
+
   const didMount = useRef(false);
 
   const deleteLineByUuid = (uuid: string) => {
@@ -134,6 +134,14 @@ const PathDrawing = ({
       return true;
     });
   };
+
+  //route 별 mode 조절
+
+  useEffect(() => {
+    if (!location.href.includes("route")) {
+      setMode("lock");
+    }
+  }, [location.href]);
 
   useEffect(() => {
     fetch(`http://${import.meta.env.VITE_SERVER_MQ}/submap/init`);
@@ -177,8 +185,6 @@ const PathDrawing = ({
   useEffect(() => {
     const fetchData = async () => {
       try {
-        console.log("responseRoutemp");
-        console.log(responseRouteMap);
         const localPoints = responseRouteMap.parseMap.route_map.graph.nodes;
         const localEdges = responseRouteMap.parseMap.route_map.graph.edges;
 
@@ -231,7 +237,7 @@ const PathDrawing = ({
               name: `${point.idx}`,
               children: [arrow.uuid as string],
               params: point.params,
-              mesh,
+              // mesh,
               nid: point.nid || 0,
             };
           })
@@ -273,7 +279,8 @@ const PathDrawing = ({
               },
               edge.bidirectional,
               edge.uuid,
-              edge.nid
+              edge.nid,
+              edge.weight
             );
           } else {
             console.warn("Edge points not found:", {
@@ -286,7 +293,7 @@ const PathDrawing = ({
 
         setPoints(newPoints);
         setEdges(newEdges);
-        console.log("ddd");
+
         // console.log("Data initialized from localStorage:", {
         //   points: newPoints.map((p) => ({
         //     uuid: p.idx,
@@ -308,15 +315,15 @@ const PathDrawing = ({
     fetchData();
   }, [responseRouteMap]);
 
-  const [initFlag, setInitFlag] = useState(false);
-
   useEffect(() => {
-    console.log("sendDataToServer");
-    if (points.length === 0 && edges.length === 0 && didMount.current) {
-    } else {
-      sendDataToServer(edges, points);
+    if (!(points.length === 0 && edges.length === 0)) {
+      console.log("ll");
+      if (didMount.current) {
+        sendDataToServer(edges, points);
+      }
+      didMount.current = true;
     }
-  }, [edges, points]);
+  }, [edges, points, didMount]);
 
   // 서버로 데이터 전송
   const sendDataToServer = async (edges, points) => {
@@ -567,19 +574,6 @@ const PathDrawing = ({
       .subVectors(centerEndPos, centerStartPos)
       .normalize();
 
-    // const pointDistance = Math.sqrt(
-    //   Math.pow(centerEndPos.x - centerStartPos.x, 2) +
-    //     Math.pow(centerEndPos.y - centerEndPos.y, 2)
-    // );
-    // const minDistance = offsetDistance * 2;
-    // if (pointDistance < minDistance) {
-    //   console.warn("Points too close to draw a line:", {
-    //     pointDistance,
-    //     minDistance,
-    //   });
-    //   return;
-    // }
-
     const startPos = new THREE.Vector2(
       centerStartPos.x + offsetDistance * direction.x,
       centerStartPos.y + offsetDistance * direction.y
@@ -629,7 +623,7 @@ const PathDrawing = ({
         name: `${startPoint.name || startPoint.idx}->${endPoint.name || endPoint.idx}`,
         sid: startPoint.nid,
         tid: endPoint.nid,
-        weight: 1.0,
+        weight: 1,
         nid,
       };
       console.log("Adding edge:", {
@@ -640,20 +634,6 @@ const PathDrawing = ({
       });
       return [...filteredPrev, newEdge];
     });
-
-    // console.log("Line created:", {
-    //   uuid: lineMesh.userData.uuid,
-    //   nid: `E${nid}`,
-    //   startPointId: startPoint.idx,
-    //   endPointId: endPoint.idx,
-    //   inScene: scene.children.includes(lineMesh),
-    //   startPos,
-    //   endPos,
-
-    //   lineLength,
-    //   bidirectional,
-    //   edgeCount: existingEdges.length + 1,
-    // });
 
     if (!bidirectional) {
       const arrowDirection = new THREE.Vector3()
@@ -838,7 +818,7 @@ const PathDrawing = ({
       document.removeEventListener("mousemove", handleMouseMove);
       if (rafId) cancelAnimationFrame(rafId);
     };
-  }, [points, setPoints, setEdges, scene, camera, gl]);
+  }, [points, scene, camera, gl]);
 
   // 점 삭제
   useEffect(() => {
@@ -1075,13 +1055,13 @@ const PathDrawing = ({
           1
       );
 
-      console.log("Mouse down:", {
-        mode,
-        position: { x: position.x, y: position.y },
-        mouse,
-        points: points.length,
-        pointIds: points.map((p) => ({ uuid: p.idx, nid: `P${p.nid}` })),
-      });
+      // console.log("Mouse down:", {
+      //   mode,
+      //   position: { x: position.x, y: position.y },
+      //   mouse,
+      //   points: points.length,
+      //   pointIds: points.map((p) => ({ uuid: p.idx, nid: `P${p.nid}` })),
+      // });
 
       if (mode === "select" && event.button === 2) {
         const selectedLine = selectLine(mouse);
@@ -1573,10 +1553,6 @@ const PathDrawing = ({
     scene.add(ring);
     selectionRef.current.ring = ring;
   };
-
-  useEffect(() => {
-    didMount.current = true;
-  }, []);
 
   useFrame((state, delta) => {
     if (selectionRef.current.ring) {

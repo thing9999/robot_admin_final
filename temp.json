@@ -1,0 +1,652 @@
+{
+  "data": {
+    "parseMap": {
+      "route_map": {
+        "graph": {
+          "nodes": [
+            {
+              "position": { "x": -13.500000000000004, "y": 7.675 },
+              "idx": "9a892343-f983-4abc-a589-99b8595e40ba",
+              "angle": "293.199",
+              "color": "",
+              "name": "9a892343-f983-4abc-a589-99b8595e40ba",
+              "children": ["9fa5bf64-b084-4aa3-854b-18258b39fe43"],
+              "params": [],
+              "mesh": {
+                "metadata": {
+                  "version": 4.6,
+                  "type": "Object",
+                  "generator": "Object3D.toJSON"
+                },
+                "geometries": [
+                  {
+                    "uuid": "9f759216-2a2e-4e4c-bfa5-fa9a230061c7",
+                    "type": "CircleGeometry",
+                    "radius": 0.5,
+                    "segments": 32,
+                    "thetaStart": 0,
+                    "thetaLength": 6.283185307179586
+                  }
+                ],
+                "materials": [
+                  {
+                    "uuid": "170ffdd1-5511-4ebd-a6e9-caff11cf6bcb",
+                    "type": "MeshBasicMaterial",
+                    "color": 65535,
+                    "envMapRotation": [0, 0, 0, "XYZ"],
+                    "reflectivity": 1,
+                    "refractionRatio": 0.98,
+                    "side": 2,
+                    "blendColor": 0
+                  }
+                ],
+                "object": {
+                  "uuid": "9a892343-f983-4abc-a589-99b8595e40ba",
+                  "type": "Mesh",
+                  "userData": {
+                    "position": { "x": -13.500000000000004, "y": 7.675 },
+                    "idx": "6d6a55fc-3f7c-4a54-9812-e7a14d20192e",
+                    "arrow": {
+                      "metadata": {
+                        "version": 4.6,
+                        "type": "Object",
+                        "generator": "Object3D.toJSON"
+                      },
+                      "geometries": [
+                        {
+                          "uuid": "c6c92247-8d18-455a-b8ff-1781ad57750d",
+                          "type": "BufferGeometry",
+                          "data": {
+                            "attributes": {
+                              "position": {
+                                "itemSize": 3,
+                                "type": "Float32Array",
+                                "array": [0, 0, 0, 0, 1, 0],
+                                "normalized": false
+                              }
+                            },
+                            "boundingSphere": {
+                              "center": [0, 0.5, 0],
+                              "radius": 0.5
+                            }
+                          }
+                        },
+                        {
+                          "uuid": "b3d072d6-ba38-4786-9342-f479a7128aab",
+                          "type": "ConeGeometry",
+                          "radius": 0.5,
+                          "height": 1,
+                          "radialSegments": 5,
+                          "heightSegments": 1,
+                          "openEnded": false,
+                          "thetaStart": 0,
+                          "thetaLength": 6.283185307179586
+                        }
+                      ],
+                      "materials": [
+                        {
+                          "uuid": "ac3167b0-1123-497a-8e86-6fed521a8dbe",
+                          "type": "LineBasicMaterial",
+                          "color": 16711680,
+                          "blendColor": 0,
+                          "toneMapped": false
+                        },
+                        {
+                          "uuid": "571c41c3-ece1-48b5-bd3f-63c931325e65",
+                          "type": "MeshBasicMaterial",
+                          "color": 16711680,
+                          "envMapRotation": [0, 0, 0, "XYZ"],
+                          "reflectivity": 1,
+                          "refractionRatio": 0.98,
+                          "blendColor": 0,
+                          "toneMapped": false
+                        }
+                      ],
+                      "object": {
+                        "uuid": "9fa5bf64-b084-4aa3-854b-18258b39fe43",
+                        "type": "ArrowHelper",
+                        "userData": {
+                          "pointIdx": "9a892343-f983-4abc-a589-99b8595e40ba"
+                        },
+                        "layers": -1,
+                        "matrix": [
+                          -0.9191450300180561, -0.39391929857917013, 0, 0,
+                          0.39391929857917013, -0.9191450300180561, 0, 0, 0, 0,
+                          1, 0, -13.500000000000004, 7.675, 1.1, 1
+                        ],
+                        "up": [0, 1, 0],
+                        "children": [
+                          {
+                            "uuid": "1ba3ccdd-edc8-4e15-8e7f-bd6ff437cb80",
+                            "type": "Line",
+                            "layers": 1,
+                            "matrix": [
+                              1, 0, 0, 0, 0, 0.3, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1
+                            ],
+                            "up": [0, 1, 0],
+                            "matrixAutoUpdate": false,
+                            "geometry": "c6c92247-8d18-455a-b8ff-1781ad57750d",
+                            "material": "ac3167b0-1123-497a-8e86-6fed521a8dbe"
+                          },
+                          {
+                            "uuid": "972460e0-923e-48cc-a987-ddd9495114b0",
+                            "type": "Mesh",
+                            "layers": 1,
+                            "matrix": [
+                              0.1, 0, 0, 0, 0, 0.2, 0, 0, 0, 0, 0.1, 0, 0, 0.5,
+                              0, 1
+                            ],
+                            "up": [0, 1, 0],
+                            "matrixAutoUpdate": false,
+                            "geometry": "b3d072d6-ba38-4786-9342-f479a7128aab",
+                            "material": "571c41c3-ece1-48b5-bd3f-63c931325e65"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "layers": 1,
+                  "matrix": [
+                    1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -13.500000000000004,
+                    7.675, 0, 1
+                  ],
+                  "up": [0, 1, 0],
+                  "geometry": "9f759216-2a2e-4e4c-bfa5-fa9a230061c7",
+                  "material": "170ffdd1-5511-4ebd-a6e9-caff11cf6bcb"
+                }
+              },
+              "nid": 0
+            },
+            {
+              "position": { "x": -3.0999999999999983, "y": 6.975000000000001 },
+              "idx": "eda5ed43-bf0d-49bf-9a04-bc0af7740f50",
+              "angle": "289.983",
+              "color": "",
+              "name": "eda5ed43-bf0d-49bf-9a04-bc0af7740f50",
+              "children": ["4c5a6ea8-ad27-457e-8ab2-83b3d69874a6"],
+              "params": [],
+              "mesh": {
+                "metadata": {
+                  "version": 4.6,
+                  "type": "Object",
+                  "generator": "Object3D.toJSON"
+                },
+                "geometries": [
+                  {
+                    "uuid": "cb15c434-e3c0-4a98-b89c-f5f0a70b7fbc",
+                    "type": "CircleGeometry",
+                    "radius": 0.5,
+                    "segments": 32,
+                    "thetaStart": 0,
+                    "thetaLength": 6.283185307179586
+                  }
+                ],
+                "materials": [
+                  {
+                    "uuid": "a3b21a1d-66b0-4a92-be8b-cf102c8b4314",
+                    "type": "MeshBasicMaterial",
+                    "color": 65535,
+                    "envMapRotation": [0, 0, 0, "XYZ"],
+                    "reflectivity": 1,
+                    "refractionRatio": 0.98,
+                    "side": 2,
+                    "blendColor": 0
+                  }
+                ],
+                "object": {
+                  "uuid": "eda5ed43-bf0d-49bf-9a04-bc0af7740f50",
+                  "type": "Mesh",
+                  "userData": {
+                    "position": {
+                      "x": -3.0999999999999983,
+                      "y": 6.975000000000001
+                    },
+                    "idx": "4eecccf3-7465-4cd2-ae8b-dd8e2c16fdc2",
+                    "arrow": {
+                      "metadata": {
+                        "version": 4.6,
+                        "type": "Object",
+                        "generator": "Object3D.toJSON"
+                      },
+                      "geometries": [
+                        {
+                          "uuid": "c6c92247-8d18-455a-b8ff-1781ad57750d",
+                          "type": "BufferGeometry",
+                          "data": {
+                            "attributes": {
+                              "position": {
+                                "itemSize": 3,
+                                "type": "Float32Array",
+                                "array": [0, 0, 0, 0, 1, 0],
+                                "normalized": false
+                              }
+                            },
+                            "boundingSphere": {
+                              "center": [0, 0.5, 0],
+                              "radius": 0.5
+                            }
+                          }
+                        },
+                        {
+                          "uuid": "b3d072d6-ba38-4786-9342-f479a7128aab",
+                          "type": "ConeGeometry",
+                          "radius": 0.5,
+                          "height": 1,
+                          "radialSegments": 5,
+                          "heightSegments": 1,
+                          "openEnded": false,
+                          "thetaStart": 0,
+                          "thetaLength": 6.283185307179586
+                        }
+                      ],
+                      "materials": [
+                        {
+                          "uuid": "044f9d97-f8a2-484d-a7ed-d729dc8c2c0a",
+                          "type": "LineBasicMaterial",
+                          "color": 16711680,
+                          "blendColor": 0,
+                          "toneMapped": false
+                        },
+                        {
+                          "uuid": "847e1aee-d8fa-4c0a-be0f-d15b2a1a6d44",
+                          "type": "MeshBasicMaterial",
+                          "color": 16711680,
+                          "envMapRotation": [0, 0, 0, "XYZ"],
+                          "reflectivity": 1,
+                          "refractionRatio": 0.98,
+                          "blendColor": 0,
+                          "toneMapped": false
+                        }
+                      ],
+                      "object": {
+                        "uuid": "4c5a6ea8-ad27-457e-8ab2-83b3d69874a6",
+                        "type": "ArrowHelper",
+                        "userData": {
+                          "pointIdx": "eda5ed43-bf0d-49bf-9a04-bc0af7740f50"
+                        },
+                        "layers": -1,
+                        "matrix": [
+                          -0.9397934234884369, -0.34174306308670543, 0, 0,
+                          0.34174306308670543, -0.9397934234884369, 0, 0, 0, 0,
+                          1, 0, -3.0999999999999983, 6.975000000000001, 1.1, 1
+                        ],
+                        "up": [0, 1, 0],
+                        "children": [
+                          {
+                            "uuid": "af0c2f74-9048-4036-8dbc-652433aff888",
+                            "type": "Line",
+                            "layers": 1,
+                            "matrix": [
+                              1, 0, 0, 0, 0, 0.3, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1
+                            ],
+                            "up": [0, 1, 0],
+                            "matrixAutoUpdate": false,
+                            "geometry": "c6c92247-8d18-455a-b8ff-1781ad57750d",
+                            "material": "044f9d97-f8a2-484d-a7ed-d729dc8c2c0a"
+                          },
+                          {
+                            "uuid": "7d61bea0-973c-43a8-a48a-0e5aeb6d7207",
+                            "type": "Mesh",
+                            "layers": 1,
+                            "matrix": [
+                              0.1, 0, 0, 0, 0, 0.2, 0, 0, 0, 0, 0.1, 0, 0, 0.5,
+                              0, 1
+                            ],
+                            "up": [0, 1, 0],
+                            "matrixAutoUpdate": false,
+                            "geometry": "b3d072d6-ba38-4786-9342-f479a7128aab",
+                            "material": "847e1aee-d8fa-4c0a-be0f-d15b2a1a6d44"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "layers": 1,
+                  "matrix": [
+                    1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -3.0999999999999983,
+                    6.975000000000001, 0, 1
+                  ],
+                  "up": [0, 1, 0],
+                  "geometry": "cb15c434-e3c0-4a98-b89c-f5f0a70b7fbc",
+                  "material": "a3b21a1d-66b0-4a92-be8b-cf102c8b4314"
+                }
+              },
+              "nid": 1
+            },
+            {
+              "position": { "x": 5.199999999999998, "y": 7.1750000000000025 },
+              "idx": "4514b433-b5d7-4ef6-812f-704a29a682c7",
+              "angle": "308.157",
+              "color": "",
+              "name": "4514b433-b5d7-4ef6-812f-704a29a682c7",
+              "children": ["00825cdc-076c-454c-b46e-95ea958fe86c"],
+              "params": [],
+              "mesh": {
+                "metadata": {
+                  "version": 4.6,
+                  "type": "Object",
+                  "generator": "Object3D.toJSON"
+                },
+                "geometries": [
+                  {
+                    "uuid": "8fb0448c-b806-41ec-9255-d4c9b5e143fe",
+                    "type": "CircleGeometry",
+                    "radius": 0.5,
+                    "segments": 32,
+                    "thetaStart": 0,
+                    "thetaLength": 6.283185307179586
+                  }
+                ],
+                "materials": [
+                  {
+                    "uuid": "d264135e-7404-489a-807b-9e240e3a53b9",
+                    "type": "MeshBasicMaterial",
+                    "color": 65535,
+                    "envMapRotation": [0, 0, 0, "XYZ"],
+                    "reflectivity": 1,
+                    "refractionRatio": 0.98,
+                    "side": 2,
+                    "blendColor": 0
+                  }
+                ],
+                "object": {
+                  "uuid": "4514b433-b5d7-4ef6-812f-704a29a682c7",
+                  "type": "Mesh",
+                  "userData": {
+                    "position": {
+                      "x": 5.199999999999998,
+                      "y": 7.1750000000000025
+                    },
+                    "idx": "7524a87f-aade-4a1e-9352-1a69b1e60036",
+                    "arrow": {
+                      "metadata": {
+                        "version": 4.6,
+                        "type": "Object",
+                        "generator": "Object3D.toJSON"
+                      },
+                      "geometries": [
+                        {
+                          "uuid": "c6c92247-8d18-455a-b8ff-1781ad57750d",
+                          "type": "BufferGeometry",
+                          "data": {
+                            "attributes": {
+                              "position": {
+                                "itemSize": 3,
+                                "type": "Float32Array",
+                                "array": [0, 0, 0, 0, 1, 0],
+                                "normalized": false
+                              }
+                            },
+                            "boundingSphere": {
+                              "center": [0, 0.5, 0],
+                              "radius": 0.5
+                            }
+                          }
+                        },
+                        {
+                          "uuid": "b3d072d6-ba38-4786-9342-f479a7128aab",
+                          "type": "ConeGeometry",
+                          "radius": 0.5,
+                          "height": 1,
+                          "radialSegments": 5,
+                          "heightSegments": 1,
+                          "openEnded": false,
+                          "thetaStart": 0,
+                          "thetaLength": 6.283185307179586
+                        }
+                      ],
+                      "materials": [
+                        {
+                          "uuid": "4ef4e7a1-ef76-43ba-831f-0ab9074c1a00",
+                          "type": "LineBasicMaterial",
+                          "color": 16711680,
+                          "blendColor": 0,
+                          "toneMapped": false
+                        },
+                        {
+                          "uuid": "98d2ab76-ea12-4604-993a-7f3e213370ab",
+                          "type": "MeshBasicMaterial",
+                          "color": 16711680,
+                          "envMapRotation": [0, 0, 0, "XYZ"],
+                          "reflectivity": 1,
+                          "refractionRatio": 0.98,
+                          "blendColor": 0,
+                          "toneMapped": false
+                        }
+                      ],
+                      "object": {
+                        "uuid": "00825cdc-076c-454c-b46e-95ea958fe86c",
+                        "type": "ArrowHelper",
+                        "userData": {
+                          "pointIdx": "4514b433-b5d7-4ef6-812f-704a29a682c7"
+                        },
+                        "layers": -1,
+                        "matrix": [
+                          -0.7863183388224253, -0.6178215519319, 0, 0,
+                          0.6178215519319, -0.7863183388224253, 0, 0, 0, 0, 1,
+                          0, 5.199999999999998, 7.1750000000000025, 1.1, 1
+                        ],
+                        "up": [0, 1, 0],
+                        "children": [
+                          {
+                            "uuid": "8a00bdfc-c5c1-411e-bf3d-6f3d49889907",
+                            "type": "Line",
+                            "layers": 1,
+                            "matrix": [
+                              1, 0, 0, 0, 0, 0.3, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1
+                            ],
+                            "up": [0, 1, 0],
+                            "matrixAutoUpdate": false,
+                            "geometry": "c6c92247-8d18-455a-b8ff-1781ad57750d",
+                            "material": "4ef4e7a1-ef76-43ba-831f-0ab9074c1a00"
+                          },
+                          {
+                            "uuid": "1e85321a-b518-44ea-b936-3f8de4204e15",
+                            "type": "Mesh",
+                            "layers": 1,
+                            "matrix": [
+                              0.1, 0, 0, 0, 0, 0.2, 0, 0, 0, 0, 0.1, 0, 0, 0.5,
+                              0, 1
+                            ],
+                            "up": [0, 1, 0],
+                            "matrixAutoUpdate": false,
+                            "geometry": "b3d072d6-ba38-4786-9342-f479a7128aab",
+                            "material": "98d2ab76-ea12-4604-993a-7f3e213370ab"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "layers": 1,
+                  "matrix": [
+                    1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 5.199999999999998,
+                    7.1750000000000025, 0, 1
+                  ],
+                  "up": [0, 1, 0],
+                  "geometry": "8fb0448c-b806-41ec-9255-d4c9b5e143fe",
+                  "material": "d264135e-7404-489a-807b-9e240e3a53b9"
+                }
+              },
+              "nid": 2
+            },
+            {
+              "position": { "x": 19.6, "y": 4.925 },
+              "idx": "45640a77-6bbc-482d-92d1-b0202611df0e",
+              "angle": "284.036",
+              "color": "",
+              "name": "45640a77-6bbc-482d-92d1-b0202611df0e",
+              "children": ["d5cc6c48-829e-4877-9691-8bd4e4228fd1"],
+              "params": [],
+              "mesh": {
+                "metadata": {
+                  "version": 4.6,
+                  "type": "Object",
+                  "generator": "Object3D.toJSON"
+                },
+                "geometries": [
+                  {
+                    "uuid": "8f6ed9f5-d6b7-45eb-b8dc-e502dd483d87",
+                    "type": "CircleGeometry",
+                    "radius": 0.5,
+                    "segments": 32,
+                    "thetaStart": 0,
+                    "thetaLength": 6.283185307179586
+                  }
+                ],
+                "materials": [
+                  {
+                    "uuid": "c02828e5-f2b6-411b-b742-e1a52404a4ac",
+                    "type": "MeshBasicMaterial",
+                    "color": 65535,
+                    "envMapRotation": [0, 0, 0, "XYZ"],
+                    "reflectivity": 1,
+                    "refractionRatio": 0.98,
+                    "side": 2,
+                    "blendColor": 0
+                  }
+                ],
+                "object": {
+                  "uuid": "45640a77-6bbc-482d-92d1-b0202611df0e",
+                  "type": "Mesh",
+                  "userData": {
+                    "position": { "x": 19.6, "y": 4.925 },
+                    "idx": "b50d2f1c-b7c4-475b-994c-7e523ce3ce6c",
+                    "arrow": {
+                      "metadata": {
+                        "version": 4.6,
+                        "type": "Object",
+                        "generator": "Object3D.toJSON"
+                      },
+                      "geometries": [
+                        {
+                          "uuid": "c6c92247-8d18-455a-b8ff-1781ad57750d",
+                          "type": "BufferGeometry",
+                          "data": {
+                            "attributes": {
+                              "position": {
+                                "itemSize": 3,
+                                "type": "Float32Array",
+                                "array": [0, 0, 0, 0, 1, 0],
+                                "normalized": false
+                              }
+                            },
+                            "boundingSphere": {
+                              "center": [0, 0.5, 0],
+                              "radius": 0.5
+                            }
+                          }
+                        },
+                        {
+                          "uuid": "b3d072d6-ba38-4786-9342-f479a7128aab",
+                          "type": "ConeGeometry",
+                          "radius": 0.5,
+                          "height": 1,
+                          "radialSegments": 5,
+                          "heightSegments": 1,
+                          "openEnded": false,
+                          "thetaStart": 0,
+                          "thetaLength": 6.283185307179586
+                        }
+                      ],
+                      "materials": [
+                        {
+                          "uuid": "cf94ee62-f404-4fc9-bccd-603531e91d64",
+                          "type": "LineBasicMaterial",
+                          "color": 16711680,
+                          "blendColor": 0,
+                          "toneMapped": false
+                        },
+                        {
+                          "uuid": "a1d1ae4e-7c6b-42e4-acf1-857c4d27d33e",
+                          "type": "MeshBasicMaterial",
+                          "color": 16711680,
+                          "envMapRotation": [0, 0, 0, "XYZ"],
+                          "reflectivity": 1,
+                          "refractionRatio": 0.98,
+                          "blendColor": 0,
+                          "toneMapped": false
+                        }
+                      ],
+                      "object": {
+                        "uuid": "d5cc6c48-829e-4877-9691-8bd4e4228fd1",
+                        "type": "ArrowHelper",
+                        "userData": {
+                          "pointIdx": "45640a77-6bbc-482d-92d1-b0202611df0e"
+                        },
+                        "layers": -1,
+                        "matrix": [
+                          -0.9701425001453319, -0.24253562503633228, 0, 0,
+                          0.24253562503633228, -0.9701425001453319, 0, 0, 0, 0,
+                          1, 0, 19.6, 4.925, 1.1, 1
+                        ],
+                        "up": [0, 1, 0],
+                        "children": [
+                          {
+                            "uuid": "12cdf9d8-4445-471e-9a26-2f8b02758014",
+                            "type": "Line",
+                            "layers": 1,
+                            "matrix": [
+                              1, 0, 0, 0, 0, 0.3, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1
+                            ],
+                            "up": [0, 1, 0],
+                            "matrixAutoUpdate": false,
+                            "geometry": "c6c92247-8d18-455a-b8ff-1781ad57750d",
+                            "material": "cf94ee62-f404-4fc9-bccd-603531e91d64"
+                          },
+                          {
+                            "uuid": "fb0d13bc-7bbe-4fbc-8e93-33e78192b51a",
+                            "type": "Mesh",
+                            "layers": 1,
+                            "matrix": [
+                              0.1, 0, 0, 0, 0, 0.2, 0, 0, 0, 0, 0.1, 0, 0, 0.5,
+                              0, 1
+                            ],
+                            "up": [0, 1, 0],
+                            "matrixAutoUpdate": false,
+                            "geometry": "b3d072d6-ba38-4786-9342-f479a7128aab",
+                            "material": "a1d1ae4e-7c6b-42e4-acf1-857c4d27d33e"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "layers": 1,
+                  "matrix": [
+                    1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 19.6, 4.925, 0, 1
+                  ],
+                  "up": [0, 1, 0],
+                  "geometry": "8f6ed9f5-d6b7-45eb-b8dc-e502dd483d87",
+                  "material": "c02828e5-f2b6-411b-b742-e1a52404a4ac"
+                }
+              },
+              "nid": 3
+            }
+          ],
+          "edges": [
+            {
+              "uuid": "870c9e29-b35a-49d1-8c7b-163c5ee14480",
+              "source": "9a892343-f983-4abc-a589-99b8595e40ba",
+              "target": "eda5ed43-bf0d-49bf-9a04-bc0af7740f50",
+              "name": "9a892343-f983-4abc-a589-99b8595e40ba->eda5ed43-bf0d-49bf-9a04-bc0af7740f50",
+              "sid": 0,
+              "tid": 1,
+              "weight": 1,
+              "nid": 0
+            },
+            {
+              "uuid": "5c3c9277-0723-4244-9af3-d535635dcb2d",
+              "source": "4514b433-b5d7-4ef6-812f-704a29a682c7",
+              "target": "45640a77-6bbc-482d-92d1-b0202611df0e",
+              "name": "4514b433-b5d7-4ef6-812f-704a29a682c7->45640a77-6bbc-482d-92d1-b0202611df0e",
+              "sid": 2,
+              "tid": 3,
+              "weight": 1,
+              "nid": 1
+            }
+          ]
+        }
+      }
+    }
+  },
+  "type": "route_map_event"
+}

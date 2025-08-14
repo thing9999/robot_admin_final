@@ -8,12 +8,46 @@ import {
   DrawingModeAtom,
 } from "../../state/path-persist";
 import PathForm from "../path-form";
-import { Button } from "antd";
+import { Button, Divider, Radio, Select } from "antd";
+import { InitPoseSWATOM, MovePositionAtom } from "../../state/camera-action";
+import { Card } from "./card";
 
 export const NaviMode = memo(() => {
   const [pathData, setPathData] = useAtom(PathListAtom);
   const [pathToggle, setPathToggle] = useAtom(PathMenuToggle);
   const [mode, setMode] = useAtom(DrawingModeAtom);
+  const [initPoseSW, setInitPoseSW] = useAtom(InitPoseSWATOM);
+  const [ward, setWard] = useState("back");
+  const [movePosition, setMovePosition] = useAtom(MovePositionAtom);
+  const [requestData, setRequestData] = useState();
+  const [moveType, setMoveType] = useState("move");
+
+  const requestAction = (action: string) => {
+    if (action) {
+      try {
+        fetch(
+          `http://${import.meta.env.VITE_SERVER_MQ}/submap/navi?action=${action}`
+        );
+      } catch (error) {
+        console.log(error);
+      }
+    }
+  };
+
+  const reqeustMovePosition = () => {
+    fetch(
+      `http://${import.meta.env.VITE_SERVER_MQ}/submap/navi_move_position?o=${JSON.stringify(
+        {
+          pose: movePosition,
+          type: moveType,
+          direction: ward,
+        }
+      )}`
+    ).then((res) => {
+      setMovePosition(null);
+      console.log(res);
+    });
+  };
 
   return (
     <>
@@ -36,17 +70,100 @@ export const NaviMode = memo(() => {
             // setMode("select");
           }}
         >
-          play
+          move from node
         </Button>
         <Button
           onClick={() => {
+            setInitPoseSW(!initPoseSW);
             // setMode("select");
+          }}
+        >
+          move from position
+        </Button>
+        <Button
+          onClick={() => {
+            requestAction("stop_navigation");
           }}
         >
           stop
         </Button>
 
+        <Button
+          onClick={() => {
+            requestAction("pause_navigation");
+          }}
+        >
+          pause
+        </Button>
+        <Button
+          onClick={() => {
+            requestAction("resume_navigation");
+          }}
+        >
+          resume
+        </Button>
+
         <br />
+      </div>
+      <div
+        style={{
+          position: "absolute",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "start",
+          right: "50px",
+          top: "100px",
+          gap: "10px",
+          minWidth: "265px" /* Card 너비(225px) + 패딩(20px*2) */,
+          minHeight: "510px" /* Card 높이(60+100+100+120+150+80+gap*5) */,
+          zIndex: 50,
+        }}
+      >
+        {movePosition && (
+          <>
+            <Card style={{ width: "100%" }}>
+              <h3>Move position</h3>
+              <Radio.Group
+                value={ward}
+                onChange={(e) => setWard(e.target.value)}
+                style={{ width: "100%", flexGrow: 1, display: "flex" }}
+              >
+                <Radio.Button value="back">backward</Radio.Button>
+                <Radio.Button value="for">forward</Radio.Button>
+              </Radio.Group>
+              <Divider orientation="left" plain></Divider>
+              <Select
+                style={{ width: "100%" }}
+                defaultValue="move"
+                onChange={(e) => {
+                  setMoveType(e);
+                }}
+                options={[
+                  { value: "move", label: "move" },
+                  { value: "cart", label: "cart" },
+                  { value: "station", label: "station" },
+                  { value: "flat_cart", label: "flat_cart" },
+                  { value: "aruco", label: "aruco" },
+                ]}
+              />
+              <Divider orientation="left" plain></Divider>
+              <Button
+                onClick={() => {
+                  reqeustMovePosition();
+                }}
+              >
+                ok
+              </Button>
+              <Button
+                onClick={() => {
+                  setMovePosition(null);
+                }}
+              >
+                cancel
+              </Button>
+            </Card>
+          </>
+        )}
       </div>
       {pathData.length !== 0 && <PathForm data={pathData} />}
     </>

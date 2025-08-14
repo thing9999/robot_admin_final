@@ -14,7 +14,7 @@ export const InitPoseCard = () => {
       >
         initialize
       </Button>
-      {initPoseSW && (
+      {/* {initPoseSW && (
         <div
           className="loader"
           style={{
@@ -24,7 +24,7 @@ export const InitPoseCard = () => {
             margin: "10px auto",
           }}
         ></div>
-      )}
+      )} */}
     </>
   );
 };

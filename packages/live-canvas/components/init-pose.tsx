@@ -1,17 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { InitPoseSWATOM } from "../state/camera-action";
+import { InitPoseSWATOM, MovePositionAtom } from "../state/camera-action";
 import { useAtom } from "jotai";
 
-const requestPoseInfo = (poseInfo) => {
-  fetch(
-    `http://${import.meta.env.VITE_SERVER_MQ}/o?o=${JSON.stringify(poseInfo)}`
-  );
-};
-
 export default function InintPose({
-  //   isDrawing,
   onDrawingEnd,
 }: {
   isDrawing: boolean;
@@ -28,6 +21,34 @@ export default function InintPose({
   const stPoint = useRef({ x: 0, y: 0 });
   const dragStPoint = useRef({ x: 0, y: 0 });
   const [initPoseSW, setInitPoseSW] = useAtom(InitPoseSWATOM);
+  const [movePosition, setMovePosition] = useAtom(MovePositionAtom);
+
+  const poseLocation = useRef("");
+  useEffect(() => {
+    poseLocation.current = location.href;
+  }, [initPoseSW]);
+
+  const requestPoseInfo = (poseInfo) => {
+    if (poseLocation.current.includes("navi")) {
+      try {
+        console.log(poseInfo);
+        setMovePosition(poseInfo);
+        // fetch(
+        //   `http://${import.meta.env.VITE_SERVER_MQ}/navi_move_position?o=${JSON.stringify(poseInfo)}`
+        // );
+      } catch (error) {
+        console.log(error);
+      }
+    } else {
+      try {
+        fetch(
+          `http://${import.meta.env.VITE_SERVER_MQ}/o?o=${JSON.stringify(poseInfo)}`
+        );
+      } catch (error) {
+        console.log(error);
+      }
+    }
+  };
 
   // 마우스 좌표를 월드 좌표로 변환
   const getWorldPosition = (clientX: number, clientY: number) => {
