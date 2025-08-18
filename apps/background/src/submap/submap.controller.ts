@@ -120,6 +120,14 @@ export class SubmapController {
           type: "request_route_map",
         })
       );
+
+      this.valkeyService.pub(
+        "request_current_map",
+        JSON.stringify({
+          data: "",
+          type: "request_current_map",
+        })
+      );
       return "ok";
     } catch (e) {
       return e;
