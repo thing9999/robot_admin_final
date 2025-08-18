@@ -317,7 +317,6 @@ const PathDrawing = ({
 
   useEffect(() => {
     if (!(points.length === 0 && edges.length === 0)) {
-      console.log("ll");
       if (didMount.current) {
         sendDataToServer(edges, points);
       }
@@ -1054,14 +1053,6 @@ const PathDrawing = ({
           2 +
           1
       );
-
-      // console.log("Mouse down:", {
-      //   mode,
-      //   position: { x: position.x, y: position.y },
-      //   mouse,
-      //   points: points.length,
-      //   pointIds: points.map((p) => ({ uuid: p.idx, nid: `P${p.nid}` })),
-      // });
 
       if (mode === "select" && event.button === 2) {
         const selectedLine = selectLine(mouse);
