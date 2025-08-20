@@ -53,7 +53,7 @@ export class MsgGateway implements OnGatewayConnection, OnGatewayDisconnect {
                   message: parsedMessage,
                 });
               }
-              // console.log(message);
+
               client.send(message, { binary: false });
             }
           });
@@ -66,6 +66,10 @@ export class MsgGateway implements OnGatewayConnection, OnGatewayDisconnect {
     // 새 클라이언트 추가
     this.clients.add(client);
     console.log(`클라이언트 연결됨. 총 클라이언트 수: ${this.clients.size}`);
+
+    console.log(
+      "=========================================================================="
+    );
 
     // 연결 종료 처리
     client.on("close", () => {

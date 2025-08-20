@@ -105,22 +105,22 @@ export function CanvasBase({
     }
 
     // OrbitControls change 이벤트로 변경 감지
-    const handleChange = () => {
-      // console.log(camera.zoom);
-      // const { x, y, z } = camera.position;
-      // const { x: targetX, y: targetY } = orbitControlsRef.current.target;
-      // console.log(
-      //   `Camera Changed - Position: x=${x.toFixed(2)}, y=${y.toFixed(2)}, z=${z.toFixed(2)}`
-      // );
-      // console.log(
-      //   `LookAt (Target): x=${targetX.toFixed(2)}, y=${targetY.toFixed(2)}`
-      // );
-    };
-    orbitControlsRef.current.addEventListener("change", handleChange);
+    // const handleChange = () => {
+    //   // console.log(camera.zoom);
+    //   const { x, y, z } = camera.position;
+    //   const { x: targetX, y: targetY } = orbitControlsRef.current.target;
+    //   console.log(
+    //     `Camera Changed - Position: x=${x.toFixed(2)}, y=${y.toFixed(2)}, z=${z.toFixed(2)}`
+    //   );
+    //   console.log(
+    //     `LookAt (Target): x=${targetX.toFixed(2)}, y=${targetY.toFixed(2)}`
+    //   );
+    // };
+    // orbitControlsRef.current.addEventListener("change", handleChange);
 
-    return () => {
-      orbitControlsRef.current.removeEventListener("change", handleChange);
-    };
+    // return () => {
+    //   orbitControlsRef.current.removeEventListener("change", handleChange);
+    // };
   }, [camera, cameraPosition]);
 
   return (

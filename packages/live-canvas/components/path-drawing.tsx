@@ -152,163 +152,167 @@ const PathDrawing = ({
   }, [selectedLine]);
 
   // localStorage에 데이터 저장
-  const saveToLocalStorage = () => {
-    try {
-      const pointsToSave = points.map((point) => ({
-        position: { x: point.position.x, y: point.position.y },
-        idx: point.idx,
-        angle: point.angle,
-        color: point.color,
-        name: point.name,
-        children: point.children,
-        params: point.params,
-        nid: point.nid,
-      }));
-      const edgesToSave = edges.map((edge) => ({
-        uuid: edge.uuid,
-        source: edge.source,
-        target: edge.target,
-        name: edge.name,
-        nid: edge.nid,
-      }));
+  // const saveToLocalStorage = () => {
+  //   try {
+  //     const pointsToSave = points.map((point) => ({
+  //       position: { x: point.position.x, y: point.position.y },
+  //       idx: point.idx,
+  //       angle: point.angle,
+  //       color: point.color,
+  //       name: point.name,
+  //       children: point.children,
+  //       params: point.params,
+  //       nid: point.nid,
+  //     }));
+  //     const edgesToSave = edges.map((edge) => ({
+  //       uuid: edge.uuid,
+  //       source: edge.source,
+  //       target: edge.target,
+  //       name: edge.name,
+  //       nid: edge.nid,
+  //     }));
 
-      console.log("Data saved to localStorage:", {
-        points: pointsToSave.map((p) => ({ ...p, nid: `${p.nid}` })),
-        edges: edgesToSave.map((e) => ({ ...e, nid: `${e.nid}` })),
-      });
-    } catch (error) {
-      console.error("Failed to save to localStorage:", error);
-    }
-  };
+  //     console.log("Data saved to localStorage:", {
+  //       points: pointsToSave.map((p) => ({ ...p, nid: `${p.nid}` })),
+  //       edges: edgesToSave.map((e) => ({ ...e, nid: `${e.nid}` })),
+  //     });
+  //   } catch (error) {
+  //     console.error("Failed to save to localStorage:", error);
+  //   }
+  // };
 
   // localStorage에서 데이터 불러오기 및 초기화
   useEffect(() => {
     const fetchData = async () => {
-      try {
-        const localPoints = responseRouteMap.parseMap.route_map.graph.nodes;
-        const localEdges = responseRouteMap.parseMap.route_map.graph.edges;
+      console.log("===responseRouteMap===");
+      console.log(responseRouteMap);
+      if (!(JSON.stringify(responseRouteMap) === "{}")) {
+        try {
+          const localPoints = responseRouteMap.parseMap.route_map.graph.nodes;
+          const localEdges = responseRouteMap.parseMap.route_map.graph.edges;
 
-        // 기존 점과 선 제거
-        pathPointsRef.current.forEach((mesh) => {
-          scene.remove(mesh);
-          mesh.geometry.dispose();
-          mesh.material.dispose();
-        });
-        linesRef.current.forEach((line) => {
-          scene.remove(line);
-          line.geometry.dispose();
-          line.material.dispose();
-        });
-        arrowsRef.current.forEach((arrow) => scene.remove(arrow));
-        pathPointsRef.current = [];
-        linesRef.current = [];
-        arrowsRef.current = [];
+          // 기존 점과 선 제거
+          pathPointsRef.current.forEach((mesh) => {
+            scene.remove(mesh);
+            mesh.geometry.dispose();
+            mesh.material.dispose();
+          });
+          linesRef.current.forEach((line) => {
+            scene.remove(line);
+            line.geometry.dispose();
+            line.material.dispose();
+          });
+          arrowsRef.current.forEach((arrow) => scene.remove(arrow));
+          pathPointsRef.current = [];
+          linesRef.current = [];
+          arrowsRef.current = [];
 
-        // 점 복원
-        const newPoints: Ipp[] = localPoints
-          .map((point) => {
-            if (!point.position || !point.idx || !point.angle || !point.nid) {
-              console.warn("Invalid point data, skipping:", point);
-              return null;
+          // 점 복원
+          const newPoints: Ipp[] = localPoints
+            .map((point) => {
+              if (!point.position || !point.idx || !point.angle || !point.nid) {
+                console.warn("Invalid point data, skipping:", point);
+                return null;
+              }
+              const position = new THREE.Vector2(
+                point.position.x,
+                point.position.y
+              );
+              const mesh = createPointMesh(position);
+              mesh.uuid = point.idx;
+              scene.add(mesh);
+              pathPointsRef.current.push(mesh);
+
+              const yawRad = (parseFloat(point.angle) * Math.PI) / 180;
+              const direction = new THREE.Vector3(
+                Math.cos(yawRad),
+                Math.sin(yawRad),
+                0
+              ).normalize();
+              const arrow = createArrow(position, direction, point.idx);
+              mesh.userData.arrow = arrow;
+
+              return {
+                position,
+                idx: point.idx,
+                angle: point.angle,
+                color: point.color || "",
+                name: `${point.idx}`,
+                children: [arrow.uuid as string],
+                params: point.params,
+                // mesh,
+                nid: point.nid || 0,
+              };
+            })
+            .filter((p): p is Ipp => p !== null);
+
+          const newEdges = localEdges.map((edge) => ({
+            uuid: edge.uuid,
+            source: edge.source,
+            target: edge.target,
+            name: `${edge.source}->${edge.target}`,
+            nid: edge.nid,
+            tid: edge.tid,
+            sid: edge.sid,
+          }));
+
+          // NID 카운터 초기화
+          pointNidCounter.current = Math.max(
+            ...newPoints.map((point) => point.nid || 0),
+            -1
+          );
+          edgeNidCounter.current = Math.max(
+            ...newEdges.map((edge) => edge.nid || 0),
+            -1
+          );
+
+          newEdges.forEach((edge) => {
+            const sourcePoint = newPoints.find((p) => p.idx === edge.source);
+            const targetPoint = newPoints.find((p) => p.idx === edge.target);
+            if (sourcePoint && targetPoint) {
+              drawLineBetweenPointsDynamic(
+                sourcePoint,
+                targetPoint,
+                (line) => {
+                  console.log(
+                    "Edge line created:",
+                    edge.uuid,
+                    `NID: ${edge.nid}`
+                  );
+                },
+                edge.bidirectional,
+                edge.uuid,
+                edge.nid,
+                edge.weight
+              );
+            } else {
+              console.warn("Edge points not found:", {
+                source: edge.source,
+                target: edge.target,
+                nid: `${edge.nid}`,
+              });
             }
-            const position = new THREE.Vector2(
-              point.position.x,
-              point.position.y
-            );
-            const mesh = createPointMesh(position);
-            mesh.uuid = point.idx;
-            scene.add(mesh);
-            pathPointsRef.current.push(mesh);
+          });
 
-            const yawRad = (parseFloat(point.angle) * Math.PI) / 180;
-            const direction = new THREE.Vector3(
-              Math.cos(yawRad),
-              Math.sin(yawRad),
-              0
-            ).normalize();
-            const arrow = createArrow(position, direction, point.idx);
-            mesh.userData.arrow = arrow;
+          setPoints(newPoints);
+          setEdges(newEdges);
 
-            return {
-              position,
-              idx: point.idx,
-              angle: point.angle,
-              color: point.color || "",
-              name: `${point.idx}`,
-              children: [arrow.uuid as string],
-              params: point.params,
-              // mesh,
-              nid: point.nid || 0,
-            };
-          })
-          .filter((p): p is Ipp => p !== null);
+          // console.log("Data initialized from localStorage:", {
+          //   points: newPoints.map((p) => ({
+          //     uuid: p.idx,
+          //     name: p.name,
+          //     nid: `P${p.nid}`,
+          //     position: p.position,
+          //   })),
+          //   edges: newEdges.map((e) => ({ ...e, nid: `${e.nid}` })),
+          //   pathPointsRef: pathPointsRef.current.map((p) => p.uuid),
+          //   linesRef: linesRef.current.map((l) => l.userData.uuid),
+          // });
 
-        const newEdges = localEdges.map((edge) => ({
-          uuid: edge.uuid,
-          source: edge.source,
-          target: edge.target,
-          name: `${edge.source}->${edge.target}`,
-          nid: edge.nid,
-          tid: edge.tid,
-          sid: edge.sid,
-        }));
-
-        // NID 카운터 초기화
-        pointNidCounter.current = Math.max(
-          ...newPoints.map((point) => point.nid || 0),
-          -1
-        );
-        edgeNidCounter.current = Math.max(
-          ...newEdges.map((edge) => edge.nid || 0),
-          -1
-        );
-
-        newEdges.forEach((edge) => {
-          const sourcePoint = newPoints.find((p) => p.idx === edge.source);
-          const targetPoint = newPoints.find((p) => p.idx === edge.target);
-          if (sourcePoint && targetPoint) {
-            drawLineBetweenPointsDynamic(
-              sourcePoint,
-              targetPoint,
-              (line) => {
-                console.log(
-                  "Edge line created:",
-                  edge.uuid,
-                  `NID: ${edge.nid}`
-                );
-              },
-              edge.bidirectional,
-              edge.uuid,
-              edge.nid,
-              edge.weight
-            );
-          } else {
-            console.warn("Edge points not found:", {
-              source: edge.source,
-              target: edge.target,
-              nid: `${edge.nid}`,
-            });
-          }
-        });
-
-        setPoints(newPoints);
-        setEdges(newEdges);
-
-        // console.log("Data initialized from localStorage:", {
-        //   points: newPoints.map((p) => ({
-        //     uuid: p.idx,
-        //     name: p.name,
-        //     nid: `P${p.nid}`,
-        //     position: p.position,
-        //   })),
-        //   edges: newEdges.map((e) => ({ ...e, nid: `${e.nid}` })),
-        //   pathPointsRef: pathPointsRef.current.map((p) => p.uuid),
-        //   linesRef: linesRef.current.map((l) => l.userData.uuid),
-        // });
-
-        // 데이터 초기화 후 서버로 전송 및 localStorage 저장
-      } catch (error) {
-        console.error("Failed to initialize data:", error);
+          // 데이터 초기화 후 서버로 전송 및 localStorage 저장
+        } catch (error) {
+          console.error("Failed to initialize data:", error);
+        }
       }
     };
 
@@ -562,12 +566,12 @@ const PathDrawing = ({
     const pointRadius = 0.5;
     const offsetDistance = pointRadius * 1.5;
     const centerStartPos = new THREE.Vector2(
-      startPoint.mesh.position.x,
-      startPoint.mesh.position.y
+      startPoint.position.x,
+      startPoint.position.y
     );
     const centerEndPos = new THREE.Vector2(
-      endPoint.mesh.position.x,
-      endPoint.mesh.position.y
+      endPoint.position.x,
+      endPoint.position.y
     );
     const direction = new THREE.Vector2()
       .subVectors(centerEndPos, centerStartPos)
@@ -634,30 +638,30 @@ const PathDrawing = ({
       return [...filteredPrev, newEdge];
     });
 
-    if (!bidirectional) {
-      const arrowDirection = new THREE.Vector3()
-        .subVectors(
-          new THREE.Vector3(endPos.x, endPos.y, 0),
-          new THREE.Vector3(startPos.x, startPos.y, 0)
-        )
-        .normalize();
-      const arrowPos = new THREE.Vector2(
-        endPos.x - pointRadius * 1.0 * arrowDirection.x,
-        endPos.y - pointRadius * 1.0 * arrowDirection.y
-      );
-      const arrowToPointDistance = Math.sqrt(
-        Math.pow(arrowPos.x - centerEndPos.x, 2) +
-          Math.pow(arrowPos.y - centerEndPos.y, 2)
-      );
-      const lineArrow = createArrow(arrowPos, arrowDirection);
-      lineMesh.userData.arrow = lineArrow;
-      console.log("Arrow position debug:", {
-        arrowPos,
-        centerEndPos,
-        arrowToPointDistance,
-        pointRadius,
-      });
-    }
+    // if (!bidirectional) {
+    //   const arrowDirection = new THREE.Vector3()
+    //     .subVectors(
+    //       new THREE.Vector3(endPos.x, endPos.y, 0),
+    //       new THREE.Vector3(startPos.x, startPos.y, 0)
+    //     )
+    //     .normalize();
+    //   const arrowPos = new THREE.Vector2(
+    //     endPos.x - pointRadius * 1.0 * arrowDirection.x,
+    //     endPos.y - pointRadius * 1.0 * arrowDirection.y
+    //   );
+    //   const arrowToPointDistance = Math.sqrt(
+    //     Math.pow(arrowPos.x - centerEndPos.x, 2) +
+    //       Math.pow(arrowPos.y - centerEndPos.y, 2)
+    //   );
+    //   const lineArrow = createArrow(arrowPos, arrowDirection);
+    //   lineMesh.userData.arrow = lineArrow;
+    //   console.log("Arrow position debug:", {
+    //     arrowPos,
+    //     centerEndPos,
+    //     arrowToPointDistance,
+    //     pointRadius,
+    //   });
+    // }
 
     onComplete(lineMesh);
   };
