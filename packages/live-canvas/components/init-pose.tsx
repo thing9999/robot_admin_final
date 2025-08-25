@@ -31,11 +31,7 @@ export default function InintPose({
   const requestPoseInfo = (poseInfo) => {
     if (poseLocation.current.includes("navi")) {
       try {
-        console.log(poseInfo);
         setMovePosition(poseInfo);
-        // fetch(
-        //   `http://${import.meta.env.VITE_SERVER_MQ}/navi_move_position?o=${JSON.stringify(poseInfo)}`
-        // );
       } catch (error) {
         console.log(error);
       }

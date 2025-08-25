@@ -16,6 +16,7 @@ import {
   DeletePointAtom,
 } from "../state/path-persist";
 import { EdgesAtom, SelectedLineAtom } from "./path-drawing";
+import { GlobalRobotPositionAtom } from "../state/display";
 
 // InputAngle 컴포넌트
 const InputAngle = memo(({ row, setPathListData }) => {
@@ -74,7 +75,7 @@ const PathRow = React.memo(
 
     const handleDeletePoint = (idx: string) => {
       const updatedList = pathListData.filter((point) => point.idx !== idx);
-      console.log(updatedList);
+
       setPathListData(updatedList);
       setDeletePointAtom(row);
       setSelectedPathData(null);
@@ -132,11 +133,15 @@ const PathForm = () => {
   const currentModalIdx = useRef(0);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [currentRobotPosition, setCurrentRobotPosition] = useAtom(
+    GlobalRobotPositionAtom
+  );
 
   const showModal = (row, idx) => {
     currentModalRow.current = row;
     currentModalIdx.current = idx;
     setAttrListTemp([...pathListData[currentModalIdx.current].params]);
+    setPositionTemp({ ...pathListData[currentModalIdx.current] });
     setIsModalOpen(true);
   };
 
@@ -168,56 +173,107 @@ const PathForm = () => {
   const [attrList, setAttrList] = useState();
   const insertKeyValHandle = useRef();
   const [attrListTemp, setAttrListTemp] = useState([]);
-
-  const AttributeListRow = ({
-    pkey,
-    pval,
-    ridx,
-    attrListTemp,
-    setAttrListTemp,
-  }) => {
-    return (
-      <>
-        <Input
-          defaultValue={attrListTemp[ridx].key}
-          onChange={(e) => {
-            // const modifyDummy = [...pathListData];
-            // modifyDummy[currentModalIdx.current].params.splice(ridx, 1, {
-            //   key: e.target.value,
-            //   val: modifyDummy[currentModalIdx.current].params[ridx].val,
-            // });
-            console.log(attrListTemp);
-            console.log(
-              attrListTemp.splice(ridx, 1, { key: e.target.value, val: "" })
-            );
-
-            setAttrListTemp(attrListTemp);
-          }}
-        />
-
-        <Input
-          defaultValue={attrListTemp[ridx].val}
-          onChange={(e) => {
-            ridx;
-          }}
-        />
-      </>
-    );
-  };
+  const [positionTemp, setPositionTemp] = useState<any>(
+    pathListData[currentModalIdx.current]
+  );
 
   return (
     <>
       <Modal
         title="Path Attribute"
-        closable={{ "aria-label": "Custom Close Button" }}
+        // closable={{ "aria-label": "Custom Close Button" }}
         open={isModalOpen}
         // onOk={handleOk}
+
         onCancel={handleCancel}
         footer={[
-          <Button onClick={() => handleSubmit()}>submit</Button>,
-          <Button onClick={() => handleCancel()}>close</Button>,
+          <Button
+            onClick={() => {
+              const insertData: any = pathListData.map((row, idx) => {
+                console.log(row);
+                if (idx === currentModalIdx.current) {
+                  return {
+                    ...row,
+                    position: positionTemp.position,
+                    angle: positionTemp.angle,
+                    params: [...pathListData[idx].params, attrNew],
+                  };
+                }
+
+                return row;
+              });
+              console.log(insertData);
+              setPathListData(insertData);
+              setPositionTemp(null);
+              setIsModalOpen(false);
+            }}
+          >
+            submit
+          </Button>,
+          <Button onClick={() => handleCancel()}>cancel</Button>,
         ]}
       >
+        <h5>Position</h5>
+        <div style={{ display: "flex", flexDirection: "row" }}>
+          {positionTemp && (
+            <Input
+              value={positionTemp.position.x}
+              placeholder="x"
+              onChange={(e) => {
+                setPositionTemp({
+                  ...positionTemp,
+                  position: {
+                    x: parseFloat(e.target.value),
+                    y: positionTemp.position.y,
+                  },
+                });
+              }}
+            />
+          )}
+          {positionTemp && (
+            <Input
+              value={positionTemp.position.y}
+              placeholder="y"
+              onChange={(e) => {
+                setPositionTemp({
+                  ...positionTemp,
+                  position: {
+                    y: parseFloat(e.target.value),
+                    x: positionTemp.position.x,
+                  },
+                });
+              }}
+            />
+          )}
+          {positionTemp && (
+            <Input
+              value={positionTemp.angle}
+              placeholder="yaw"
+              onChange={(e) => {
+                setPositionTemp({
+                  ...positionTemp,
+                  angle: parseFloat(e.target.value),
+                });
+              }}
+            />
+          )}
+
+          <Button
+            onClick={(e) => {
+              console.log(currentRobotPosition);
+              setPositionTemp({
+                ...positionTemp,
+                position: {
+                  y: currentRobotPosition.x,
+                  x: currentRobotPosition.y,
+                },
+                angle: currentRobotPosition.yaw,
+              });
+            }}
+          >
+            current
+          </Button>
+        </div>
         <h5>New attribute</h5>
         <div style={{ display: "flex", flexDirection: "row" }}>
           <Input
@@ -234,56 +290,45 @@ const PathForm = () => {
           &nbsp;
           <Button
             onClick={() => {
-              const insertData = pathListData.map((row, idx) => {
-                if (idx === currentModalIdx.current)
-                  return {
-                    ...row,
-                    params: [...pathListData[idx].params, attrNew],
-                  };
-                return row;
-              });
-
-              setPathListData(insertData);
-              setAttrNew({ key: "", val: "" });
-              console.log(insertKeyValHandle.current);
+              console.log(attrList);
+              setAttrListTemp([...attrListTemp, attrNew]);
             }}
           >
-            Submit
+            insert
           </Button>
         </div>
         &nbsp;
         <h5>Attribute list</h5>
         {pathListData[currentModalIdx.current] &&
-          pathListData[currentModalIdx.current].params.map(
-            (param: any, pidx) => {
-              return (
-                <>
-                  <div style={{ display: "flex", flexDirection: "row" }}>
-                    <AttributeListRow
-                      pkey={param.key}
-                      pval={param.val}
-                      ridx={pidx}
-                      attrListTemp={attrListTemp}
-                      setAttrListTemp={setAttrListTemp}
-                    />
-                    &nbsp; &nbsp;
-                    <Button
-                      onClick={() => {
-                        const deleteDummy = [...pathListData];
-                        deleteDummy[currentModalIdx.current].params.splice(
-                          pidx,
-                          1
-                        );
-                        setPathListData(deleteDummy);
-                      }}
-                    >
-                      Del
-                    </Button>
-                  </div>
-                </>
-              );
-            }
-          )}
+          attrListTemp.map((param: any, pidx) => {
+            return (
+              <>
+                <div style={{ display: "flex", flexDirection: "row" }}>
+                  <AttributeListRow
+                    key={pidx}
+                    pkey={param.key}
+                    pval={param.val}
+                    ridx={pidx}
+                    attrListTemp={attrListTemp}
+                    setAttrListTemp={setAttrListTemp}
+                  />
+                  &nbsp; &nbsp;
+                  <Button
+                    onClick={() => {
+                      const deleteDummy = [...pathListData];
+                      deleteDummy[currentModalIdx.current].params.splice(
+                        pidx,
+                        1
+                      );
+                      setPathListData(deleteDummy);
+                    }}
+                  >
+                    Del
+                  </Button>
+                </div>
+              </>
+            );
+          })}
       </Modal>
       <div
         style={{
@@ -374,6 +419,47 @@ const PathForm = () => {
 
 export default React.memo(PathForm);
 
+const AttributeListRow = ({
+  pkey,
+  pval,
+  ridx,
+  attrListTemp,
+  setAttrListTemp,
+}) => {
+  return (
+    <>
+      <Input
+        value={attrListTemp[ridx].key}
+        onChange={(e) => {
+          setAttrListTemp(
+            attrListTemp.map((row, xidx) => {
+              if (ridx === xidx) {
+                return { key: e.target.value, val: row.val };
+              } else {
+                return row;
+              }
+            })
+          );
+        }}
+      />
+
+      <Input
+        value={attrListTemp[ridx].val}
+        onChange={(e) => {
+          setAttrListTemp(
+            attrListTemp.map((row, xidx) => {
+              if (ridx === xidx) {
+                return { key: row.key, val: e.target.value };
+              } else {
+                return row;
+              }
+            })
+          );
+        }}
+      />
+    </>
+  );
+};
 const EdgeList = ({ edge, edges, setEdges }) => {
   const [selectedLine, setSelectedLine] = useAtom(SelectedLineAtom);
   return (
@@ -387,10 +473,6 @@ const EdgeList = ({ edge, edges, setEdges }) => {
       >
         <table className="glass-table scale-in-center">
           <tbody>
-            {/* <tr>
-              <td>path info</td>
-              <td>delete</td>
-            </tr> */}
             {edge.map((ed) => (
               <>
                 <tr>

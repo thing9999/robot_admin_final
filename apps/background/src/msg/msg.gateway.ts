@@ -67,10 +67,6 @@ export class MsgGateway implements OnGatewayConnection, OnGatewayDisconnect {
     this.clients.add(client);
     console.log(`클라이언트 연결됨. 총 클라이언트 수: ${this.clients.size}`);
 
-    console.log(
-      "=========================================================================="
-    );
-
     // 연결 종료 처리
     client.on("close", () => {
       this.handleDisconnect(client);

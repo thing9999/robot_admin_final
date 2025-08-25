@@ -1,30 +1,38 @@
-## 프로젝트 폴더 구조 설명
+Robot admin
 
-- apps (프로젝트 폴더)
+프로젝트 구성
+프로젝트 구성은 pnpm 의 모노레포 구조입니다
+참조 : https://pnpm.io/workspaces
 
-  - bir (내부 웹 로봇에 직접탑재되어 웹에 개제) react(ts)
-  - external (외부 웹 에서 드로잉툴만 사용하려는 목적) react(ts)
-  - webview (웹파일을 게시할 런타임) nodejs(ts) with puppeteer
-    - 웹뷰를 따로 만든이유는 로봇에 탑재 되는것 이므로
-      nginx 혹은 apache 를 사용하여 리소스를 낭비 할필요가 없다고 생각함.
-      해서 xwindow 에서 실행할수있는 브라우저 실행.
-    - 자식프로세스로 실행된 웹뷰와 간단한 통신
-    - 브라우저의 일부의 기능을 옵션으로 조절할수있는 거의 모든기능을 제공
-    - 심지어 javascript 에 injection 관여할수있음 결과 밖으로 리턴가능
+Pull message 는 모두 websocket 프로토콜을 사용합니다.
+Push message 는 모두 http 프로토콜을 사용합니다.
 
-- packages ( 패키지 관리 폴더 )
+- Background 백그라운드앱입니다
 
-  - canvas ( 드로잉툴에 대한 공통 컴포넌트 )
-  - core ( 그밖에 컴포넌트 )
+Nestjs frame work
+참조 : https://nestjs.com
+모든 폴더당 1서비스
+Gateway 에서는 socket message 만 관리
+Submap 의 “save” api 에서만 post 메서드 사용
+(그외 Get 방식)
 
-- pnpm 으로 실행
+/valkey 서비스
+참조 : https://valkey.io/
+메세지 , 스토리지 사용관련
+/file-system 파일 시스템 관련
+파일 읽고 쓰기 폴더안에 있는 파일 목록 열람등의 기능
+/submap 서브맵 관련
+서브맵의 데이터의 읽고 쓰기 초기화에대한 api
+/msg 메세지 게이트웨이
 
-  - pnpm 명령어 글로벌 설치 ( 초기 1회 )
-    `npm i -g pnpm`
+- Bir
+  ui 의 프레임 메뉴 라우팅등
 
-  - 초기설치
-    `pnpm i`
+- bridge (브라우저와 통신용)
+  http 프로토콜 설정 , 파일 다운로드등
 
-- pm2 명령어 참조
+- Webview
+  puppeteer kiosk
 
-  https://pm2.keymetrics.io/docs/usage/quick-start/
+- packages
+  dot map 의 canvas 컴포넌트

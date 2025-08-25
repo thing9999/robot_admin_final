@@ -1,210 +1,131 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html>
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Fabric.js Infinite Grid with Mouse-Centered Zoom</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.0/fabric.min.js"></script>
+    <title>인공위성</title>
     <style>
       body {
         margin: 0;
-        /* overflow: hidden; */
-        overflow-y: scroll;
-        -ms-overflow-style: none;
-        scrollbar-width: none;
-      }
-      body::-webkit-scrollbar {
-        display: none;
       }
       canvas {
-        border: 1px solid #ddd;
-      }
-      #resetBtn {
-        position: absolute;
-        top: 10px;
-        left: 10px;
-        padding: 10px 15px;
-        font-size: 16px;
-        background-color: #007bff;
-        color: white;
-        border: none;
-        cursor: pointer;
-        border-radius: 5px;
-        z-index: 10;
-      }
-      #resetBtn:hover {
-        background-color: #0056b3;
+        width: 100%;
+        height: 100%;
       }
     </style>
+    <script src="https://cdn.babylonjs.com/babylon.js"></script>
   </head>
   <body>
-    <button id="resetBtn">Reset to Center</button>
-    <canvas id="c"></canvas>
-
+    <canvas id="renderCanvas"></canvas>
     <script>
-      const canvas = new fabric.Canvas("c", { selection: false });
+      const canvas = document.getElementById("renderCanvas");
+      const engine = new BABYLON.Engine(canvas, true);
 
-      function resizeCanvas() {
-        canvas.setWidth(window.innerWidth);
-        canvas.setHeight(window.innerHeight);
-        // (0, 0)이 중앙에 오도록 초기 오프셋 설정
-        const vpt = canvas.viewportTransform;
-        vpt[4] = canvas.width / 2;
-        vpt[5] = canvas.height / 2;
-        canvas.setViewportTransform(vpt);
-        drawGrid();
-      }
+      const createScene = () => {
+        const scene = new BABYLON.Scene(engine);
 
-      window.addEventListener("resize", resizeCanvas);
+        // ArcRotateCamera 설정 (마우스로 시야 조작)
+        const camera = new BABYLON.ArcRotateCamera(
+          "camera",
+          Math.PI / 2, // alpha
+          Math.PI / 2, // beta
+          5, // radius
+          new BABYLON.Vector3(0, 0, 0), // target
+          scene
+        );
+        camera.attachControl(canvas, true);
+        camera.lowerRadiusLimit = 2; // 최소 줌
+        camera.upperRadiusLimit = 10; // 최대 줌
+        camera.wheelPrecision = 50; // 줌 속도 조정
 
-      const baseGridSize = 50; // 기본 격자 크기
-      const minZoom = 0.5; // 최소 줌
-      const maxZoom = 3; // 최대 줌
-      const gridColor = "#aaa";
-      const textColor = "#000";
-      const baseTextSize = 20; // 기본 글씨 크기
+        // 조명 추가
+        const light = new BABYLON.HemisphericLight(
+          "light",
+          new BABYLON.Vector3(5, 5, 5),
+          scene
+        );
+        light.intensity = 0.7;
 
-      function drawGrid() {
-        canvas.clear();
+        // 인공위성 본체 (큐브)
+        const body = BABYLON.MeshBuilder.CreateBox("body", { size: 1 }, scene);
+        const bodyMaterial = new BABYLON.StandardMaterial("bodyMat", scene);
+        bodyMaterial.diffuseColor = new BABYLON.Color3(0.5, 0.5, 0.5); // 회색
+        bodyMaterial.specularColor = new BABYLON.Color3(0.8, 0.8, 0.8); // 반사광
+        body.material = bodyMaterial;
 
-        const zoom = canvas.getZoom();
-        const gridSize = baseGridSize * zoom;
-        const width = canvas.width / zoom;
-        const height = canvas.height / zoom;
-        const vpt = canvas.viewportTransform;
-        const left = -vpt[4] / zoom; // 패닝 오프셋 반영
-        const top = -vpt[5] / zoom;
-        const textSize = baseTextSize;
-
-        const gridLines = [];
-        const xLabels = [];
-        const yLabels = [];
-
-        // 수직선 및 X축 숫자
-        const startX = Math.floor(left / gridSize) * gridSize;
-        const endX = left + width;
-        for (let x = startX; x < endX + gridSize; x += gridSize) {
-          gridLines.push(
-            new fabric.Line([x, top, x, top + height], {
-              stroke: gridColor,
-              selectable: false,
-            })
-          );
-          const gridX = Math.round(x / baseGridSize);
-
-          const labelText = `${gridX * baseGridSize}`;
-          const isDuplicate = xLabels.some((label) => label.text === labelText);
-
-          if (gridX % 5 === 0) {
-            if (!isDuplicate) {
-              xLabels.push(
-                new fabric.Text(`${gridX * baseGridSize}`, {
-                  left: x,
-                  top: top + 5 / zoom, // 상단 고정
-                  fontSize: textSize / zoom,
-                  fill: textColor,
-                  selectable: false,
-                  originX: "center",
-                })
-              );
-            }
-          }
-        }
-
-        // 수평선 및 Y축 숫자
-        const startY = Math.floor(top / gridSize) * gridSize;
-        const endY = top + height;
-        for (let y = startY; y < endY + gridSize; y += gridSize) {
-          gridLines.push(
-            new fabric.Line([left, y, left + width, y], {
-              stroke: gridColor,
-              selectable: false,
-            })
-          );
-          const gridY = -Math.round(y / baseGridSize);
-          if (gridY % 5 === 0) {
-            yLabels.push(
-              new fabric.Text(`${gridY * baseGridSize}`, {
-                left: left + 5 / zoom, // 왼쪽 고정
-                top: y,
-                fontSize: textSize / zoom,
-                fill: textColor,
-                selectable: false,
-                originY: "center",
-              })
-            );
-          }
-        }
-
-        // 중심점 (0, 0)을 캔버스 중앙에 고정
-        const centerPoint = new fabric.Circle({
-          left: 0, // 캔버스 좌표계에서 (0, 0)
-          top: 0,
-          radius: 3 / zoom,
-          fill: "red",
-          selectable: false,
+        // 태양광 패널
+        const leftPanel = BABYLON.MeshBuilder.CreateBox("leftPanel", {
+          width: 1.8,
+          height: 0.1,
+          depth: 1.5,
         });
 
-        canvas.add(...gridLines, ...xLabels, ...yLabels, centerPoint);
-      }
+        const rightPanel = BABYLON.MeshBuilder.CreateBox("rightPanel", {
+          width: 1.8,
+          height: 0.1,
+          depth: 1.5,
+        });
+        // const panelMaterial = new BABYLON.StandardMaterial("panelMat", scene);
+        // panelMaterial.diffuseColor = new BABYLON.Color3(0, 0, 1); // 파란색
+        // panel.material = panelMaterial;
 
-      // 마우스 패닝 기능
-      let isPanning = false;
-      let lastPosX, lastPosY;
+        // // 왼쪽, 오른쪽 패널
+        // const leftPanel = panel.clone("leftPanel");
+        leftPanel.position.x = -2;
+        // const rightPanel = panel.clone("rightPanel");
+        rightPanel.position.x = 2;
 
-      canvas.on("mouse:down", function (opt) {
-        isPanning = true;
-        lastPosX = opt.e.clientX;
-        lastPosY = opt.e.clientY;
-      });
+        // 안테나 (원통)
+        // const antenna = BABYLON.MeshBuilder.CreateCylinder(
+        //   "antenna",
+        //   { height: 2, diameter: 0.1, tessellation: 16 },
+        //   scene
+        // );
+        // const antennaMaterial = new BABYLON.StandardMaterial(
+        //   "antennaMat",
+        //   scene
+        // );
+        // antennaMaterial.diffuseColor = new BABYLON.Color3(1, 1, 0); // 노란색
+        // antenna.material = antennaMaterial;
+        // antenna.position.y = 1.5;
+        // antenna.rotation.z = Math.PI / 2;
 
-      canvas.on("mouse:move", function (opt) {
-        if (!isPanning) return;
-        const e = opt.e;
-        const vpt = canvas.viewportTransform;
+        // 인공위성 그룹화
+        const satellite = new BABYLON.Mesh("satellite", scene);
+        body.parent = satellite;
+        leftPanel.parent = satellite;
+        rightPanel.parent = satellite;
+        // antenna.parent = satellite;
 
-        vpt[4] += e.clientX - lastPosX;
-        vpt[5] += e.clientY - lastPosY;
-
-        lastPosX = e.clientX;
-        lastPosY = e.clientY;
-
-        canvas.requestRenderAll();
-        drawGrid();
-      });
-
-      canvas.on("mouse:up", function () {
-        isPanning = false;
-        canvas.setViewportTransform(canvas.viewportTransform);
-      });
-
-      // 마우스 휠로 줌
-      canvas.on("mouse:wheel", function (opt) {
-        const delta = opt.e.deltaY > 0 ? -0.1 : 0.1;
-        let zoom = canvas.getZoom() + delta;
-
-        if (zoom < minZoom) zoom = minZoom;
-        if (zoom > maxZoom) zoom = maxZoom;
-
-        const point = { x: opt.e.offsetX, y: opt.e.offsetY };
-        canvas.zoomToPoint(point, zoom);
-
-        drawGrid();
-        opt.e.preventDefault();
-        opt.e.stopPropagation();
-      });
-
-      // 중앙으로 리셋 (0, 0)이 화면 중앙에 오도록
-      document
-        .getElementById("resetBtn")
-        .addEventListener("click", function () {
-          // canvas.setZoom(1);
-          const vpt = [1, 0, 0, 1, canvas.width / 2, canvas.height / 2];
-          canvas.setViewportTransform(vpt);
-          drawGrid();
+        // 떠다니는 애니메이션 (느린 회전)
+        scene.registerBeforeRender(() => {
+          satellite.rotation.y += 0.001; // Y축 회전
+          satellite.rotation.x += 0.002; // X축 약간 회전
         });
 
-      resizeCanvas();
+        // 우주 배경 (간단한 별 텍스처)
+        const skybox = BABYLON.MeshBuilder.CreateBox(
+          "skybox",
+          { size: 1000 },
+          scene
+        );
+
+        const skyboxMaterial = new BABYLON.StandardMaterial("skyboxMat", scene);
+        skyboxMaterial.backFaceCulling = false;
+        skyboxMaterial.diffuseColor = new BABYLON.Color3(0, 0, 0);
+        skyboxMaterial.specularColor = new BABYLON.Color3(0, 0, 0);
+        skybox.material = skyboxMaterial;
+
+        return scene;
+      };
+
+      const scene = createScene();
+
+      engine.runRenderLoop(() => {
+        scene.render();
+      });
+
+      window.addEventListener("resize", () => {
+        engine.resize();
+      });
     </script>
   </body>
 </html>

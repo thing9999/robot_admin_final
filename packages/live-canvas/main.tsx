@@ -14,7 +14,12 @@ import { MapMode } from "./components/overlay/map-mode";
 import { RouteMode } from "./components/overlay/route-mode";
 import { CameraPoseAtom, TrackingModeAtom } from "./state/camera-action";
 import InitPose from "./components/init-pose";
-import { MouseCoordAtom, MousePosAtom, scanDataSWAtom } from "./state/display";
+import {
+  GlobalRobotPositionAtom,
+  MouseCoordAtom,
+  MousePosAtom,
+  scanDataSWAtom,
+} from "./state/display";
 import { notification, message, App } from "antd";
 import { NaviMode } from "./components/overlay/navi-mode";
 
@@ -44,8 +49,17 @@ function Main({ mode }: any) {
   const [trackingMode, setTrackingMode] = useAtom(TrackingModeAtom);
   const [cameraPose, setCameraPose] = useAtom(CameraPoseAtom);
   const [pointVisible, setPointVisible] = useAtom(scanDataSWAtom);
-
+  const [globalRobotPosition, setRobotPosition] = useAtom(
+    GlobalRobotPositionAtom
+  );
   const { notification, message } = App.useApp();
+
+  useEffect(() => {
+    // console.log(robotPosition);
+    if (robotPosition.yaw !== 0) {
+      setRobotPosition(robotPosition);
+    }
+  }, [robotPosition]);
 
   useEffect(() => {
     console.log(notificaitonMessage);

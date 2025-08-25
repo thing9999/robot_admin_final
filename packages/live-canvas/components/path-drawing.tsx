@@ -66,7 +66,6 @@ interface ServerData {
 }
 
 const PathDrawing = ({
-  isToggle,
   responseRouteMap,
 }: {
   isToggle: boolean;
@@ -320,12 +319,12 @@ const PathDrawing = ({
   }, [responseRouteMap]);
 
   useEffect(() => {
-    if (!(points.length === 0 && edges.length === 0)) {
-      if (didMount.current) {
-        sendDataToServer(edges, points);
-      }
-      didMount.current = true;
+    // if (!(points.length === 0 && edges.length === 0)) {
+    if (didMount.current) {
+      sendDataToServer(edges, points);
     }
+    didMount.current = true;
+    // }
   }, [edges, points, didMount]);
 
   // 서버로 데이터 전송
@@ -398,11 +397,11 @@ const PathDrawing = ({
       });
       return { idx, mesh };
     }
-    console.log("No point intersected:", {
-      mouse,
-      points: pathPointsRef.current.length,
-      pointIds: pathPointsRef.current.map((p) => p.uuid),
-    });
+    // console.log("No point intersected:", {
+    //   mouse,
+    //   points: pathPointsRef.current.length,
+    //   pointIds: pathPointsRef.current.map((p) => p.uuid),
+    // });
     return null;
   };
 

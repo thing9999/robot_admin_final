@@ -102,7 +102,7 @@ export const RouteMode = memo(() => {
           {mode}
         </div>
       </div>
-      {pathData.length !== 0 && <PathForm data={pathData} />}
+      {pathData && pathData.length !== 0 && <PathForm data={pathData} />}
     </>
   );
 });
