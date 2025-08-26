@@ -6,7 +6,7 @@ export const GEOMETRY_TYPE_LIST = [
   GEOMETRY_TYPE_RECTANGULAR,
 ];
 
-export const LIDAR_TYPE_LIST = ["nanoScan3", "tim771s"];
+export const LIDAR_TYPE_LIST = ["nanoScan3", "tim771s", "lakibeam1"];
 
 export const VEHICLE_TYPE_LIST = ["lift", "tow", "conveyor"];
 
