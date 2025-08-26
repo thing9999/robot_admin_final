@@ -10,8 +10,20 @@ import {
 import { useAtom } from "jotai";
 import { MouseCoordAtom, MousePosAtom } from "../state/display";
 
+/**
+ * 기본 Z 위치 상수
+ * 카메라의 기본 Z축 위치를 정의합니다.
+ */
 const basePositionZ = 200;
 
+/**
+ * 캔버스 기본 컴포넌트
+ * 모든 기능의 배경이 되는 컴포넌트
+ * @param {Object} props - 컴포넌트 props
+ * @param {Array<number>} props.cameraPosition - 카메라 위치 [x, y, z]
+ * @param {Array<number>} props.enabledLayers - 활성화된 레이어 배열
+ * @returns {JSX.Element} 캔버스 기본 컴포넌트
+ */
 export function CanvasBase({
   cameraPosition,
   enabledLayers,
@@ -35,7 +47,13 @@ export function CanvasBase({
   const [trackingMode, setTrackingMode] = useAtom(TrackingModeAtom);
   const [mousePosition, setMousePosition] = useAtom(MousePosAtom);
   const [mosueCoord, setMouseCoord] = useAtom(MouseCoordAtom);
+
   useEffect(() => {
+    /**
+     * 마우스 위치를 월드 좌표로 변환하는 함수
+     * @param {MouseEvent} event - 마우스 이벤트
+     * @returns {THREE.Vector2} 월드 좌표
+     */
     const getMousePosition = (event: MouseEvent) => {
       const canvas = gl.domElement;
       const rect = canvas.getBoundingClientRect();
@@ -52,6 +70,10 @@ export function CanvasBase({
       return new THREE.Vector2(0, 0);
     };
 
+    /**
+     * 마우스 이동 이벤트 핸들러
+     * @param {MouseEvent} event - 마우스 이벤트
+     */
     const handleMouseMove = (event: MouseEvent) => {
       const worldPos = getMousePosition(event);
 

@@ -12,6 +12,12 @@ import { Button, Divider, Radio, Select } from "antd";
 import { InitPoseSWATOM, MovePositionAtom } from "../../state/camera-action";
 import { Card } from "./card";
 
+/**
+ * 네비게이션 모드 오버레이 컴포넌트
+ * 로봇 네비게이션 제어를 위한 UI를 제공합니다.
+ * 이동, 정지, 일시정지, 재개 등의 기능을 포함합니다.
+ * @returns {JSX.Element} 네비게이션 모드 오버레이 컴포넌트
+ */
 export const NaviMode = memo(() => {
   const [pathData, setPathData] = useAtom(PathListAtom);
   const [pathToggle, setPathToggle] = useAtom(PathMenuToggle);
@@ -22,6 +28,10 @@ export const NaviMode = memo(() => {
   const [requestData, setRequestData] = useState();
   const [moveType, setMoveType] = useState("move");
 
+  /**
+   * 네비게이션 액션을 서버에 요청하는 함수
+   * @param {string} action - 요청할 액션 (stop_navigation, pause_navigation, resume_navigation 등)
+   */
   const requestAction = (action: string) => {
     if (action) {
       try {
@@ -34,6 +44,10 @@ export const NaviMode = memo(() => {
     }
   };
 
+  /**
+   * 특정 위치로 이동을 요청하는 함수
+   * 로봇을 지정된 위치와 방향으로 이동시킵니다.
+   */
   const reqeustMovePosition = () => {
     fetch(
       `http://${import.meta.env.VITE_SERVER_MQ}/submap/navi_move_position?o=${JSON.stringify(

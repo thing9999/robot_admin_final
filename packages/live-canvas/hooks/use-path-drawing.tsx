@@ -5,6 +5,21 @@ import { PathListAtom, SelectedPath, Ipp } from "../state/path-persist";
 import { useAtom } from "jotai";
 import { v4 } from "uuid";
 
+/**
+ * 경로 그리기 훅
+ * 3D 공간에서 경로를 그리고 관리하는 기능을 제공합니다.
+ * @param {Object} params - 훅 매개변수
+ * @param {boolean} params.isToggle - 경로 그리기 활성화 상태
+ * @returns {Object} 경로 그리기 관련 상태와 함수들
+ * @returns {Ipp[]} returns.points - 경로 점들
+ * @returns {Ipp} returns.selectedPoint - 선택된 점
+ * @returns {boolean} returns.isDragging - 드래그 상태
+ * @returns {React.RefObject<THREE.Mesh[]>} returns.pathPointsRef - 경로 점 메시 참조
+ * @returns {React.RefObject<{ring: THREE.Mesh | null}>} returns.selectionRef - 선택 링 참조
+ * @returns {Function} returns.selectPoint - 점 선택 함수
+ * @returns {Function} returns.selectedDrawRing - 선택 링 그리기 함수
+ * @returns {Function} returns.handleMouseDown - 마우스 다운 핸들러
+ */
 export const usePathDrawing = ({ isToggle }: { isToggle: boolean }) => {
   const { scene, camera, gl } = useThree();
   const pathPointsRef = useRef<THREE.Mesh[]>([]);

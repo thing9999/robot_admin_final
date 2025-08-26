@@ -4,12 +4,13 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "docs": "typedoc --out docs --skipErrorChecking --readme none"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@microsoft/tsdoc": "^0.15.1",
     "@react-three/drei": "^10.0.7",
     "@react-three/fiber": "^9.1.2",
     "@reduxjs/toolkit": "^2.6.1",
@@ -27,6 +28,7 @@
     "redux-persist": "^6.0.0",
     "three": "^0.176.0",
     "three.meshline": "^1.4.0",
+    "typedoc": "^0.28.11",
     "uuid": "^11.1.0"
   },
   "devDependencies": {

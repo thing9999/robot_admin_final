@@ -1,5 +1,13 @@
 import * as THREE from "three";
 
+/**
+ * 3D 좌표축 표시기 함수
+ * X, Y, Z 축을 시각적으로 표시하는 함수입니다.
+ * @param {THREE.Scene} scene - Three.js 씬 객체
+ * @param {number} [length=5] - 축의 길이
+ * @param {number} [radius=0.1] - 축의 반지름
+ * @returns {Function} 정리 함수 (씬에서 축들을 제거)
+ */
 export function Indicator(scene, length = 5, radius = 0.1) {
   // X축 선 (빨강)
   const xGeometry = new THREE.CylinderGeometry(radius, radius, length, 8);
@@ -25,7 +33,10 @@ export function Indicator(scene, length = 5, radius = 0.1) {
   zLine.rotation.x = Math.PI / 2; // Z축에 맞게 회전
   scene.add(zLine);
 
-  // 정리 함수 반환
+  /**
+   * 정리 함수
+   * 씬에서 모든 축을 제거하고 메모리를 해제합니다.
+   */
   return () => {
     scene.remove(xLine, yLine, zLine);
     xGeometry.dispose();

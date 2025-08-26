@@ -1,5 +1,13 @@
 import { Card } from "../card";
 
+/**
+ * AMR 상태 카드 컴포넌트
+ * 로봇의 위치와 속도 정보를 표시합니다.
+ * @param {Object} props - 컴포넌트 props
+ * @param {any} props.robotPosition - 로봇 위치 정보
+ * @param {any} props.robotVelocity - 로봇 속도 정보
+ * @returns {JSX.Element} AMR 상태 카드 컴포넌트
+ */
 export const AmrStatusCard = ({
   robotPosition,
   robotVelocity,

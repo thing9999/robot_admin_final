@@ -8,6 +8,18 @@ import {
 } from "./state/path-persist";
 import PathForm from "./components/path-form";
 
+/**
+ * 오버레이 컴포넌트
+ * 애플리케이션의 오버레이 UI를 렌더링합니다.
+ * 경로 정보와 포즈 초기화 UI를 포함합니다.
+ *
+ * @returns {JSX.Element} 오버레이 컴포넌트
+ *
+ * @example
+ * ```tsx
+ * <Overlayer />
+ * ```
+ */
 export const Overlayer = memo(() => {
   const [pathData, setPathData] = useAtom(PathListAtom);
   const [pathToggle, setPathToggle] = useAtom(PathMenuToggle);

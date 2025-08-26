@@ -10,6 +10,12 @@ import {
 import PathForm from "../path-form";
 import { Button } from "antd";
 
+/**
+ * 경로 모드 오버레이 컴포넌트
+ * 경로 그리기 모드에서 사용되는 UI 컨트롤들을 제공합니다.
+ * 포인트, 라인, 선택 모드 전환 및 저장/로드 기능을 포함합니다.
+ * @returns {JSX.Element} 경로 모드 오버레이 컴포넌트
+ */
 export const RouteMode = memo(() => {
   const [pathData, setPathData] = useAtom(PathListAtom);
   const [pathToggle, setPathToggle] = useAtom(PathMenuToggle);

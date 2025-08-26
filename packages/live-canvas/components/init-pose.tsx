@@ -4,6 +4,23 @@ import * as THREE from "three";
 import { InitPoseSWATOM, MovePositionAtom } from "../state/camera-action";
 import { useAtom } from "jotai";
 
+/**
+ * 포즈 정보 인터페이스
+ */
+interface PoseInfo {
+  x: number;
+  y: number;
+  yaw: number;
+}
+
+/**
+ * 초기 포즈 설정 컴포넌트
+ * 마우스 드래그를 통해 로봇의 초기 위치와 방향을 설정할 수 있습니다.
+ * @param {Object} props - 컴포넌트 props
+ * @param {boolean} props.isDrawing - 그리기 모드 여부
+ * @param {Function} props.onDrawingEnd - 드래그 종료 콜백 함수
+ * @returns {null} 렌더링하지 않음
+ */
 export default function InintPose({
   onDrawingEnd,
 }: {
@@ -28,7 +45,11 @@ export default function InintPose({
     poseLocation.current = location.href;
   }, [initPoseSW]);
 
-  const requestPoseInfo = (poseInfo) => {
+  /**
+   * 포즈 정보를 서버에 요청하는 함수
+   * @param {PoseInfo} poseInfo - 포즈 정보 객체
+   */
+  const requestPoseInfo = (poseInfo: PoseInfo) => {
     if (poseLocation.current.includes("navi")) {
       try {
         setMovePosition(poseInfo);
@@ -46,7 +67,12 @@ export default function InintPose({
     }
   };
 
-  // 마우스 좌표를 월드 좌표로 변환
+  /**
+   * 마우스 좌표를 월드 좌표로 변환하는 함수
+   * @param {number} clientX - 클라이언트 X 좌표
+   * @param {number} clientY - 클라이언트 Y 좌표
+   * @returns {THREE.Vector2} 월드 좌표
+   */
   const getWorldPosition = (clientX: number, clientY: number) => {
     const rect = gl.domElement.getBoundingClientRect();
     const x = ((clientX - rect.left) / rect.width) * 2 - 1;
@@ -56,7 +82,10 @@ export default function InintPose({
     return new THREE.Vector2(mouse.x, mouse.y);
   };
 
-  // 드래그 시작
+  /**
+   * 마우스 드래그 시작 핸들러
+   * @param {MouseEvent} event - 마우스 이벤트
+   */
   const handleMouseDown = useCallback((event: MouseEvent) => {
     try {
       console.log(1);
@@ -73,7 +102,11 @@ export default function InintPose({
     }
   }, []);
 
-  // 드래그 중 (선과 원 그리기 및 각도 계산)
+  /**
+   * 마우스 드래그 중 핸들러
+   * 선과 원을 그리며 각도를 계산합니다.
+   * @param {MouseEvent} event - 마우스 이벤트
+   */
   const handleMouseMove = useCallback((event: MouseEvent) => {
     console.log("hmm");
     if (!isDrawingRef.current) return;
@@ -124,9 +157,13 @@ export default function InintPose({
     // console.log(`Line Angle: ${angleDeg.toFixed(2)} degrees`);
   }, []);
 
-  // 드래그 종료
+  /**
+   * 마우스 드래그 종료 핸들러
+   * 최종 각도를 계산하고 포즈 정보를 서버에 전송합니다.
+   * @param {MouseEvent} event - 마우스 이벤트
+   */
   const handleMouseUp = useCallback(
-    (event) => {
+    (event: MouseEvent) => {
       event.stopPropagation();
 
       if (!isDrawingRef.current) return;
@@ -143,10 +180,13 @@ export default function InintPose({
 
       setTimeout(() => {
         setInitPoseSW(false);
-        requestPoseInfo({ ...stPoint.current, yaw: angleDeg.toFixed(2) });
+        requestPoseInfo({
+          ...stPoint.current,
+          yaw: Number(angleDeg.toFixed(2)),
+        });
       }, 0);
     },
-    [poseInfo]
+    [setInitPoseSW]
   );
 
   useEffect(() => {
@@ -161,7 +201,7 @@ export default function InintPose({
       gl.domElement.removeEventListener("mousemove", handleMouseMove);
       gl.domElement.removeEventListener("mouseup", handleMouseUp);
     };
-  }, [initPoseSW]);
+  }, [initPoseSW, handleMouseDown, handleMouseMove, handleMouseUp]);
 
   return null;
 }

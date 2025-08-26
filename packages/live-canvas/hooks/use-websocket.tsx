@@ -10,6 +10,13 @@ import {
   COLORS,
 } from "../constants/live-canvas";
 
+/**
+ * 점을 원점 기준으로 변환하는 함수
+ * 주어진 원점(origin)을 기준으로 점의 좌표를 변환합니다.
+ * @param {Point} point - 변환할 점
+ * @param {Origin} origin - 변환 기준이 되는 원점
+ * @returns {Point} 변환된 점
+ */
 const transformPoint = (point: Point, origin: Origin): Point => {
   const yawRad = Number.isFinite(origin.yaw) ? origin.yaw * (Math.PI / 360) : 0;
   const cosTheta = Math.cos(yawRad);

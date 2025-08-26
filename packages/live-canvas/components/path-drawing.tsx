@@ -65,6 +65,14 @@ interface ServerData {
   type: string;
 }
 
+/**
+ * 경로 그리기 컴포넌트
+ * 3D 공간에서 경로를 그리고 편집할 수 있는 컴포넌트입니다.
+ * @param {Object} props - 컴포넌트 props
+ * @param {boolean} props.isToggle - 토글 상태
+ * @param {Object} props.responseRouteMap - 서버에서 받은 경로 맵 데이터
+ * @returns {JSX.Element} 경로 그리기 컴포넌트
+ */
 const PathDrawing = ({
   responseRouteMap,
 }: {
@@ -101,6 +109,10 @@ const PathDrawing = ({
 
   const didMount = useRef(false);
 
+  /**
+   * UUID를 사용하여 선을 삭제하는 함수
+   * @param {string} uuid - 삭제할 선의 UUID
+   */
   const deleteLineByUuid = (uuid: string) => {
     linesRef.current = linesRef.current.filter((line) => {
       if (line.userData.uuid === uuid) {

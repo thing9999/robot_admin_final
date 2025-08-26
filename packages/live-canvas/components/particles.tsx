@@ -1,8 +1,33 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { POINT_SIZE } from "../constants/live-canvas";
-import { circleTexture } from "./circle-texture";
 
+const circleTexture = (() => {
+  const size = 128;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const context = canvas.getContext("2d");
+  if (!context) return null;
+  context.beginPath();
+  context.arc(size / 2, size / 2, size / 2 - 2, 0, Math.PI * 2);
+  context.fillStyle = "#ffffff";
+  context.fill();
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.needsUpdate = true;
+  return texture;
+})();
+
+/**
+ * 파티클 시스템 컴포넌트
+ * 3D 공간에 점들을 렌더링하는 컴포넌트입니다.
+ * @param {Object} props - 컴포넌트 props
+ * @param {Float32Array} props.points - 파티클 위치 데이터 (x, y, z 좌표)
+ * @param {string} props.pointColor - 파티클 색상
+ * @param {number} [props.pointSize=POINT_SIZE] - 파티클 크기
+ * @param {number} props.layer - 렌더링 레이어
+ * @returns {JSX.Element} 파티클 시스템 컴포넌트
+ */
 export function Particles({
   points,
   pointColor,
@@ -42,7 +67,6 @@ export function Particles({
         depthWrite={false}
         depthTest={false}
         map={circleTexture}
-        // alphaTest={0.5}
       />
     </points>
   );

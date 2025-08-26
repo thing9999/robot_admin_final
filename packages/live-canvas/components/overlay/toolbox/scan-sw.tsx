@@ -4,6 +4,11 @@ import { useAtom } from "jotai";
 import { useEffect } from "react";
 import { Card } from "../card";
 
+/**
+ * 스캔 스위치 카드 컴포넌트
+ * 스캔 데이터의 가시성을 제어하는 체크박스들을 제공합니다.
+ * @returns {JSX.Element} 스캔 스위치 카드 컴포넌트
+ */
 export const ScanSwCard = () => {
   const [scanSw, setScanSw] = useAtom(scanDataSWAtom);
 

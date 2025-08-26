@@ -6,14 +6,6 @@ import center from "./center.png";
 import target from "./target.png";
 import zin from "./zin.png";
 import zout from "./zout.png";
-// import { Application, extend } from "@pixi/react";
-// import { Container, Graphics, Sprite } from "pixi.js";
-
-// extend({
-//   Container,
-//   Graphics,
-//   Sprite,
-// });
 
 interface IuseCanvas {
   canvasId: string;

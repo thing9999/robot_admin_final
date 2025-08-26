@@ -24,6 +24,14 @@ import {
 } from "../state/path-persist"; // Line2 관련 모듈 확장 (JSX 대비)
 extend({ Line2, LineMaterial, LineGeometry }); // 선택된 선을 위한 Jotai atom
 export const SelectedLineAtom = atom<THREE.Line2 | null>(null);
+
+/**
+ * 임시 경로 그리기 컴포넌트
+ * 경로 그리기의 임시 버전으로, 실험적인 기능들을 포함합니다.
+ * @param {Object} props - 컴포넌트 props
+ * @param {boolean} props.isToggle - 토글 상태
+ * @returns {JSX.Element} 임시 경로 그리기 컴포넌트
+ */
 const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
   const [mode, setMode] = useAtom(DrawingModeAtom);
   const { scene, camera, gl, viewport } = useThree();
@@ -38,7 +46,7 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
     border: null,
   });
   const [points, setPoints] = useAtom(PathListAtom);
-  const [selectedPoint, setSelectedPoint] = useAtom<Ipp | null>(SelectedPath);
+  const [selectedPoint, setSelectedPoint] = useAtom<Ipp | null>(SelectedPoint);
   const [selectedLine, setSelectedLine] = useAtom(SelectedLineAtom);
   const [currentAngle, setCurrentAngle] = useAtom(CurrentAngleAtom);
   const [cc] = useAtom(ccc);
@@ -51,6 +59,12 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
   const lineMeshRef = useRef<THREE.Line2 | null>(null); // // 카메라 설정
   // const [mode, setMode] = useAtom(DrawingModeAtom);
 
+  /**
+   * 포인트 선택 함수
+   * 마우스 위치에서 가장 가까운 포인트를 선택합니다.
+   * @param {THREE.Vector2} mouse - 마우스 위치
+   * @returns {Object|null} 선택된 포인트 정보 또는 null
+   */
   const selectPoint = (mouse: THREE.Vector2) => {
     const raycaster = new THREE.Raycaster();
     raycaster.setFromCamera(mouse, camera);
@@ -65,6 +79,13 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
     }
     return null;
   }; // 선 선택 함수
+
+  /**
+   * 선 선택 함수
+   * 마우스 위치에서 가장 가까운 선을 선택합니다.
+   * @param {THREE.Vector2} mouse - 마우스 위치
+   * @returns {THREE.Line2|null} 선택된 선 또는 null
+   */
   const selectLine = (mouse: THREE.Vector2) => {
     const raycaster = new THREE.Raycaster();
     raycaster.setFromCamera(mouse, camera);
@@ -78,6 +99,12 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
     }
     return null;
   }; // 마우스 위치 계산
+
+  /**
+   * 마우스 위치를 월드 좌표로 변환하는 함수
+   * @param {MouseEvent} event - 마우스 이벤트
+   * @returns {THREE.Vector2} 월드 좌표
+   */
   const getMousePosition = (event: MouseEvent) => {
     const canvas = gl.domElement;
     const rect = canvas.getBoundingClientRect();
@@ -93,6 +120,12 @@ const PathDrawing = ({ isToggle }: { isToggle: boolean }) => {
     }
     return new THREE.Vector2(0, 0);
   }; // 동적 선 그리기 (Line2 사용)
+
+  /**
+   * 두 점 사이에 동적으로 선을 그리는 함수
+   * @param {THREE.Vector2} startPoint - 시작점
+   * @param {Function} onComplete - 완료 시 호출될 콜백 함수
+   */
   const drawLineBetweenPointsDynamic = (
     startPoint: THREE.Vector2,
     onComplete: (line: THREE.Line2) => void

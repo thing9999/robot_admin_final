@@ -1,0 +1,36 @@
+{
+  "entryPoints": [
+    "index.tsx",
+    "main.tsx",
+    "overlayer.tsx",
+    "vite.config.ts",
+    "components/**/*.tsx",
+    "hooks/**/*.tsx",
+    "state/**/*.ts",
+    "constants/**/*.ts"
+  ],
+  "exclude": [
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "**/*.spec.ts",
+    "**/*.spec.tsx",
+    "node_modules/**/*",
+    "dist/**/*",
+    "docs/**/*"
+  ],
+  "includeVersion": true,
+  "categorizeByGroup": true,
+  "categoryOrder": ["Components", "Hooks", "Utils", "Types", "*"],
+  "theme": "default",
+  "readme": "README.md",
+  "name": "Live Canvas Components",
+  "excludePrivate": true,
+  "excludeProtected": true,
+  "excludeExternals": true,
+  "sort": ["source-order"],
+  "searchInComments": true,
+  "validation": {
+    "invalidLink": true,
+    "notExported": true
+  }
+}

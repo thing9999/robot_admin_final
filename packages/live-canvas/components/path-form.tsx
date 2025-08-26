@@ -18,13 +18,22 @@ import {
 import { EdgesAtom, SelectedLineAtom } from "./path-drawing";
 import { GlobalRobotPositionAtom } from "../state/display";
 
-// InputAngle 컴포넌트
+/**
+ * 각도 입력을 위한 컴포넌트
+ * @param {Object} props - 컴포넌트 props
+ * @param {Object} props.row - 경로 데이터 행
+ * @param {Function} props.setPathListData - 경로 목록 데이터 설정 함수
+ * @returns {JSX.Element} 각도 입력 필드
+ */
 const InputAngle = memo(({ row, setPathListData }) => {
   // 로컬 상태로 입력 값 관리
   const [localAngle, setLocalAngle] = useState(row.angle);
   const [currentAngle, setCurrentAngle] = useAtom(CurrentAngleAtom);
 
-  // 입력 변경 핸들러
+  /**
+   * 입력 값 변경 핸들러
+   * @param {Event} e - 입력 이벤트
+   */
   const handleChange = useCallback(
     (e) => {
       const inputValue = e.target.value;
@@ -34,7 +43,9 @@ const InputAngle = memo(({ row, setPathListData }) => {
     [row.idx, setPathListData]
   );
 
-  // // 포커스 아웃 시 즉시 업데이트
+  /**
+   * 포커스 아웃 시 즉시 업데이트
+   */
   const handleBlur = () => {
     setPathListData((prev) =>
       prev.map((pld) =>
@@ -61,7 +72,17 @@ const InputAngle = memo(({ row, setPathListData }) => {
   );
 });
 
-// PathRow 컴포넌트
+/**
+ * 경로 행 컴포넌트
+ * @param {Object} props - 컴포넌트 props
+ * @param {Object} props.row - 경로 데이터 행
+ * @param {number} props.idx - 행 인덱스
+ * @param {Function} props.setPathListData - 경로 목록 데이터 설정 함수
+ * @param {Array} props.pathListData - 경로 목록 데이터
+ * @param {Function} props.setSelectedPathData - 선택된 경로 데이터 설정 함수
+ * @param {Function} props.showModal - 모달 표시 함수
+ * @returns {JSX.Element} 경로 행 테이블 셀
+ */
 const PathRow = React.memo(
   ({
     row,
@@ -73,6 +94,10 @@ const PathRow = React.memo(
   }) => {
     const [deletePointAtom, setDeletePointAtom] = useAtom(DeletePointAtom);
 
+    /**
+     * 포인트 삭제 핸들러
+     * @param {string} idx - 삭제할 포인트의 인덱스
+     */
     const handleDeletePoint = (idx: string) => {
       const updatedList = pathListData.filter((point) => point.idx !== idx);
 
@@ -123,7 +148,11 @@ const PathRow = React.memo(
   }
 );
 
-// PathForm 컴포넌트 (기존 유지, 필요한 경우 추가 최적화)
+/**
+ * 경로 폼 컴포넌트
+ * 경로 정보를 표시하고 편집할 수 있는 UI를 제공합니다.
+ * @returns {JSX.Element} 경로 폼 컴포넌트
+ */
 const PathForm = () => {
   const [selectedPathData, setSelectedPathData] = useAtom(SelectedPoint);
   const [edges, setEdges] = useAtom(EdgesAtom);
@@ -137,6 +166,11 @@ const PathForm = () => {
     GlobalRobotPositionAtom
   );
 
+  /**
+   * 모달을 표시하는 함수
+   * @param {Object} row - 모달에 표시할 행 데이터
+   * @param {number} idx - 행 인덱스
+   */
   const showModal = (row, idx) => {
     currentModalRow.current = row;
     currentModalIdx.current = idx;
@@ -145,11 +179,17 @@ const PathForm = () => {
     setIsModalOpen(true);
   };
 
+  /**
+   * 모달 제출 핸들러
+   */
   const handleSubmit = () => {
     const mergedPathList = pathListData[currentModalIdx.current];
     setPathListData();
   };
 
+  /**
+   * 모달 취소 핸들러
+   */
   const handleCancel = () => {
     setIsModalOpen(false);
   };
@@ -419,6 +459,16 @@ const PathForm = () => {
 
 export default React.memo(PathForm);
 
+/**
+ * 속성 리스트 행 컴포넌트
+ * @param {Object} props - 컴포넌트 props
+ * @param {string} props.pkey - 속성 키
+ * @param {string} props.pval - 속성 값
+ * @param {number} props.ridx - 행 인덱스
+ * @param {Array} props.attrListTemp - 임시 속성 리스트
+ * @param {Function} props.setAttrListTemp - 임시 속성 리스트 설정 함수
+ * @returns {JSX.Element} 속성 리스트 행
+ */
 const AttributeListRow = ({
   pkey,
   pval,
@@ -460,6 +510,15 @@ const AttributeListRow = ({
     </>
   );
 };
+
+/**
+ * 엣지 리스트 컴포넌트
+ * @param {Object} props - 컴포넌트 props
+ * @param {Array} props.edge - 엣지 배열
+ * @param {Array} props.edges - 전체 엣지 배열
+ * @param {Function} props.setEdges - 엣지 설정 함수
+ * @returns {JSX.Element} 엣지 리스트 테이블
+ */
 const EdgeList = ({ edge, edges, setEdges }) => {
   const [selectedLine, setSelectedLine] = useAtom(SelectedLineAtom);
   return (

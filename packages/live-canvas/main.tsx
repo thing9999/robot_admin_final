@@ -23,9 +23,25 @@ import {
 import { notification, message, App } from "antd";
 import { NaviMode } from "./components/overlay/navi-mode";
 
+/**
+ * 애플리케이션 컨텍스트
+ */
 const Context = React.createContext({ name: "Default" });
 
-function Main({ mode }: any) {
+/**
+ * 메인 애플리케이션 컴포넌트
+ * 3D 캔버스와 오버레이 UI를 포함한 전체 애플리케이션을 렌더링합니다.
+ *
+ * @param {Object} props - 컴포넌트 props
+ * @param {string} props.mode - 애플리케이션 모드 (map, route, navi, db)
+ * @returns {JSX.Element} 메인 애플리케이션 컴포넌트
+ *
+ * @example
+ * ```tsx
+ * <Main mode="navigation" />
+ * ```
+ */
+function Main({ mode }: { mode: string }) {
   const orbitControlsRef = useRef<any>(null);
 
   const [cameraPosition] = useState<[number, number, number]>([0, 0, 200]);
@@ -54,6 +70,10 @@ function Main({ mode }: any) {
   );
   const { notification, message } = App.useApp();
 
+  /**
+   * 로봇 위치 업데이트 효과
+   * 로봇 위치가 변경될 때 전역 상태를 업데이트합니다.
+   */
   useEffect(() => {
     // console.log(robotPosition);
     if (robotPosition.yaw !== 0) {
@@ -61,6 +81,10 @@ function Main({ mode }: any) {
     }
   }, [robotPosition]);
 
+  /**
+   * 알림 메시지 처리 효과
+   * 웹소켓에서 받은 알림 메시지를 표시합니다.
+   */
   useEffect(() => {
     console.log(notificaitonMessage);
     if (notificaitonMessage) {
@@ -72,6 +96,10 @@ function Main({ mode }: any) {
     }
   }, [notificaitonMessage]);
 
+  /**
+   * 활성화된 레이어 배열
+   * 현재 표시할 레이어들을 결정합니다.
+   */
   const enabledLayers = [
     0,
     1,
@@ -80,13 +108,24 @@ function Main({ mode }: any) {
     4,
   ].filter((v, i, a) => a.indexOf(v) === i);
 
+  /**
+   * 마우스 이벤트 핸들러 설정
+   * 휠과 클릭 이벤트를 처리합니다.
+   */
   useEffect(() => {
-    const handleWheel = (event) => {
+    /**
+     * 휠 이벤트 핸들러
+     * @param {WheelEvent} event - 휠 이벤트
+     */
+    const handleWheel = (event: WheelEvent) => {
       setMousePosition(null);
     };
 
-    // 클릭 이벤트 핸들러
-    const handleClick = (event) => {
+    /**
+     * 클릭 이벤트 핸들러
+     * @param {MouseEvent} event - 마우스 이벤트
+     */
+    const handleClick = (event: MouseEvent) => {
       if (event.button === 0) {
         setMousePosition(null);
       }

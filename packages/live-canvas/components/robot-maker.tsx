@@ -3,6 +3,11 @@ import { Canvas, useThree, useFrame } from "@react-three/fiber";
 import { useRef, useEffect } from "react";
 import { LERP_FACTOR } from "../constants/live-canvas";
 
+/**
+ * 원형 텍스처를 생성하는 함수
+ * 캔버스를 사용하여 원형 모양의 텍스처를 생성합니다.
+ * @returns {THREE.CanvasTexture|null} 생성된 원형 텍스처 또는 null
+ */
 const circleTexture = (() => {
   const size = 128;
   const canvas = document.createElement("canvas");
@@ -19,6 +24,16 @@ const circleTexture = (() => {
   return texture;
 })();
 
+/**
+ * 로봇 마커 컴포넌트
+ * 로봇의 위치와 방향을 3D 공간에 시각적으로 표시합니다.
+ * @param {Object} props - 컴포넌트 props
+ * @param {Object} props.position - 로봇 위치
+ * @param {number} props.position.x - X 좌표
+ * @param {number} props.position.y - Y 좌표
+ * @param {number} props.yaw - 로봇의 Yaw 각도 (도 단위)
+ * @returns {JSX.Element} 로봇 마커 컴포넌트
+ */
 export function RobotMarker({
   position,
   yaw,

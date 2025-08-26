@@ -3,6 +3,11 @@ import { ZoomLevelAtom, TrackingModeAtom } from "../../../state/camera-action";
 import { AimOutlined } from "@ant-design/icons";
 import { Card } from "../card";
 
+/**
+ * 컨트롤 버튼 컴포넌트
+ * 줌 인/아웃, 트래킹 모드 토글 등의 컨트롤 버튼을 제공합니다.
+ * @returns {JSX.Element} 컨트롤 버튼 컴포넌트
+ */
 export const ControlButtons = () => {
   const [zoomLevel, setZoomlevel] = useAtom(ZoomLevelAtom);
   const [trackingmode, setTrackingMode] = useAtom(TrackingModeAtom);

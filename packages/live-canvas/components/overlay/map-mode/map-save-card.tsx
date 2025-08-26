@@ -3,6 +3,11 @@ import { Button, Popconfirm } from "antd";
 import { Card } from "../card";
 import { InitPoseCard } from "./init-pose-card";
 
+/**
+ * 맵 저장 카드 컴포넌트
+ * 맵 저장 및 새 맵 생성 기능을 제공합니다.
+ * @returns {JSX.Element} 맵 저장 카드 컴포넌트
+ */
 export const MapSaveCard = () => {
   const [mapName, setMapName] = useState("");
 

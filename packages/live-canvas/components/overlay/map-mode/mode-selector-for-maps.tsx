@@ -5,6 +5,10 @@ import { useEffect, useState } from "react";
 import { useAtom } from "jotai";
 import { FileModeAtom } from "../../../state/display";
 
+/**
+ * 맵 모드 선택 옵션들
+ * Localization, Mapping, Update 모드를 정의합니다.
+ */
 const options = [
   { label: "Localization", value: "localization" },
   { label: "Mapping", value: "mapping" },
