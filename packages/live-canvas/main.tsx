@@ -23,9 +23,6 @@ import {
 import { notification, message, App } from "antd";
 import { NaviMode } from "./components/overlay/navi-mode";
 
-/**
- * 애플리케이션 컨텍스트
- */
 const Context = React.createContext({ name: "Default" });
 
 /**

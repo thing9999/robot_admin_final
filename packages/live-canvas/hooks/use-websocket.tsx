@@ -13,6 +13,7 @@ import {
 /**
  * 점을 원점 기준으로 변환하는 함수
  * 주어진 원점(origin)을 기준으로 점의 좌표를 변환합니다.
+ *
  * @param {Point} point - 변환할 점
  * @param {Origin} origin - 변환 기준이 되는 원점
  * @returns {Point} 변환된 점
@@ -50,6 +51,45 @@ interface Origin {
   y: number;
   yaw: number;
 }
+
+/**
+ * WebSocket 연결을 통해 로봇의 LiDAR 데이터와 상태를 수신하는 커스텀 훅.
+ * 서브맵 포인트, 전/후방 스캔 포인트, 로봇 위치 및 상태를 실시간으로 제공하며,
+ * 디바운싱을 통해 데이터 업데이트 빈도를 제어.
+ *
+ * @param url - WebSocket 서버의 URL (예: 'ws://localhost:8080').
+ * @param maxPoints - 포인트 클라우드 데이터의 최대 포인트 수 (x, y, z 좌표 기준).
+ *
+ * @returns WebSocket 데이터와 상태를 포함하는 객체.
+ * @returns {Float32Array} submapPoints - 서브맵 포인트 클라우드 데이터 (x, y, z 좌표 배열).
+ * @returns {Float32Array} rearScanPoints - 후방 LiDAR 스캔 포인트 데이터.
+ * @returns {Float32Array} frontScanPoints - 전방 LiDAR 스캔 포인트 데이터.
+ * @returns {{x: number, y: number, yaw: number}} robotPosition - 로봇의 현재 위치와 방향 (x, y, yaw).
+ * @returns {object} robotVelocity - 로봇의 속도 정보.
+ * @returns {object} sensorState - 센서 상태 정보.
+ * @returns {object} engineStatus - 엔진 상태 정보.
+ * @returns {object} systemStatus - 시스템 상태 정보.
+ * @returns {Float32Array} globalMap - 글로벌 맵 포인트 클라우드 데이터.
+ * @returns {object} responseRouteMap - 경로 맵 응답 데이터.
+ * @returns {object} notificationMessage - 알림 메시지 데이터.
+ *
+ *
+ * @example
+ * ```tsx
+ * const {
+ *   submapPoints,
+ *   rearScanPoints,
+ *   frontScanPoints,
+ *   robotPosition,
+ * } = useWebSocket('ws://localhost:8080', 10000);
+ *
+ * // Three.js에서 포인트 클라우드 렌더링
+ * useEffect(() => {
+ *   const geometry = new THREE.BufferGeometry();
+ *   geometry.setAttribute('position', new THREE.BufferAttribute(submapPoints, 3));
+ * }, [submapPoints]);
+ * ```
+ */
 
 export const useWebSocket = (
   url: string,

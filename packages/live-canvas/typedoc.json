@@ -27,7 +27,8 @@
   "excludePrivate": true,
   "excludeProtected": true,
   "excludeExternals": true,
-  "sort": ["source-order"],
+  "sort": ["kind"],
+  "sortEntryPoints": false,
   "searchInComments": true,
   "validation": {
     "invalidLink": true,
