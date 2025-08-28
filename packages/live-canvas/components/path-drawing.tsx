@@ -908,7 +908,7 @@ const PathDrawing = ({
           `NID: P${deletePoint.nid}`
         );
 
-        sendDataToServer();
+        // sendDataToServer();
       } else {
         console.warn(
           "Point not found in scene:",
