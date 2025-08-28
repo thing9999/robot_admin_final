@@ -30,6 +30,19 @@ export class SubmapController {
     }
   }
 
+  @Get("savex")
+  async saveMap() {
+    try {
+      this.valkeyService.pub(
+        "save_route_map",
+        JSON.stringify({
+          data: "",
+          type: "save_route_map",
+        })
+      );
+    } catch (e) {}
+  }
+
   @Post("save")
   async setSave(@Body() lmap: any) {
     const parseMap = lmap;

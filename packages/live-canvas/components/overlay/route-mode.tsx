@@ -59,23 +59,10 @@ export const RouteMode = memo(() => {
           select
         </Button>
         <br />
-        {/* <Button
-          onClick={() => {
-            // setMode("select");
-          }}
-        >
-          play
-        </Button>
+
         <Button
           onClick={() => {
-            // setMode("select");
-          }}
-        >
-          stop
-        </Button> */}
-        <Button
-          onClick={() => {
-            // fetch(`http://${import.meta.env.VITE_SERVER_MQ}/submap/save`);
+            fetch(`http://${import.meta.env.VITE_SERVER_MQ}/submap/savex`);
           }}
         >
           save

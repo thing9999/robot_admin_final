@@ -154,7 +154,7 @@ export const NaviMode = memo(() => {
           zIndex: 50,
         }}
       >
-        {moveNode === null && movePosition && (
+        {movePosition && (
           <>
             <Card style={{ width: "100%" }}>
               <h3>Move position</h3>
