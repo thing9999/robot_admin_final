@@ -156,12 +156,22 @@ export class SubmapController {
   }
 
   @Get("navi_move")
-  async moveFromNode() {
+  async moveFromNode(@Query("o") info: string) {
+    console.log(
+      JSON.stringify({
+        data: {
+          info,
+        },
+        type: "start_navigation",
+      })
+    );
     try {
       this.valkeyService.pub(
         "start_navigation",
         JSON.stringify({
-          data: "",
+          data: {
+            info,
+          },
           type: "start_navigation",
         })
       );
@@ -171,12 +181,15 @@ export class SubmapController {
   }
 
   @Get("navi_move_position")
-  async moveFromPosition(@Query("info") info: string) {
+  async moveFromPosition(@Query("o") info: string) {
     try {
+      console.log(info);
       this.valkeyService.pub(
         "start_navigation",
         JSON.stringify({
-          data: "",
+          data: {
+            info,
+          },
           type: "start_navigation",
         })
       );

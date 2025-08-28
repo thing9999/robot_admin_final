@@ -14,6 +14,7 @@ import {
   DeletePointAtom,
   MousePositionAtom,
   DrawingModeAtom,
+  PathNodeAtom,
 } from "../state/path-persist";
 import { v4 } from "uuid";
 
@@ -100,6 +101,7 @@ const PathDrawing = ({
   const [cc] = useAtom(ccc);
   const [deletePoint] = useAtom(DeletePointAtom);
   const [mousePosition, setMousePosition] = useAtom(MousePositionAtom);
+  const [moveNode, setMoveNode] = useAtom(PathNodeAtom);
 
   const isDragging = useRef(false);
   const selectedPointRef = useRef<Ipp | null>(null);
@@ -385,9 +387,6 @@ const PathDrawing = ({
     } catch (error) {
       console.error("Failed to send data to server:", error);
     }
-
-    // 서버 전송 후 localStorage 저장
-    // saveToLocalStorage();
   };
 
   // 점 선택 함수
@@ -401,6 +400,10 @@ const PathDrawing = ({
       const mesh = intersects[0].object as THREE.Mesh;
       const idx = mesh.uuid as string;
       const point = points.find((p) => p.idx === idx);
+      console.log(location.href);
+      if (location.href.includes("navi")) {
+        setMoveNode(idx);
+      }
       console.log("Point intersected:", idx, {
         position: { x: mesh.position.x, y: mesh.position.y },
         nid: point ? `P${point.nid}` : null,
@@ -409,11 +412,7 @@ const PathDrawing = ({
       });
       return { idx, mesh };
     }
-    // console.log("No point intersected:", {
-    //   mouse,
-    //   points: pathPointsRef.current.length,
-    //   pointIds: pathPointsRef.current.map((p) => p.uuid),
-    // });
+
     return null;
   };
 

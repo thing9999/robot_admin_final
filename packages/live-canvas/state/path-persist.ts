@@ -115,3 +115,10 @@ export const PathDataAtom = atom({
     nodes: [],
   },
 });
+
+/**
+ * 로봇의 경로 이동에 사용돼는 path 선택시 저장되는정보
+ *
+ */
+
+export const PathNodeAtom = atom("");

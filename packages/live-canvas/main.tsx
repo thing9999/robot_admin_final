@@ -72,7 +72,6 @@ function Main({ mode }: { mode: string }) {
    * 로봇 위치가 변경될 때 전역 상태를 업데이트합니다.
    */
   useEffect(() => {
-    // console.log(robotPosition);
     if (robotPosition.yaw !== 0) {
       setRobotPosition(robotPosition);
     }

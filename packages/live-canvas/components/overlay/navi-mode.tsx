@@ -6,6 +6,7 @@ import {
   PathMenuToggle,
   PathListAtom,
   DrawingModeAtom,
+  PathNodeAtom,
 } from "../../state/path-persist";
 import PathForm from "../path-form";
 import { Button, Divider, Radio, Select } from "antd";
@@ -27,7 +28,7 @@ export const NaviMode = memo(() => {
   const [movePosition, setMovePosition] = useAtom(MovePositionAtom);
   const [requestData, setRequestData] = useState();
   const [moveType, setMoveType] = useState("move");
-
+  const [moveNode, setMoveNode] = useAtom(PathNodeAtom);
   /**
    * 네비게이션 액션을 서버에 요청하는 함수
    * @param {string} action - 요청할 액션 (stop_navigation, pause_navigation, resume_navigation 등)
@@ -44,6 +45,11 @@ export const NaviMode = memo(() => {
     }
   };
 
+  useEffect(() => {
+    console.log("sdfsdfsdf");
+    console.log(moveNode);
+  }, [moveNode]);
+
   /**
    * 특정 위치로 이동을 요청하는 함수
    * 로봇을 지정된 위치와 방향으로 이동시킵니다.
@@ -59,6 +65,21 @@ export const NaviMode = memo(() => {
       )}`
     ).then((res) => {
       setMovePosition(null);
+      console.log(res);
+    });
+  };
+
+  const reqeustMoveNode = () => {
+    fetch(
+      `http://${import.meta.env.VITE_SERVER_MQ}/submap/navi_move?o=${JSON.stringify(
+        {
+          global_id: moveNode,
+          type: moveType,
+          direction: ward,
+        }
+      )}`
+    ).then((res) => {
+      setMoveNode(null);
       console.log(res);
     });
   };
@@ -133,7 +154,7 @@ export const NaviMode = memo(() => {
           zIndex: 50,
         }}
       >
-        {movePosition && (
+        {moveNode === null && movePosition && (
           <>
             <Card style={{ width: "100%" }}>
               <h3>Move position</h3>
@@ -142,8 +163,8 @@ export const NaviMode = memo(() => {
                 onChange={(e) => setWard(e.target.value)}
                 style={{ width: "100%", flexGrow: 1, display: "flex" }}
               >
-                <Radio.Button value="back">backward</Radio.Button>
-                <Radio.Button value="for">forward</Radio.Button>
+                <Radio.Button value="backward">backward</Radio.Button>
+                <Radio.Button value="forward">forward</Radio.Button>
               </Radio.Group>
               <Divider orientation="left" plain></Divider>
               <Select
@@ -171,6 +192,55 @@ export const NaviMode = memo(() => {
               <Button
                 onClick={() => {
                   setMovePosition(null);
+                }}
+              >
+                cancel
+              </Button>
+            </Card>
+          </>
+        )}
+
+        {moveNode && (
+          <>
+            <Card style={{ width: "100%" }}>
+              <h3>Move Node position</h3>
+
+              <div>{moveNode}</div>
+              <Divider></Divider>
+              <Radio.Group
+                value={ward}
+                onChange={(e) => setWard(e.target.value)}
+                style={{ width: "100%", flexGrow: 1, display: "flex" }}
+              >
+                <Radio.Button value="backward">backward</Radio.Button>
+                <Radio.Button value="forward">forward</Radio.Button>
+              </Radio.Group>
+              <Divider orientation="left" plain></Divider>
+              <Select
+                style={{ width: "100%" }}
+                defaultValue="move"
+                onChange={(e) => {
+                  setMoveType(e);
+                }}
+                options={[
+                  { value: "move", label: "move" },
+                  { value: "cart", label: "cart" },
+                  { value: "station", label: "station" },
+                  { value: "flat_cart", label: "flat_cart" },
+                  { value: "aruco", label: "aruco" },
+                ]}
+              />
+              <Divider orientation="left" plain></Divider>
+              <Button
+                onClick={() => {
+                  reqeustMoveNode();
+                }}
+              >
+                ok
+              </Button>
+              <Button
+                onClick={() => {
+                  setMoveNode(null);
                 }}
               >
                 cancel

@@ -1,158 +1,20 @@
-import React, {
-  useState,
-  useCallback,
-  useEffect,
-  useRef,
-  useMemo,
-  memo,
-} from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Button, Input, Modal } from "antd";
 import { DeleteOutlined, BarsOutlined } from "@ant-design/icons";
 import { useAtom } from "jotai";
 import {
   SelectedPoint,
   PathListAtom,
-  CurrentAngleAtom,
   DeletePointAtom,
 } from "../state/path-persist";
 import { EdgesAtom, SelectedLineAtom } from "./path-drawing";
 import { GlobalRobotPositionAtom } from "../state/display";
 
 /**
- * 각도 입력을 위한 컴포넌트
- * @param {Object} props - 컴포넌트 props
- * @param {Object} props.row - 경로 데이터 행
- * @param {Function} props.setPathListData - 경로 목록 데이터 설정 함수
- * @returns {JSX.Element} 각도 입력 필드
+ * @function PathForm
+ * @returns {JSX.Element} 사용자 정보를 표시하는 div 요소
  */
-const InputAngle = memo(({ row, setPathListData }) => {
-  // 로컬 상태로 입력 값 관리
-  const [localAngle, setLocalAngle] = useState(row.angle);
-  const [currentAngle, setCurrentAngle] = useAtom(CurrentAngleAtom);
 
-  /**
-   * 입력 값 변경 핸들러
-   * @param {Event} e - 입력 이벤트
-   */
-  const handleChange = useCallback(
-    (e) => {
-      const inputValue = e.target.value;
-      setCurrentAngle({ ...row, angle: inputValue });
-      setLocalAngle(inputValue);
-    },
-    [row.idx, setPathListData]
-  );
-
-  /**
-   * 포커스 아웃 시 즉시 업데이트
-   */
-  const handleBlur = () => {
-    setPathListData((prev) =>
-      prev.map((pld) =>
-        pld.idx === row.idx ? { ...pld, angle: localAngle } : pld
-      )
-    );
-  };
-
-  return (
-    <input
-      type="number"
-      id={`angle-input-${row.idx}`}
-      name={`angle-${row.idx}`}
-      key={`${row.idx}`}
-      value={localAngle}
-      onChange={handleChange}
-      onClick={(e) => {
-        e.preventDefault();
-        e.target.select();
-      }}
-      onBlur={handleBlur}
-      style={{ width: "60px", color: "#000" }}
-    />
-  );
-});
-
-/**
- * 경로 행 컴포넌트
- * @param {Object} props - 컴포넌트 props
- * @param {Object} props.row - 경로 데이터 행
- * @param {number} props.idx - 행 인덱스
- * @param {Function} props.setPathListData - 경로 목록 데이터 설정 함수
- * @param {Array} props.pathListData - 경로 목록 데이터
- * @param {Function} props.setSelectedPathData - 선택된 경로 데이터 설정 함수
- * @param {Function} props.showModal - 모달 표시 함수
- * @returns {JSX.Element} 경로 행 테이블 셀
- */
-const PathRow = React.memo(
-  ({
-    row,
-    idx,
-    setPathListData,
-    pathListData,
-    setSelectedPathData,
-    showModal,
-  }) => {
-    const [deletePointAtom, setDeletePointAtom] = useAtom(DeletePointAtom);
-
-    /**
-     * 포인트 삭제 핸들러
-     * @param {string} idx - 삭제할 포인트의 인덱스
-     */
-    const handleDeletePoint = (idx: string) => {
-      const updatedList = pathListData.filter((point) => point.idx !== idx);
-
-      setPathListData(updatedList);
-      setDeletePointAtom(row);
-      setSelectedPathData(null);
-    };
-
-    return (
-      <tr key={row.idx} id={`tb_${row.idx}`}>
-        <td>{idx + 1}</td>
-        <td>{`${row.nid}`.padStart(4, "0")}</td>
-        <td style={{ width: "40%" }}>
-          <div style={{ display: "flex", justifyContent: "row" }}>
-            <div style={{ width: "50%" }}>
-              {row.position.x ? Number(row.position.x.toFixed(4)) : "N/A"}
-            </div>
-            <div></div>
-            <div style={{ width: "50%" }}>
-              {row.position.y ? Number(row.position.y.toFixed(4)) : "N/A"}
-            </div>
-          </div>
-        </td>
-        <td>
-          <div style={{ padding: 0, margin: 0 }}>
-            <Button
-              type="text"
-              danger
-              icon={<BarsOutlined />}
-              onClick={() => {
-                showModal(row, idx);
-              }}
-            />
-            <Button
-              type="text"
-              danger
-              icon={<DeleteOutlined />}
-              style={{ color: "#ff4d4f" }}
-              onClick={(e) => {
-                e.stopPropagation();
-                handleDeletePoint(row.idx);
-              }}
-            />
-          </div>
-        </td>
-      </tr>
-    );
-  }
-);
-
-/**
- * 경로 폼 컴포넌트
- * 경로 정보를 표시하고 편집할 수 있는 UI를 제공합니다.
- * @returns {JSX.Element} 경로 폼 컴포넌트
- */
 const PathForm = () => {
   const [selectedPathData, setSelectedPathData] = useAtom(SelectedPoint);
   const [edges, setEdges] = useAtom(EdgesAtom);
@@ -457,18 +319,11 @@ const PathForm = () => {
   );
 };
 
+/**
+ * @type {React.FC<{}>}
+ */
 export default React.memo(PathForm);
 
-/**
- * 속성 리스트 행 컴포넌트
- * @param {Object} props - 컴포넌트 props
- * @param {string} props.pkey - 속성 키
- * @param {string} props.pval - 속성 값
- * @param {number} props.ridx - 행 인덱스
- * @param {Array} props.attrListTemp - 임시 속성 리스트
- * @param {Function} props.setAttrListTemp - 임시 속성 리스트 설정 함수
- * @returns {JSX.Element} 속성 리스트 행
- */
 const AttributeListRow = ({
   pkey,
   pval,
@@ -511,14 +366,6 @@ const AttributeListRow = ({
   );
 };
 
-/**
- * 엣지 리스트 컴포넌트
- * @param {Object} props - 컴포넌트 props
- * @param {Array} props.edge - 엣지 배열
- * @param {Array} props.edges - 전체 엣지 배열
- * @param {Function} props.setEdges - 엣지 설정 함수
- * @returns {JSX.Element} 엣지 리스트 테이블
- */
 const EdgeList = ({ edge, edges, setEdges }) => {
   const [selectedLine, setSelectedLine] = useAtom(SelectedLineAtom);
   return (
@@ -551,6 +398,7 @@ const EdgeList = ({ edge, edges, setEdges }) => {
                         setSelectedLine(ed.uuid);
                       }}
                     />
+                    &nbsp;
                   </td>
                 </tr>
               </>
@@ -561,3 +409,66 @@ const EdgeList = ({ edge, edges, setEdges }) => {
     </>
   );
 };
+
+const PathRow = React.memo(function PathRow({
+  row,
+  idx,
+  setPathListData,
+  pathListData,
+  setSelectedPathData,
+  showModal,
+}) {
+  const [deletePointAtom, setDeletePointAtom] = useAtom(DeletePointAtom);
+
+  /**
+   * 포인트 삭제 핸들러
+   * @param {string} idx - 삭제할 포인트의 인덱스
+   */
+  const handleDeletePoint = (idx: string) => {
+    const updatedList = pathListData.filter((point) => point.idx !== idx);
+
+    setPathListData(updatedList);
+    setDeletePointAtom(row);
+    setSelectedPathData(null);
+  };
+
+  return (
+    <tr key={row.idx} id={`tb_${row.idx}`}>
+      <td>{idx + 1}</td>
+      <td>{`${row.nid}`.padStart(4, "0")}</td>
+      <td style={{ width: "40%" }}>
+        <div style={{ display: "flex", justifyContent: "row" }}>
+          <div style={{ width: "50%" }}>
+            {row.position.x ? Number(row.position.x.toFixed(4)) : "N/A"}
+          </div>
+          <div></div>
+          <div style={{ width: "50%" }}>
+            {row.position.y ? Number(row.position.y.toFixed(4)) : "N/A"}
+          </div>
+        </div>
+      </td>
+      <td>
+        <div style={{ padding: 0, margin: 0 }}>
+          <Button
+            type="text"
+            danger
+            icon={<BarsOutlined />}
+            onClick={() => {
+              showModal(row, idx);
+            }}
+          />
+          <Button
+            type="text"
+            danger
+            icon={<DeleteOutlined />}
+            style={{ color: "#ff4d4f" }}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleDeletePoint(row.idx);
+            }}
+          />
+        </div>
+      </td>
+    </tr>
+  );
+});
