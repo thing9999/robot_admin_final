@@ -83,12 +83,16 @@ function Main({ mode }: { mode: string }) {
    */
   useEffect(() => {
     console.log(notificaitonMessage);
-    if (notificaitonMessage) {
-      notification[notificaitonMessage.type]({
-        message: notificaitonMessage.message,
-        description: "설명",
-        placement: "topRight",
-      });
+    try {
+      if (notificaitonMessage.message) {
+        notification[notificaitonMessage.attr]({
+          message: notificaitonMessage.message,
+          description: notificaitonMessage.description,
+          placement: "topRight",
+        });
+      }
+    } catch (error) {
+      console.log(error);
     }
   }, [notificaitonMessage]);
 
